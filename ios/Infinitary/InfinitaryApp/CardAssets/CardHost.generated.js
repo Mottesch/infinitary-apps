@@ -110523,6 +110523,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `Tailscale 없음`;
       case "pt-BR":
         return `Sem Tailscale`;
+      case "ru":
+        return `Без Tailscale`;
       case "vi":
         return `Không có Tailscale`;
       case "zh-Hans":
@@ -110678,6 +110680,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `로그인 중`;
       case "pt-BR":
         return `Entrando`;
+      case "ru":
+        return `Вход`;
       case "vi":
         return `Đang đăng nhập`;
       case "zh-Hans":
@@ -110709,6 +110713,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${total}대 중 ${count}대 Tailscale 사용`;
       case "pt-BR":
         return `${count} de ${total} no Tailscale`;
+      case "ru":
+        return `В Tailscale: ${count} из ${total}`;
       case "vi":
         return `${count} trên ${total} dùng Tailscale`;
       case "zh-Hans":
@@ -115775,6 +115781,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `Tailscale 앱으로 Tailscale에 있습니다. 그곳에는 내장 Tailscale이 필요하지 않습니다.`;
       case "pt-BR":
         return `No Tailscale pelo app do Tailscale. O Tailscale integrado não é necessário lá.`;
+      case "ru":
+        return `В Tailscale через приложение Tailscale. Встроенный Tailscale там не нужен.`;
       case "vi":
         return `Đang dùng Tailscale qua ứng dụng Tailscale. Không cần Tailscale tích hợp ở đó.`;
       case "zh-Hans":
@@ -115868,6 +115876,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `Tailscale에 없습니다. 다른 네트워크에서는 ${device}이(가) ${home}에 연결할 수 없습니다.`;
       case "pt-BR":
         return `Fora do Tailscale. Em outra rede, ${device} não consegue alcançar ${home}.`;
+      case "ru":
+        return `Не в Tailscale. Из другой сети ${device} не сможет подключиться: ${home} будет недоступен.`;
       case "vi":
         return `Chưa dùng Tailscale. Ở mạng khác, ${device} không thể kết nối tới ${home}.`;
       case "zh-Hans":
@@ -115898,6 +115908,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `Tailscale에 없습니다. 다른 네트워크에서는 다른 기기가 ${home}에 연결할 수 없습니다.`;
       case "pt-BR":
         return `Fora do Tailscale. Em outra rede, seus outros dispositivos não conseguem alcançar ${home}.`;
+      case "ru":
+        return `Не в Tailscale. Из другой сети ${home} будет недоступен для других ваших устройств.`;
       case "vi":
         return `Chưa dùng Tailscale. Ở mạng khác, các thiết bị khác của bạn không thể kết nối tới ${home}.`;
       case "zh-Hans":
@@ -116245,6 +116257,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `다른 Tailscale 네트워크(${tailnet})에 있습니다. 다른 네트워크에서는 ${device}이(가) ${home}에 연결할 수 없습니다.`;
       case "pt-BR":
         return `Em outra rede Tailscale, ${tailnet}. Em outra rede, ${device} não consegue alcançar ${home}.`;
+      case "ru":
+        return `В другой сети Tailscale: ${tailnet}. Из другой сети ${device} не сможет подключиться: ${home} будет недоступен.`;
       case "vi":
         return `Đang ở mạng Tailscale khác, ${tailnet}. Ở mạng khác, ${device} không thể kết nối tới ${home}.`;
       case "zh-Hans":
