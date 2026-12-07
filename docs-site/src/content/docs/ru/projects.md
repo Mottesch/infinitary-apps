@@ -19,7 +19,7 @@ source:
   "#how-changes-reach-your-project":
     "a2bd90b80cf750dc"
   "#settings-from-a-projects-files":
-    "0a8db2ad1713381e"
+    "db63456d6390a9f5"
   "#the-accounts-a-project-uses":
     "a5e960276b4c3c6e"
   "#remove-a-project":
