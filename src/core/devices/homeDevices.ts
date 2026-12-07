@@ -3,6 +3,7 @@ import { hostname, userInfo } from "node:os";
 import { join } from "node:path";
 import type { BuildIdentity } from "@shared/buildIdentity";
 import { CONNECTION_PORT } from "@shared/connection";
+import { joinedWithOnly } from "@shared/deviceAbilities";
 import { COMPUTER, HERE } from "@shared/deviceNames";
 import {
   type ComputerReach,
@@ -342,6 +343,7 @@ export async function startHomeDevices(options: {
         ...(found ? { found } : {}),
         ...(again ? { again } : {}),
         ...(device.reachedOn ? { reachedOn: device.reachedOn } : {}),
+        ...(again ? {} : joinedWithOnly(device)),
       });
       deviceSetup?.joined(device, found, again, window);
     },
