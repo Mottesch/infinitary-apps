@@ -196,7 +196,7 @@ Leer lassen heißt, den Standardbranch des Projekts zu verwenden.
 Ein Name, der dort kein Branch ist, wird abgelehnt, und die Arbeit startet nicht von einem anderen Branch.
 Ein Pull Request, den du auf einen anderen Branch zielst, bleibt dort gezielt.
 Wenn du für ein einzelnes Stück Arbeit einen Branch nennst, startet diese Aufgabe von ihm, und ihre Änderung geht in ihn.
-Diese Änderung öffnet ihren eigenen Pull Request und wird allein zusammengeführt, auch wenn das Projekt in Stapeln zusammenführt.
+Diese Änderung öffnet ihren eigenen Pull Request und wird allein zusammengeführt, wenn du sie freigibst, auch wenn das Projekt in Stapeln zusammenführt.
 Die Details der Aufgabe und ihre Merge-Karte nennen diesen Branch.
 **Wohin Änderungen gehen** bietet:
 

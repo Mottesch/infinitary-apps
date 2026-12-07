@@ -196,7 +196,7 @@ Deixe vazio para usar o branch padrão do projeto.
 Um nome que não é um branch onde o projeto vive é recusado, e o trabalho não começa de outro branch.
 Uma pull request que você aponta para outro branch continua apontada para lá.
 Quando você nomeia um branch para um único trabalho, essa tarefa começa dele e a alteração dela vai para ele.
-Essa alteração abre a própria pull request e é mesclada sozinha, mesmo quando o projeto mescla em lotes.
+Essa alteração abre a própria pull request e é mesclada sozinha quando você a aprova, mesmo quando o projeto mescla em lotes.
 Os detalhes da tarefa e o cartão de mesclagem dela nomeiam esse branch.
 **Para onde vão as alterações** oferece:
 

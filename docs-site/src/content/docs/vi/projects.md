@@ -196,7 +196,7 @@ Một máy tính đã ghép nối được yêu cầu cập nhật trước khi 
 Một tên không phải là nhánh tại nơi lưu trữ dự án sẽ bị từ chối, và công việc không bắt đầu từ một nhánh khác thay thế.
 Một pull request bạn nhắm vào một nhánh khác vẫn được nhắm vào nhánh đó.
 Khi bạn chỉ định một nhánh cho một phần việc, tác vụ đó bắt đầu từ nhánh ấy và thay đổi của nó đi vào nhánh ấy.
-Thay đổi đó mở pull request riêng và được gộp riêng, kể cả khi dự án gộp theo lô.
+Thay đổi đó mở pull request riêng và được gộp riêng khi bạn duyệt, kể cả khi dự án gộp theo lô.
 Phần chi tiết của tác vụ và thẻ gộp của nó ghi tên nhánh đó.
 **Nơi chuyển các thay đổi** có các lựa chọn:
 
