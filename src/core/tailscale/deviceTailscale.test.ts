@@ -91,6 +91,15 @@ describe("DeviceTailscaleHub", () => {
     expect(hub.list()).toEqual([{ deviceId: "work-1", status: RUNNING }]);
     expect(emitted.at(-1)).toEqual([{ deviceId: "work-1", status: RUNNING }]);
 
+    // A computer on the Tailscale app says so beside its status, and says so no longer once it leaves.
+    hub.reportedFromWork("work-1", OFF, { privateNetwork: true });
+    expect(hub.list()).toEqual([{ deviceId: "work-1", status: OFF, privateNetwork: true }]);
+    hub.reportedFromWork("work-1", RUNNING, { privateNetwork: false });
+    expect(hub.list()).toEqual([{ deviceId: "work-1", status: RUNNING }]);
+    hub.reportedFromWork("work-1", RUNNING, { privateNetwork: true });
+    hub.reportedFromWork("work-1", RUNNING);
+    expect(hub.list()).toEqual([{ deviceId: "work-1", status: RUNNING }]);
+
     // Remote logout routes through work orders.
     const loggedOut = await hub.logout("work-1");
     expect(loggedOut).toEqual(OFF);

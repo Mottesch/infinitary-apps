@@ -258,6 +258,8 @@ Infinitary 不得不用密码放入自己密钥的电脑不在其中。
 你也可以直接将运行 Infinitary 的电脑加入 Tailscale 网络，无需在这台电脑上安装单独的 Tailscale 应用。打开**设置 → 设备**并开启 **Tailscale**，然后在 Tailscale 页面登录。在大副所在的那台电脑或任意控制电脑上，你也可以在**设置 → 设备**里每台已连接电脑的对应行中开启、登录或退出它的内置 Tailscale。
 在控制大副的电脑上，这台电脑自己的开关位于**你的设备**中它自己的那一行，标题为**这台电脑上的 Tailscale**。大副的电脑无法连接时，这台电脑的那一行会单独显示，开关仍在那里。
 
+**你的设备**会显示哪些设备在 Tailscale 上。两台设备之间的连线在任一端不在 Tailscale 上时以橙色显示**无 Tailscale**，顶部的栏会统计有多少台设备在 Tailscale 上。不在 Tailscale 上的电脑会在它那一行说明：在其他网络中，它无法连接大副所在的电脑。使用单独 Tailscale 应用的电脑也算在 Tailscale 上，手机的连线不会显示警告。
+
 内置 Tailscale 开启期间，这台电脑会在你的 tailnet 中显示为 `infinitary-<computer>`，新的配对链接会包含它的 Tailscale 地址，已开启内置 Tailscale 的控制或工作电脑在本地地址不通时会通过自身内置设备直接连接。访问权限仍仅由 Infinitary 的配对与固定设备密钥决定，Tailscale 来访名称仅供显示。
 
 Tailscale 仅能看到这台电脑在你的 tailnet 中在线，以及直连不通时中继的加密 WireGuard 数据包；它永远看不到你的任务、消息、文件或密钥，且 Tailscale 日志上传在编译时已被移除。
