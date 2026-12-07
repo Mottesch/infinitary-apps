@@ -615,8 +615,11 @@ const STORE_NAMES = { "app-store": "App Store", "google-play": "Google Play" } a
  * the App Store's alone says it in the step's sentence, and with Google Play
  * beside it each code carries its store's name.
  */
-function PhoneStores() {
-  const stores = phoneAppStores();
+export function PhoneStores({
+  stores = phoneAppStores(),
+}: {
+  stores?: ReturnType<typeof phoneAppStores>;
+}) {
   if (stores.length === 1)
     return (
       <>
