@@ -1243,7 +1243,7 @@ export function DevicesTabView(
     .map((device) => device.id);
   const here = useHereAs();
   const fromAView = useShellStore((s) => isView(s.thisMac));
-  const props: DevicesTabViewProps = {
+  const props: typeof given = {
     ...given,
     ...(followed.length > 0 ? { updating: [...given.updating, ...followed] } : {}),
     tailnets: readTailnets(

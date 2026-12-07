@@ -31,7 +31,7 @@ source:
   "#how-computers-find-each-other":
     "cfb7966043b960cb"
   "#built-in-tailscale":
-    "7ceb89f8cb282db2"
+    "524d5d6e6851ca87"
 title: 你的其他电脑
 description: 添加你的其他电脑，这样你就能在其中任何一台上控制大副，让它们运行你的项目的工作，并保留一份可以接手的副本。
 ---

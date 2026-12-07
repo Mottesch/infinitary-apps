@@ -31,7 +31,7 @@ source:
   "#how-computers-find-each-other":
     "cfb7966043b960cb"
   "#built-in-tailscale":
-    "7ceb89f8cb282db2"
+    "524d5d6e6851ca87"
 title: 다른 컴퓨터
 description: 다른 컴퓨터를 추가해 어느 컴퓨터에서든 일등항해사를 제어하고, 프로젝트의 일을 실행하게 하고, 이어받을 수 있는 사본을 두세요.
 ---

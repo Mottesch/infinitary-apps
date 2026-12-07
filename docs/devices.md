@@ -2212,5 +2212,7 @@ A broken line breaks around its words, which stand on two lines when the link is
 The words are drawn for the eye; each tile carries them for a screen reader.
 The map counts the words' room as it counts the tiles': a map too narrow for a line's words, or whose words would cover a tile or each other, falls back to List, where each tile's status line carries "No Tailscale" and "Signing in".
 The bar adds "{on} of {total} on Tailscale" over every device, the first mate's computer included, in `--warn` while any device is off.
-A Tailscale row says where its device stands beside its switch: "Not on Tailscale. On another network, {device} cannot reach {first mate's computer}." in `--warn` while it is off, the first mate's computer's own row naming "your other devices", the tailnet named when it is on another one, and "On Tailscale through the Tailscale app. Built-in Tailscale is not needed there." for the Tailscale app.
+A Tailscale row says where its device stands beside its switch: "Not on Tailscale.
+On another network, {device} cannot reach {first mate's computer}." in `--warn` while it is off, the first mate's computer's own row naming "your other devices", the tailnet named when it is on another one, and "On Tailscale through the Tailscale app.
+Built-in Tailscale is not needed there." for the Tailscale app.
 

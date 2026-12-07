@@ -31,7 +31,7 @@ source:
   "#how-computers-find-each-other":
     "cfb7966043b960cb"
   "#built-in-tailscale":
-    "7ceb89f8cb282db2"
+    "524d5d6e6851ca87"
 title: ほかのコンピューター
 description: ほかのコンピューターを追加すると、どのコンピューターからでも一等航海士を操作でき、プロジェクトの作業を任せられ、引き継ぎに備えたコピーを置いておけます。
 ---

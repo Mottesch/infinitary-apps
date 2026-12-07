@@ -31,7 +31,7 @@ source:
   "#how-computers-find-each-other":
     "cfb7966043b960cb"
   "#built-in-tailscale":
-    "7ceb89f8cb282db2"
+    "524d5d6e6851ca87"
 title: حواسيبك الأخرى
 description: أضف حواسيبك الأخرى لتتحكم في نائب القبطان من أيٍّ منها، ولتشغّل عمل مشاريعك، ولتحتفظ بنسخة يمكنها التولي.
 ---
