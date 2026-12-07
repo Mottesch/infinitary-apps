@@ -4402,6 +4402,7 @@
 "settingsFirstMatesSay" = "Cửa sổ hiện từng thuyền phó một. Chuyển ở đầu cửa sổ, hoặc tại đây.";
 "settingsFirstMatesSwitch" = "Chuyển";
 "settingsFirstMatesSwitchNamed" = "Chuyển sang %1$@";
+"settingsFirstMatesTakeOverNamed" = "Tiếp quản từ %1$@";
 "settingsFontApp" = "Phông chữ ứng dụng";
 "settingsFontAppDescription" = "Chữ trong cửa sổ: các bảng, nút và phần Cài đặt.";
 "settingsFontCode" = "Phông chữ mã nguồn";
