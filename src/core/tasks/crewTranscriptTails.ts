@@ -4,11 +4,14 @@ import type { CrewLine, CrewTranscript, CrewTranscriptTail } from "@shared/crewT
 /**
  * How many of a task's latest transcripts a reader may name and be answered
  * with only the lines from the first one that moved; a reader holding an
- * older one gets the whole transcript. A reader re-reads each second while
- * the tab shows, so it names the newest or the one before it; the rest are
- * for a second reader of the same task, a window and a phone, a step behind.
+ * older one gets the whole transcript. A reader re-reads on each of the
+ * crewmate's calls and task events as well as each second, and each read
+ * that finds the session grown keeps a new transcript, so a fast reader
+ * can keep several while a second one - the phone, or a view on a slow
+ * link - waits a second for its next read. At 8 bytes a line, 16 of them
+ * cost at most 1.25 MiB for a task at the 10,000-line cut.
  */
-export const TAILS_KEPT = 4;
+export const TAILS_KEPT = 16;
 
 /** One transcript as a later read compares it: its revision, its cut and one print per line. */
 type Kept = { revision: string; earlier: number; prints: Float64Array };

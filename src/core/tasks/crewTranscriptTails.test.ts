@@ -279,6 +279,21 @@ describe("the Crewmate tab's tails (crewmate-transcript-tails)", () => {
     task.done();
   });
 
+  // The review of this change: the window or a view re-reads on each of the crewmate's calls,
+  // so it can keep several transcripts while the phone waits a second to read again.
+  it("still answers a reader a few transcripts behind a faster one with a tail", () => {
+    const task = crewmate(rng(11));
+    const lagging = task.read() as CrewTranscript;
+    for (let read = 0; read < 8; read += 1) {
+      task.step();
+      task.read((task.read() as CrewTranscript).revision);
+    }
+    const answer = task.read(lagging.revision);
+    expect(transcriptTail(answer)).toBe(true);
+    expect(transcriptAfter(copy(lagging), structuredClone(answer))).toEqual(task.read());
+    task.done();
+  });
+
   it("sends the whole transcript to a reader that does not take tails", () => {
     const task = crewmate(rng(3));
     const held = task.read() as CrewTranscript;
