@@ -69,7 +69,7 @@ describe("readTailnets", () => {
   });
 
   it("never reads a gap for a device on the first mate's own computer", () => {
-    // Another account's work helper there reaches it over loopback (review of the Tailscale marks).
+    // Another account's work helper there reaches it over loopback.
     const helper = { ...device("helper", "work"), onThisMac: true } as DeviceView;
     const tailnets = readTailnets(RUNNING, false, { helper: { deviceId: "helper", status: OFF } });
     expect(tailnets.of(helper)).toEqual({ state: "unknown" });

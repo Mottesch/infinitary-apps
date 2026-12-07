@@ -52,7 +52,8 @@ export type Tailnets = {
 /**
  * Every device's place on Tailscale. The first mate's computer reads its own
  * built-in status and its private-network addresses; a computer reads what it
- * reported to the first mate's computer (`DeviceTailscaleHub`); a phone reads
+ * reported to the first mate's computer (`DeviceTailscaleHub`), except one on
+ * the first mate's computer itself, which reads unknown; a phone reads
  * unknown until it reports its own. A device on its own built-in tailnet
  * counts as on only where that tailnet is the first mate's computer's, when
  * that computer's built-in Tailscale runs.

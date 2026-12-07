@@ -153,7 +153,7 @@ describe("DeviceTailscaleHub", () => {
     expect(hub.list().find((entry) => entry.deviceId === "mac-1")?.status).toEqual(RUNNING);
 
     // When the Mac's window disconnects, drop stale window status and ask the work helper inf:tailscale:status.
-    // The Mac's own Tailscale app address stays: it belongs to the computer, not its window (review of the Tailscale marks).
+    // The Mac's own Tailscale app address stays: it belongs to the computer, not its window.
     hub.reportedFromView("mac-1", RUNNING, { privateNetwork: true });
     macWindowOpen = false;
     hub.devicesChanged();
