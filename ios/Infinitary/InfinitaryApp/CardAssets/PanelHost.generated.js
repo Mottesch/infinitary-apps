@@ -48607,6 +48607,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `그곳에서 연 Infinitary에 일등항해사가 더 이상 보이지 않아요. 작업은 계속 맡아요.`;
       case "pt-BR":
         return `O Infinitary aberto lá deixa de mostrar seu imediato. Ele continua aceitando trabalho.`;
+      case "ru":
+        return `Infinitary, открытый там, перестанет показывать вашего старпома. Задачи он по-прежнему берёт.`;
       case "vi":
         return `Infinitary mở ở đó không còn hiện thuyền phó. Máy đó vẫn nhận công việc.`;
       case "zh-Hans":
@@ -48637,6 +48639,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${device} 컴퓨터에서 일등항해사를 조작하지 못하게 할까요?`;
       case "pt-BR":
         return `Impedir que ${device} controle seu imediato?`;
+      case "ru":
+        return `Запретить компьютеру ${device} управлять вашим старпомом?`;
       case "vi":
         return `Ngừng cho ${device} điều khiển thuyền phó của bạn?`;
       case "zh-Hans":
@@ -48666,6 +48670,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `그곳에서 연 Infinitary에 새 링크 없이 일등항해사와 카드가 다시 보여요.`;
       case "pt-BR":
         return `O Infinitary aberto lá volta a mostrar seu imediato e os cartões dele, sem um novo link.`;
+      case "ru":
+        return `Infinitary, открытый там, снова покажет вашего старпома и его карточки, без новой ссылки.`;
       case "vi":
         return `Infinitary mở ở đó lại hiện thuyền phó và các thẻ của nó, không cần liên kết mới.`;
       case "zh-Hans":
@@ -48696,6 +48702,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${device} 컴퓨터에서 일등항해사를 조작할 수 있게 할까요?`;
       case "pt-BR":
         return `Permitir que ${device} controle seu imediato?`;
+      case "ru":
+        return `Разрешить компьютеру ${device} управлять вашим старпомом?`;
       case "vi":
         return `Cho ${device} điều khiển thuyền phó của bạn?`;
       case "zh-Hans":
@@ -48725,6 +48733,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `끄려면 설정 → 기기에서 그 행을 여세요. 그곳에서 직접 클릭해야만 바뀌어요.`;
       case "pt-BR":
         return `Abra a linha dele em Ajustes → Dispositivos para desativar. Só o seu clique lá muda isso.`;
+      case "ru":
+        return `Откройте его строку в разделе Настройки → Устройства, чтобы выключить это. Изменить это может только ваш щелчок там.`;
       case "vi":
         return `Mở hàng của nó trong Cài đặt → Thiết bị để tắt. Chỉ cú nhấp của bạn ở đó mới thay đổi nó.`;
       case "zh-Hans":
@@ -48754,6 +48764,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `직접 클릭해야만 켜져요.`;
       case "pt-BR":
         return `Só o seu clique o ativa.`;
+      case "ru":
+        return `Включить это может только ваш щелчок.`;
       case "vi":
         return `Chỉ cú nhấp của bạn mới bật nó.`;
       case "zh-Hans":
@@ -48783,6 +48795,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `기기 열기`;
       case "pt-BR":
         return `Abrir Dispositivos`;
+      case "ru":
+        return `Открыть «Устройства»`;
       case "vi":
         return `Mở Thiết bị`;
       case "zh-Hans":
@@ -48812,6 +48826,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `켜기`;
       case "pt-BR":
         return `Ativar`;
+      case "ru":
+        return `Включить`;
       case "vi":
         return `Bật`;
       case "zh-Hans":
@@ -48841,6 +48857,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `이미 그곳에 있는 작업은 그곳에서 끝나요. 새 작업은 그곳에서 시작되지 않고, 그 프로젝트는 일등항해사의 컴퓨터로 옮겨져요.`;
       case "pt-BR":
         return `As tarefas que já estão lá terminam lá. Nenhuma tarefa nova começa lá, e os projetos dele passam para o computador do seu imediato.`;
+      case "ru":
+        return `Задачи, которые уже там, там и завершатся. Новые задачи там не начнутся, а его проекты перейдут на компьютер вашего старпома.`;
       case "vi":
         return `Các tác vụ đã ở đó sẽ hoàn thành ở đó. Không tác vụ mới nào bắt đầu ở đó, và các dự án của nó chuyển sang máy tính của thuyền phó.`;
       case "zh-Hans":
@@ -48871,6 +48889,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${device} 컴퓨터에 작업을 그만 맡길까요?`;
       case "pt-BR":
         return `Parar de dar trabalho a ${device}?`;
+      case "ru":
+        return `Больше не давать задачи компьютеру ${device}?`;
       case "vi":
         return `Ngừng giao việc cho ${device}?`;
       case "zh-Hans":
@@ -48900,6 +48920,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `그곳에서 새 작업을 다시 시작할 수 있어요.`;
       case "pt-BR":
         return `Novas tarefas podem voltar a começar lá.`;
+      case "ru":
+        return `Там снова смогут начинаться новые задачи.`;
       case "vi":
         return `Các tác vụ mới lại có thể bắt đầu ở đó.`;
       case "zh-Hans":
@@ -48930,6 +48952,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${device} 컴퓨터가 다시 작업을 맡게 할까요?`;
       case "pt-BR":
         return `Permitir que ${device} volte a aceitar trabalho?`;
+      case "ru":
+        return `Снова давать задачи компьютеру ${device}?`;
       case "vi":
         return `Cho ${device} nhận công việc trở lại?`;
       case "zh-Hans":
@@ -50241,6 +50265,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `제어할 수 없어요`;
       case "pt-BR":
         return `Não pode controlá-lo`;
+      case "ru":
+        return `Не может управлять`;
       case "vi":
         return `Không thể điều khiển`;
       case "zh-Hans":
@@ -56544,6 +56570,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${device} 컴퓨터는 작업을 맡지 않아요. 설정 → 기기에서 작업을 맡을 수 있음을 켜세요.`;
       case "pt-BR":
         return `${device} não aceita trabalho. Ative Pode aceitar trabalho para ele em Ajustes → Dispositivos.`;
+      case "ru":
+        return `Компьютер ${device} не берёт задачи. Включите для него «Может брать задачи» в разделе Настройки → Устройства.`;
       case "vi":
         return `${device} không nhận công việc. Bật Có thể nhận công việc cho máy này trong Cài đặt → Thiết bị.`;
       case "zh-Hans":
@@ -59446,6 +59474,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return ` ${name}에서 바꿨어요.`;
       case "pt-BR":
         return ` Alterado em ${name}.`;
+      case "ru":
+        return ` Изменено на компьютере ${name}.`;
       case "vi":
         return ` Đã thay đổi trên ${name}.`;
       case "zh-Hans":
@@ -59694,6 +59724,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${name} 컴퓨터는 이제 일등항해사를 조작할 수 없어요.${where}`;
       case "pt-BR":
         return `${name} não pode mais controlar seu imediato.${where}`;
+      case "ru":
+        return `Компьютер ${name} больше не может управлять вашим старпомом.${where}`;
       case "vi":
         return `${name} không còn điều khiển được thuyền phó của bạn.${where}`;
       case "zh-Hans":
@@ -59725,6 +59757,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${name} 컴퓨터가 이제 일등항해사를 조작할 수 있어요.${where}`;
       case "pt-BR":
         return `${name} já pode controlar seu imediato.${where}`;
+      case "ru":
+        return `Компьютер ${name} теперь может управлять вашим старпомом.${where}`;
       case "vi":
         return `${name} giờ có thể điều khiển thuyền phó của bạn.${where}`;
       case "zh-Hans":
@@ -59889,6 +59923,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${name} 컴퓨터는 새 작업을 맡지 않아요.${where}`;
       case "pt-BR":
         return `${name} não aceita trabalho novo.${where}`;
+      case "ru":
+        return `Компьютер ${name} больше не берёт новые задачи.${where}`;
       case "vi":
         return `${name} không nhận công việc mới.${where}`;
       case "zh-Hans":
@@ -59920,6 +59956,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${name} 컴퓨터가 다시 작업을 맡을 수 있어요.${where}`;
       case "pt-BR":
         return `${name} pode aceitar trabalho de novo.${where}`;
+      case "ru":
+        return `Компьютер ${name} снова может брать задачи.${where}`;
       case "vi":
         return `${name} có thể nhận công việc trở lại.${where}`;
       case "zh-Hans":
@@ -89057,6 +89095,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `이 컴퓨터에서는 제어할 수 없어요`;
       case "pt-BR":
         return `Este computador não pode controlá-lo`;
+      case "ru":
+        return `Этот компьютер не может им управлять`;
       case "vi":
         return `Máy tính này không thể điều khiển nó`;
       case "zh-Hans":
@@ -107958,6 +107998,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `할 수 있는 일`;
       case "pt-BR":
         return `O que ele pode fazer`;
+      case "ru":
+        return `Что он может`;
       case "vi":
         return `Máy này làm được gì`;
       case "zh-Hans":
@@ -107987,6 +108029,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `일등항해사를 조작할 수 있음`;
       case "pt-BR":
         return `Pode controlar seu imediato`;
+      case "ru":
+        return `Может управлять вашим старпомом`;
       case "vi":
         return `Có thể điều khiển thuyền phó của bạn`;
       case "zh-Hans":
@@ -108016,6 +108060,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `그곳에서 연 Infinitary에 일등항해사와 카드가 보여요.`;
       case "pt-BR":
         return `O Infinitary aberto lá mostra seu imediato e os cartões dele.`;
+      case "ru":
+        return `Infinitary, открытый там, показывает вашего старпома и его карточки.`;
       case "vi":
         return `Infinitary mở ở đó hiển thị thuyền phó của bạn và các thẻ.`;
       case "zh-Hans":
@@ -108046,6 +108092,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${device} 컴퓨터가 일등항해사를 조작할 수 있음`;
       case "pt-BR":
         return `${device} pode controlar seu imediato`;
+      case "ru":
+        return `Компьютер ${device} может управлять вашим старпомом`;
       case "vi":
         return `${device} có thể điều khiển thuyền phó của bạn`;
       case "zh-Hans":
@@ -108076,6 +108124,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${device}(으)로 연 Infinitary는 ${device}의 것이에요.`;
       case "pt-BR":
         return `O Infinitary aberto como ${device} é de ${device}.`;
+      case "ru":
+        return `Infinitary, открытый от имени ${device}, принадлежит пользователю ${device}.`;
       case "vi":
         return `Infinitary mở dưới tên ${device} là của riêng ${device}.`;
       case "zh-Hans":
@@ -108105,6 +108155,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `컴퓨터가 두 가지를 모두 할 수 있기 전에 참여했어요. 바꾸려면 다시 추가하세요.`;
       case "pt-BR":
         return `Entrou antes de os computadores poderem fazer as duas coisas. Adicione-o de novo para mudar isso.`;
+      case "ru":
+        return `Подключён до того, как компьютеры научились делать и то и другое. Чтобы это изменить, добавьте его заново.`;
       case "vi":
         return `Đã tham gia trước khi máy tính làm được cả hai. Thêm lại để thay đổi.`;
       case "zh-Hans":
@@ -108134,6 +108186,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `자체 일등항해사를 실행하거나 다른 일등항해사의 작업을 맡으므로 이 일등항해사는 조작만 해요.`;
       case "pt-BR":
         return `Ele tem um imediato próprio ou aceita trabalho para outro, então só controla este.`;
+      case "ru":
+        return `На нём работает собственный старпом или он берёт задачи для другого, поэтому этим он только управляет.`;
       case "vi":
         return `Máy này chạy thuyền phó riêng hoặc nhận công việc cho thuyền phó khác, nên chỉ điều khiển thuyền phó này.`;
       case "zh-Hans":
@@ -108163,6 +108217,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `휴대폰은 조작만 해요.`;
       case "pt-BR":
         return `Um telefone só controla.`;
+      case "ru":
+        return `Телефон только управляет.`;
       case "vi":
         return `Điện thoại chỉ điều khiển.`;
       case "zh-Hans":
@@ -108192,6 +108248,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `일등항해사를 실행하는 컴퓨터는 항상 작업을 맡아요.`;
       case "pt-BR":
         return `O computador que executa seu imediato sempre aceita trabalho.`;
+      case "ru":
+        return `Компьютер, на котором работает ваш старпом, всегда берёт задачи.`;
       case "vi":
         return `Máy tính chạy thuyền phó của bạn luôn nhận công việc.`;
       case "zh-Hans":
@@ -108221,6 +108279,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `일등항해사를 실행하므로 항상 조작할 수 있어요.`;
       case "pt-BR":
         return `Ele executa seu imediato, então sempre o controla.`;
+      case "ru":
+        return `На нём работает ваш старпом, поэтому он всегда им управляет.`;
       case "vi":
         return `Máy này chạy thuyền phó của bạn, nên luôn điều khiển được.`;
       case "zh-Hans":
@@ -108250,6 +108310,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `일등항해사 컴퓨터의 두 번째 Infinitary예요. 작업은 그 컴퓨터가 이미 맡고 있어요.`;
       case "pt-BR":
         return `É um segundo Infinitary no computador do imediato, que já aceita o trabalho.`;
+      case "ru":
+        return `Это второй Infinitary на компьютере старпома, который уже берёт задачи.`;
       case "vi":
         return `Đây là Infinitary thứ hai trên máy tính của thuyền phó, máy đó đã nhận công việc.`;
       case "zh-Hans":
@@ -108279,6 +108341,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `켠 채로 두기`;
       case "pt-BR":
         return `Manter ativado`;
+      case "ru":
+        return `Оставить включённым`;
       case "vi":
         return `Giữ bật`;
       case "zh-Hans":
@@ -108308,6 +108372,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `끄기`;
       case "pt-BR":
         return `Desativar`;
+      case "ru":
+        return `Выключить`;
       case "vi":
         return `Tắt`;
       case "zh-Hans":
@@ -108337,6 +108403,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `지금은 각 컴퓨터가 할 수 있는 일을 읽을 수 없어 아무것도 바뀌지 않았어요.`;
       case "pt-BR":
         return `Não é possível ler agora o que cada computador pode fazer, então nada mudou.`;
+      case "ru":
+        return `Сейчас не удаётся прочитать, что может каждый компьютер, поэтому ничего не изменилось.`;
       case "vi":
         return `Hiện không đọc được mỗi máy tính được làm gì, nên không có gì thay đổi.`;
       case "zh-Hans":
@@ -108366,6 +108434,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `작업을 맡을 수 있음`;
       case "pt-BR":
         return `Pode aceitar trabalho`;
+      case "ru":
+        return `Может брать задачи`;
       case "vi":
         return `Có thể nhận công việc`;
       case "zh-Hans":
@@ -108395,6 +108465,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `새 작업을 그곳에서 시작할 수 있어요.`;
       case "pt-BR":
         return `Novas tarefas podem começar lá.`;
+      case "ru":
+        return `Там могут начинаться новые задачи.`;
       case "vi":
         return `Tác vụ mới có thể bắt đầu ở đó.`;
       case "zh-Hans":
@@ -108425,6 +108497,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${device} 컴퓨터가 작업을 맡을 수 있음`;
       case "pt-BR":
         return `${device} pode aceitar trabalho`;
+      case "ru":
+        return `Компьютер ${device} может брать задачи`;
       case "vi":
         return `${device} có thể nhận công việc`;
       case "zh-Hans":
@@ -110151,6 +110225,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${device} 컴퓨터의 일등항해사 조작을 멈출까요? 그곳에서 연 Infinitary에 바로 보이지 않아요. 작업은 계속 맡아요.`;
       case "pt-BR":
         return `Impedir ${device} de controlar seu imediato? O Infinitary aberto lá deixa de mostrá-lo na hora. Ele continua aceitando trabalho.`;
+      case "ru":
+        return `Запретить компьютеру ${device} управлять вашим старпомом? Infinitary, открытый там, сразу перестанет показывать вашего старпома. Задачи он по-прежнему берёт.`;
       case "vi":
         return `Dừng ${device} điều khiển thuyền phó của bạn? Infinitary mở ở đó ngừng hiển thị thuyền phó ngay. Máy vẫn nhận công việc.`;
       case "zh-Hans":
@@ -110180,6 +110256,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `지금 이 컴퓨터를 사용 중이에요.`;
       case "pt-BR":
         return `Você está usando ele agora.`;
+      case "ru":
+        return `Вы сейчас им пользуетесь.`;
       case "vi":
         return `Bạn đang dùng máy này.`;
       case "zh-Hans":
@@ -110209,6 +110287,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `비밀 사용 승인도 멈춰요.`;
       case "pt-BR":
         return `Ele também deixa de aprovar usos de segredos.`;
+      case "ru":
+        return `Он также перестанет одобрять использование секретов.`;
       case "vi":
         return `Máy cũng ngừng phê duyệt việc dùng bí mật.`;
       case "zh-Hans":
@@ -110269,6 +110349,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `조작만 함`;
       case "pt-BR":
         return `Só controla`;
+      case "ru":
+        return `Только управляет`;
       case "vi":
         return `Chỉ điều khiển`;
       case "zh-Hans":
@@ -110988,6 +111070,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${device} 컴퓨터에 할 일이 남지 않아요. 제거할까요?`;
       case "pt-BR":
         return `${device} ficaria sem nada para fazer. Remover?`;
+      case "ru":
+        return `Компьютеру ${device} больше нечего будет делать. Удалить его?`;
       case "vi":
         return `${device} sẽ không còn việc gì để làm. Gỡ bỏ?`;
       case "zh-Hans":
@@ -117373,6 +117457,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `작업만 맡음`;
       case "pt-BR":
         return `Só aceita trabalho`;
+      case "ru":
+        return `Только берёт задачи`;
       case "vi":
         return `Chỉ nhận công việc`;
       case "zh-Hans":
@@ -118733,6 +118819,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${device} 컴퓨터에 작업 주기를 멈출까요? 이미 있는 작업은 그곳에서 끝나요. 새 작업은 그곳에서 시작하지 않아요.`;
       case "pt-BR":
         return `Parar de dar trabalho a ${device}? As tarefas que já estão lá terminam lá. Nenhuma tarefa nova começa lá.`;
+      case "ru":
+        return `Больше не давать задачи компьютеру ${device}? Задачи, которые уже там, там и завершатся. Новые задачи там не начнутся.`;
       case "vi":
         return `Ngừng giao việc cho ${device}? Các tác vụ đã ở đó sẽ hoàn tất ở đó. Không tác vụ mới nào bắt đầu ở đó.`;
       case "zh-Hans":
@@ -118764,6 +118852,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${projects}의 새 작업은 대신 ${home}에서 시작돼요.`;
       case "pt-BR":
         return `Novas tarefas de ${projects} começam em ${home} no lugar.`;
+      case "ru":
+        return `Новые задачи проектов ${projects} будут начинаться на компьютере ${home}.`;
       case "vi":
         return `Các tác vụ mới của ${projects} sẽ bắt đầu trên ${home} thay vào đó.`;
       case "zh-Hans":
@@ -178384,6 +178474,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `이 컴퓨터에서 ${name}의 일등항해사를 다시 조작할 수 있어요.`;
       case "pt-BR":
         return `Este computador pode controlar seu imediato em ${name} de novo.`;
+      case "ru":
+        return `Этот компьютер снова может управлять вашим старпомом на компьютере ${name}.`;
       case "vi":
         return `Máy tính này lại có thể điều khiển thuyền phó của bạn trên ${name}.`;
       case "zh-Hans":
@@ -179337,6 +179429,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `여기서 조작할 수 없음`;
       case "pt-BR":
         return `não pode ser controlado daqui`;
+      case "ru":
+        return `отсюда управлять нельзя`;
       case "vi":
         return `không điều khiển được từ đây`;
       case "zh-Hans":
@@ -179431,6 +179525,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `이 컴퓨터는 ${name}의 일등항해사를 위해 작업을 맡아요. 조작은 할 수 없어요. 여기서 조작하려면 ${name}의 설정 → 기기에서 이 컴퓨터의 일등항해사를 조작할 수 있음을 켜세요.`;
       case "pt-BR":
         return `Este computador aceita trabalho para seu imediato em ${name}. Ele não pode controlá-lo. Para controlá-lo daqui, ative Pode controlar seu imediato para este computador em Ajustes → Dispositivos em ${name}.`;
+      case "ru":
+        return `Этот компьютер берёт задачи для вашего старпома на компьютере ${name}, но не может им управлять. Чтобы управлять им отсюда, включите для этого компьютера «Может управлять вашим старпомом» в разделе Настройки → Устройства на компьютере ${name}.`;
       case "vi":
         return `Máy tính này nhận công việc cho thuyền phó của bạn trên ${name}. Máy không điều khiển được thuyền phó. Để điều khiển từ đây, hãy bật Có thể điều khiển thuyền phó của bạn cho máy tính này trong Cài đặt → Thiết bị trên ${name}.`;
       case "zh-Hans":
