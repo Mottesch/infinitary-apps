@@ -133,8 +133,9 @@ export class DeviceTailscaleHub {
       if (!this.options.hasView(id)) {
         this.viewOwned.delete(id);
         this.statuses.delete(id);
-        this.privateNetworks.delete(id);
+        // The address belongs to the computer, not its window, and the work helper's status read does not carry it.
         if (this.workSupports(id)) refreshWork.push(id);
+        else this.privateNetworks.delete(id);
       }
     }
     this.emitIfChanged();

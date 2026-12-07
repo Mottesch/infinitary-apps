@@ -2201,7 +2201,7 @@ Each device is one of:
 - **Signing in**: its built-in Tailscale is on and waits for its sign-in.
 - **On another tailnet**: its built-in Tailscale runs on another tailnet; it counts as off, and its row names that tailnet.
 - **Off**: none of these.
-- **Unknown**: a computer on an older Infinitary that does not report, or a phone, which does not report yet; unknown never warns.
+- **Unknown**: a computer on an older Infinitary that does not report, a phone, which does not report yet, or a device on the first mate's computer itself, which reaches it over loopback; unknown never warns of its own, and its line turns only while the first mate's computer is off.
 
 A computer sends whether it holds a private-network address as the second argument of `inf:work:tailscale` and `inf:view:tailscale`, `{ privateNetwork }`, only to a first mate's computer that lists `computer-private-network`, and looks again every 15 seconds (`src/core/tailscale/privateNetwork.ts`); `DeviceTailscaleHub` adds `privateNetwork: true` to that computer's `inf:devices:tailscale:devices` entry.
 A development or end-to-end run reads only its stand-in addresses (`INFINITARY_STAND_IN_ADDRESSES`), as the first mate's computer's own addresses do there.
