@@ -43,7 +43,7 @@ The default Map is 380 px high and centers a cyan tesseract with quiet wireframe
 Use up to eight seats, then six, four or two as the tab narrows, with a fleet-wide count and a shape-coded edge legend: solid for contact, dots for an attempt, and a capped gap for out of reach.
 Map and List select by device ID, use ordinary buttons and show the same inspector below.
 Each line carries its words in a small box between the two tiles (INF-9862's approved plan, captain's pick: on the line), `--font-mono` 11px on `--bg-0` with a `--line-1` border: "Connected" in `--accent`, "Connecting" and "Out of reach" in `--fg-2`, "Signing in" in `--accent`, and "No Tailscale" in `--warn` with a `--warn` border.
-A line that cannot use Tailscale, because either end is off, is drawn `--warn` at 1.75px whatever its shape; a capped gap breaks around its words, which stand on two lines when it is out of reach as well.
+A line that cannot use Tailscale, because either end is off, is drawn `--warn` at 1.75px whatever its shape; a capped gap breaks around its words, which stand on two lines when it is out of reach as well; words longer than the run between two tiles stand beside the line, off it by the focus ring's room.
 While this computer is off Tailscale every line turns `--warn` and its tile adds "No Tailscale" under its name; tiles keep their picture and name, and longer statuses stay under the name.
 The words' room counts as the tiles' does: a map too narrow for them, or whose words would cover a tile or each other, falls back to List, where each tile's status line carries "No Tailscale" and "Signing in".
 The bar adds " · 3 of 4 on Tailscale" after the connected count, in `--warn` while any device is off; the legend adds "No Tailscale" as a `--warn` solid line.

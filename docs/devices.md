@@ -2209,8 +2209,9 @@ A development or end-to-end run reads only its stand-in addresses (`INFINITARY_S
 On the map each connection line keeps its contact shape and carries its words in a small box between the tiles: Connected, Connecting, Out of reach, Signing in, or No Tailscale.
 A line is `--warn` and reads "No Tailscale" when the link cannot use Tailscale, which is when either end is off or on another tailnet; while the first mate's computer is off every line turns `--warn` and its tile reads "No Tailscale".
 A broken line breaks around its words, which stand on two lines when the link is out of reach and cannot use Tailscale.
+Words too long for the run between two tiles, such as between two tiles stacked close, stand beside the line, still between the tiles, and a broken line keeps a short break of its own.
 The words are drawn for the eye; each tile carries them for a screen reader.
-The map counts the words' room as it counts the tiles': a map too narrow for a line's words, or whose words would cover a tile or each other, falls back to List, where each tile's status line carries "No Tailscale" and "Signing in".
+The map counts the words' room as it counts the tiles': a map too narrow for a line's words on or beside it, or whose words would cover a tile or each other, falls back to List, where each tile's status line carries "No Tailscale" and "Signing in".
 The bar adds "{on} of {total} on Tailscale" over every device, the first mate's computer included, in `--warn` while any device is off.
 A Tailscale row says where its device stands beside its switch: "Not on Tailscale.
 On another network, {device} cannot reach {first mate's computer}." in `--warn` while it is off, the first mate's computer's own row naming "your other devices", the tailnet named when it is on another one, and "On Tailscale through the Tailscale app.

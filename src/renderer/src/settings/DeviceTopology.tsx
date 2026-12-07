@@ -112,8 +112,12 @@ function lineOf(device: DeviceView, tailnets: Tailnets): Line {
   return { tone: warn ? "warn" : contact === "live" ? "live" : "away", words };
 }
 
-/** Where a line's words sit, in the stage's own units, and half their length along the line. */
-type Placed = { x: number; y: number; half: number };
+/**
+ * Where a line's words sit, in the stage's own units: `x`, `y` is the point on
+ * the line a broken line breaks around, `half` half that break's length, and
+ * `label` where the words stand when they sit beside the line, not on it.
+ */
+type Placed = { x: number; y: number; half: number; label?: { x: number; y: number } };
 
 // An active retry exposes the missing work response, not a specific failure cause.
 function retryDetail(device: DeviceView): string | null {
@@ -130,9 +134,11 @@ const overlaps = (a: Box, b: Box) =>
 
 /**
  * Where each line's words sit: halfway along the line's free run between its
- * two tiles, in the stage's own units. Null when any line's words do not fit
- * that run, or would cover a tile or another line's words: the map then
- * falls back to List, as it does when tiles collide.
+ * two tiles, in the stage's own units, on the line, or beside it when the run
+ * is too short for them, as between two tiles stacked close. Null when a
+ * line's words fit neither way, or would leave the stage or cover a tile or
+ * another line's words: the map then falls back to List, as it does when
+ * tiles collide.
  */
 function placeWords(
   bounds: DOMRect,
@@ -164,30 +170,45 @@ function placeWords(
     const inTile = Math.min(tile.width / 2 / ux, tile.height / 2 / uy);
     const size = label.getBoundingClientRect();
     const half = (ux * size.width + uy * size.height) / 2;
-    if (length - inHome - inTile < 2 * half + 2 * ring) return null;
+    const run = length - inHome - inTile;
+    if (run < 2 * ring) return null;
     const at = (inHome + length - inTile) / 2;
     const x = cx + (dx / length) * at;
     const y = cy + (dy / length) * at;
-    const box = {
-      left: x - size.width / 2,
-      right: x + size.width / 2,
-      top: y - size.height / 2,
-      bottom: y + size.height / 2,
-    };
-    if (
-      box.left < bounds.left ||
-      box.right > bounds.right ||
-      box.top < bounds.top ||
-      box.bottom > bounds.bottom ||
-      tiles.some((other) => overlaps(other, box)) ||
-      taken.some((other) => overlaps(other, box))
-    )
-      return null;
-    taken.push(box);
+    const boxAt = (bx: number, by: number) => ({
+      left: bx - size.width / 2,
+      right: bx + size.width / 2,
+      top: by - size.height / 2,
+      bottom: by + size.height / 2,
+    });
+    const free = (box: Box) =>
+      box.left >= bounds.left &&
+      box.right <= bounds.right &&
+      box.top >= bounds.top &&
+      box.bottom <= bounds.bottom &&
+      !tiles.some((other) => overlaps(other, box)) &&
+      !taken.some((other) => overlaps(other, box));
+    // Beside the line: off it by half the words' reach across it and the ring's room.
+    const across = (uy * size.width + ux * size.height) / 2 + ring;
+    const nx = -dy / length;
+    const ny = dx / length;
+    const spots =
+      run >= 2 * half + 2 * ring
+        ? [{ bx: x, by: y, on: true }]
+        : [
+            { bx: x + nx * across, by: y + ny * across, on: false },
+            { bx: x - nx * across, by: y - ny * across, on: false },
+          ];
+    const spot = spots.find(({ bx, by }) => free(boxAt(bx, by)));
+    if (!spot) return null;
+    taken.push(boxAt(spot.bx, spot.by));
     placed[id] = {
       x: (x - bounds.left) / scale,
       y: (y - bounds.top) / scale,
-      half: (half + ring) / scale,
+      half: (spot.on ? half + ring : Math.min(10 * scale, run / 4)) / scale,
+      ...(spot.on
+        ? {}
+        : { label: { x: (spot.bx - bounds.left) / scale, y: (spot.by - bounds.top) / scale } }),
     };
   }
   return placed;
@@ -515,8 +536,8 @@ export function DeviceTopology({
                 data-tone={line.tone}
                 aria-hidden="true"
                 style={{
-                  left: at ? at.x : ((point[0] + center[0]) / 2) * width,
-                  top: at ? at.y : ((point[1] + center[1]) / 2) * height,
+                  left: at ? (at.label ?? at).x : ((point[0] + center[0]) / 2) * width,
+                  top: at ? (at.label ?? at).y : ((point[1] + center[1]) / 2) * height,
                 }}
               >
                 {line.words.map((word) => (
