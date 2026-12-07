@@ -112,6 +112,7 @@ export function DeviceRow({
   tailnets,
   homePlace,
   askAbility,
+  onAbilityAsked,
 }: DevicesTabViewProps & {
   device: DeviceView;
   /** A card's button arrived to turn this switch off: its question opens on the row. */
@@ -384,6 +385,7 @@ export function DeviceRow({
           device={device}
           abilities={device.abilities}
           askFirst={askAbility}
+          onAskedFirst={onAbilityAsked}
           onAskRemove={onAskRemove}
         />
       )}
