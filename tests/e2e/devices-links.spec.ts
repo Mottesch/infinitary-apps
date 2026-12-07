@@ -214,7 +214,7 @@ test("an Android phone that joins is listed as a phone that does not run work", 
   try {
     const { page } = app;
     const { link } = await page.evaluate(() => window.infinitary.devices.invite({ kind: "mac" }));
-    const phone = await claimLink(link, { kind: "mac", name: "Kun's Pixel", system: "android" });
+    const phone = await claimLink(link, { kind: "mac", name: "Test Pixel", system: "android" });
     expect(phone.kind).toBe("view");
     await expect
       .poll(async () =>

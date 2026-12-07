@@ -31,7 +31,7 @@ describe("a view's hello that says android", () => {
 // A view reads the device list's system word strictly, so a view whose hello
 // does not list `android-system` reads `ios` for an Android phone instead.
 describe("a device list sent to a view that may not know android", () => {
-  const pixel = { id: "d-pixel", name: "Kun's Pixel", kind: "view", system: "android" };
+  const pixel = { id: "d-pixel", name: "Test Pixel", kind: "view", system: "android" };
   const mac = { id: "d-mac", name: "Studio Mac", kind: "work", system: "macos" };
   const older = { protocolVersion: "16.0.0", system: "macos", changes: ["card-files"] };
   const newer = { ...older, changes: ["card-files", "android-system"] };
@@ -57,7 +57,7 @@ it("answers and pushes an android phone as ios to a connected view that does not
   const pixel: DeviceView = {
     id: "pixel",
     kind: "view",
-    name: "Kun's Pixel",
+    name: "Test Pixel",
     pairedAt: 1_000,
     inReach: true,
     system: "android",

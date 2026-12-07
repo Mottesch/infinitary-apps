@@ -45,7 +45,13 @@ import {
   takesWork,
 } from "@shared/contractFeatures";
 import { COMPUTER, HOME } from "@shared/deviceNames";
-import { type DeviceRole, deviceMayBe, deviceNameSchema, isPhone, isPhoneSystem } from "@shared/devices";
+import {
+  type DeviceRole,
+  deviceMayBe,
+  deviceNameSchema,
+  isPhone,
+  isPhoneSystem,
+} from "@shared/devices";
 import { type FmEvent, isStreamedEvent } from "@shared/events";
 import { HOME_MOVE_START_HERE, HOME_MOVED_LIVE } from "@shared/homeMove";
 import {

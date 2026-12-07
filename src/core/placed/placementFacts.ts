@@ -3,8 +3,8 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { win32 } from "node:path";
 import { promisify } from "node:util";
-import type { KnownForgeHost } from "@shared/forge";
 import { isPhoneSystem } from "@shared/devices";
+import type { KnownForgeHost } from "@shared/forge";
 import {
   PLACEMENT_FACTS_ANSWER_MS,
   PLACEMENT_FACTS_ORDER,
