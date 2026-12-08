@@ -206,18 +206,18 @@ export const crewTranscriptTailSchema = z.object({
 });
 export type CrewTranscriptTail = z.infer<typeof crewTranscriptTailSchema>;
 
+export type CrewTranscriptRead = CrewTranscriptTail | CrewTranscript | CrewTranscriptHeld;
+
 /**
- * What the Crewmate tab's read answers: the lines from the first one that
- * moved, the whole transcript, or that the held one still stands. The tail
- * comes first, since it holds every field of the whole transcript and an
- * object schema that strips unknown keys would read it as one.
+ * The tail comes first: an object schema that strips unknown keys would
+ * otherwise read it as a whole transcript. Naming the output keeps the
+ * IPC declaration from inlining the full line schema for both alternatives.
  */
-export const crewTranscriptReadSchema = z.union([
+export const crewTranscriptReadSchema: z.ZodType<CrewTranscriptRead> = z.union([
   crewTranscriptTailSchema,
   crewTranscriptSchema,
   crewTranscriptHeldSchema,
 ]);
-export type CrewTranscriptRead = z.infer<typeof crewTranscriptReadSchema>;
 
 /** Whether a read answered that the transcript its reader holds still stands. */
 export const transcriptHeld = (read: unknown): read is CrewTranscriptHeld =>
