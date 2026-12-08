@@ -640,12 +640,11 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
         channel: channelIn("inf:browser:frame", client.spelling),
         payload: frame,
       });
-      const next = () => {
+      client.out.live(text, () => {
         if (client.pictures.get(frame.taskId) !== slot) return;
         client.pictures.delete(frame.taskId);
         if (slot.next) showLive(client, slot.next);
-      };
-      client.out.send(text, next, "live");
+      });
     };
     const viewerOf = (client: Client): BrowserViewer => {
       client.viewer ??= {
@@ -1622,14 +1621,13 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
         (client) =>
           new Promise<void>((resolve) => {
             try {
-              client.out.send(
+              client.out.live(
                 JSON.stringify({
                   t: "live",
                   channel: channelIn(channel, client.spelling),
                   payload: typeof payload === "function" ? payload(client) : payload,
                 }),
                 () => resolve(),
-                "live",
               );
             } catch {
               resolve();
@@ -1759,10 +1757,8 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
       const [, channel, payload] = args;
       const windows = windowAsked.sendTo(run?.clients, args);
       for (const client of windows)
-        client.out.send(
+        client.out.live(
           JSON.stringify({ t: "live", channel: channelIn(channel, client.spelling), payload }),
-          undefined,
-          "live",
         );
       return windows.length > 0;
     },
