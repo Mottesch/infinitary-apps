@@ -186,6 +186,12 @@ export const secretPhoneSetupSchema = z.strictObject({
   state: z.enum(["waiting", "comparing"]),
   /** The card with the code to compare, while it is up. */
   card: z.string().optional(),
+  /**
+   * While it waits, what the device said it needs before it can offer a key
+   * (`secret-approver-windows-hello.md`): `windows-hello`, Windows Hello set
+   * up on that Windows PC. Absent from an older home.
+   */
+  needs: z.enum(["windows-hello"]).optional(),
 });
 /**
  * The one question Settings asks on the row it is about (docs/secrets.md,
@@ -344,7 +350,7 @@ const remoteProofSchema = z.strictObject({
   device: z.string().min(1).max(64),
   generation: z.number().int().positive(),
   nonce: z.string().min(1).max(128),
-  signature: z.string().min(1).max(256),
+  signature: z.string().min(1).max(512),
 });
 export const pairedCopyInputSchema = z.strictObject({
   ...copyRow,
@@ -505,12 +511,22 @@ export const secretApprovalsSchema = z.strictObject({
     .optional(),
 });
 /** An enrollment offer: the captain confirms it on the computer before it counts. */
-export const secretEnrollInputSchema = z.strictObject({
-  device: approvalDeviceIdSchema,
-  label: z.string().min(1).max(64),
-  /** P-256 SPKI DER, base64. */
-  key: z.string().min(1).max(512),
-});
+export const secretEnrollInputSchema = z
+  .strictObject({
+    device: approvalDeviceIdSchema,
+    label: z.string().min(1).max(64),
+    /** SPKI DER, base64: P-256, or a Windows PC's Windows Hello RSA-2048 key (`approvalKey`). */
+    key: z.string().min(1).max(512).optional(),
+    /**
+     * In place of a key, why this device keeps none
+     * (`secret-approver-windows-hello.md`): `windows-hello`, a Windows PC whose
+     * Windows Hello is not set up, so its row says to set it up.
+     */
+    cannot: z.enum(["windows-hello"]).optional(),
+  })
+  .refine((input) => (input.key === undefined) !== (input.cannot === undefined), {
+    message: "An enrollment offers a key or says why it keeps none, never both.",
+  });
 /** A phone's decision: an Allow signed by its enrolled key, or a refusal, which needs none. */
 export const secretDecisionInputSchema = z.discriminatedUnion("kind", [
   z.strictObject({
@@ -519,8 +535,12 @@ export const secretDecisionInputSchema = z.discriminatedUnion("kind", [
     device: approvalDeviceIdSchema,
     generation: z.number().int().positive(),
     nonce: z.string().min(1).max(128),
-    /** ECDSA P-256 over SHA-256 of the decision message, DER, base64. */
-    signature: z.string().min(1).max(256),
+    /**
+     * Over SHA-256 of the decision message, base64: ECDSA, DER, for a P-256
+     * key; RSASSA-PKCS1-v1_5 for a Windows PC's Windows Hello key
+     * (`verifyDecision`).
+     */
+    signature: z.string().min(1).max(512),
   }),
   z.strictObject({ kind: z.literal("deny"), request: z.string() }),
 ]);
@@ -904,8 +924,10 @@ export const SECRET_DEVICE_WORDS = {
   /** The switch on a paired phone's or Mac's row in Settings -> Devices. */
   approves: "Approves secret uses",
   on: (code: string) =>
-    `Each Allow there asks for its own Face ID, Touch ID, passcode or password. Code ${code}.`,
+    `Each Allow there asks for its own Windows Hello, Face ID, Touch ID, passcode or password. Code ${code}.`,
   waiting: (name: string) => `Waiting for ${name}. Open Infinitary there to show its code.`,
+  /** A Windows PC asked to approve whose Windows Hello is not set up, so it keeps no key. */
+  needsWindowsHello: (name: string) => m.secretsDevicesNeedsWindowsHello({ name }),
   comparing: (name: string) =>
     `${name} offered its key. Check that the card's code matches the one ${name} shows.`,
   compare: "Compare codes",
@@ -928,7 +950,7 @@ export const SECRET_MAC_WORDS = {
     `This Mac does not approve Secrets uses. To set it up, turn on Approves secret uses on its row in Settings, Devices, then confirm it on ${home}.`,
   /** Where this window cannot keep an approval key at all, as on Linux. */
   cannotApprove: (home: string) =>
-    `This computer cannot approve Secrets uses. Allow this use on ${home}, or on a phone or Mac set up to approve them.`,
+    `This computer cannot approve Secrets uses. Allow this use on ${home}, or on a phone, Mac or Windows PC set up to approve them.`,
   saveOnHome: (home: string) => `Save a decision on ${home}. This Mac can allow one use at a time.`,
   /**
    * Where the home cannot confirm the person, so neither it nor a new setup
@@ -939,7 +961,23 @@ export const SECRET_MAC_WORDS = {
   gone: "This use no longer waits for an answer.",
   notConfirmed: "Nothing was allowed. This Mac did not confirm you.",
   refused: (home: string) => `${home} did not take this approval.`,
-} as const;
+};
+
+/**
+ * What a Windows PC that approves Secrets uses for another computer says in
+ * its own window: a Mac's words, with this PC and Windows Hello named.
+ */
+export const SECRET_PC_WORDS = {
+  ...SECRET_MAC_WORDS,
+  code: (code: string) => m.secretsPcCode({ code }),
+  notSetUp: (home: string) => m.secretsPcNotSetUp({ home }),
+  saveOnHome: (home: string) => m.secretsPcSaveOnHome({ home }),
+  get notConfirmed() {
+    return m.secretsPcNotConfirmed();
+  },
+  /** A PC whose Windows Hello is not set up keeps no key, so it says how to set Hello up. */
+  noHello: (home: string) => m.secretsPcNoHello({ home }),
+};
 
 /** The secrets a title names: "the X secret", "the X and Y secrets", or a count, from names `secretNames.secretName` gave. */
 export function secretsNamed(names: readonly string[]): string {
