@@ -26,7 +26,7 @@ import {
   type OrbitFrame,
   type PacketDirection,
 } from "./orbit";
-import { outerPlaneRadius } from "./orbitalPlanes";
+import { formationRadius } from "./orbitalPlanes";
 
 export const HOME_COMPUTER = HOME_GROUP;
 export const COMPUTERS_PER_PAGE = 6;
@@ -375,9 +375,9 @@ export class ComputerOrbits extends CrewOrbit {
       const computer = this.groupOf(id);
       crewed.set(computer, (crewed.get(computer) ?? 0) + 1);
     }
-    const homeEdge = outerPlaneRadius(crewed.get(HOME_COMPUTER) ?? 0) + CLUSTER_LAYOUT.glyphPx;
+    const homeEdge = formationRadius(crewed.get(HOME_COMPUTER) ?? 0) + CLUSTER_LAYOUT.glyphPx;
     const radiusOf = (id: string) =>
-      outerPlaneRadius(crewed.get(id) ?? 0) * CLUSTER_LAYOUT.sizeShare;
+      formationRadius(crewed.get(id) ?? 0) * CLUSTER_LAYOUT.sizeShare;
     const seated = this.pagePeers().filter((peer) => (crewed.get(peer.id) ?? 0) > 0);
     const targets = new Map<string, { x: number; y: number; radius: number }>();
     const wing = (list: typeof seated, side: 1 | -1) => {
@@ -440,7 +440,7 @@ export class ComputerOrbits extends CrewOrbit {
     const [home, ...peers] = this.computers();
     const out: ComputerCluster[] = [];
     if (home) {
-      const radius = outerPlaneRadius(super.present().length);
+      const radius = formationRadius(super.present().length);
       out.push({ ...home, x: 0, y: 0, labelY: 224, radius });
     }
     for (const peer of peers) {

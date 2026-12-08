@@ -198,13 +198,56 @@ describe("the large fleet's galaxy", () => {
     expect(m.update(t + 16).crew.filter((c) => c.phase !== "leaving")).toHaveLength(49);
   });
 
+  // The submitted moment begins at the 49th landing, not the last spark.
+  it("starts at 49 landed crew for every mix of three landed and incoming arrivals", () => {
+    for (const base of [fleet.threshold - 1, fleet.threshold]) {
+      for (let mask = 0; mask < 8; mask++) {
+        const m = adaptive();
+        seed(m, base);
+        m.update(0, true);
+        let landed = base;
+        for (let i = 0; i < 3; i++) {
+          const arrived = (mask & (1 << i)) !== 0;
+          m.spawn(`arrival-${i}`, "working", 1000, arrived);
+          if (arrived) landed++;
+        }
+        m.update(1000);
+        const frame = m.update(1040);
+        expect((frame.galaxy?.blend ?? 0) > 0, `base ${base}, arrival mask ${mask}`).toBe(
+          landed > fleet.threshold,
+        );
+      }
+    }
+  });
+
+  it("leaves the stage's gap between two galaxies' outer rims", () => {
+    const m = new ComputerOrbits(0, () => 0.37);
+    m.configure([{ id: "peer", kind: "work", name: "Peer", pairedAt: 1, inReach: true }]);
+    for (let i = 0; i <= fleet.threshold; i++) {
+      m.setPlacement(`h${i}`, null);
+      m.spawn(`h${i}`, "working", 0, true);
+      m.setPlacement(`r${i}`, "peer");
+      m.spawn(`r${i}`, "working", 0, true);
+    }
+    m.settleBootRoster(0);
+    m.update(0, true);
+    const [home, peer] = m.clusters();
+    expect(home?.radius).toBe(galaxy.outerPx);
+    expect(peer?.radius).toBe(galaxy.outerPx * CLUSTER_LAYOUT.sizeShare);
+    expect(peer?.x).toBe(
+      galaxy.outerPx * (1 + CLUSTER_LAYOUT.sizeShare) +
+        CLUSTER_LAYOUT.glyphPx +
+        CLUSTER_LAYOUT.gapPx,
+    );
+  });
+
   // A crewmate moving orbit inside the galaxy (a refill once the first orbit drops under 24) glides at an even
   // pace; it never lurches as it passes halfway between the two orbits.
   it("glides a crewmate moving orbit inside the galaxy at an even pace past halfway", () => {
     const look = new FleetLook({ px: 25, share: 1 });
     const counts = [23, 20];
     const roster = Array.from({ length: 60 }, () => ({ phase: "working" }));
-    look.advance(roster, [{ id: "m", plane: 0, planeSlot: 0 }], [], {
+    look.advance(roster, () => [[{ key: "m", slot: 0 }], []], {
       now: 0,
       settled: true,
       dt: 0,
@@ -286,6 +329,22 @@ describe("the large fleet's galaxy", () => {
     m.settleBootRoster(0);
     return { m, frame: m.update(0, true) };
   };
+
+  it("forgets arm seats when crew relocate, programs finish or a formation returns to its orbits", () => {
+    const { m } = cueScene(70);
+    const seated = m.present().find((id) => m.fleet.alongOf(id) !== 0.5);
+    if (!seated) throw new Error("the crew has no ranked seat");
+    expect(m.fleet.alongOf("mark:survey")).not.toBe(0.5);
+    m.discard(seated);
+    m.setPrograms([], 0);
+    m.update(0, true);
+    expect(m.fleet.alongOf(seated)).toBe(0.5);
+    expect(m.fleet.alongOf("mark:survey")).toBe(0.5);
+    for (const id of m.present().slice(fleet.threshold)) m.discard(id);
+    m.update(0, true);
+    expect(m.fleet.seats(0)).toBe(0);
+    expect(m.fleet.seats(1)).toBe(0);
+  });
 
   it("keeps the arrows, a reviewer's circle and a program's rings round their crew in the galaxy", () => {
     const { m, frame } = cueScene(58);

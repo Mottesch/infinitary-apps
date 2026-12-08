@@ -3,7 +3,7 @@ import { writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
 import { HOME_COMPUTER } from "../../src/renderer/src/character/crew/computers";
-import { LARGE_FLEET } from "../../src/renderer/src/character/crew/orbitalPlanes";
+import staged from "../fixtures/crew-orbits/large-fleet-settings.json";
 import { scratchDir } from "../helpers/scratchDirs";
 import { clusterFixture } from "./clusterFixture";
 import { waitForFirstmateIdle } from "./crew";
@@ -20,8 +20,8 @@ import { taskKey } from "./rails";
  * Home starts at 48 beside one computer's cluster of 49 and another's of 48,
  * so only the first cluster takes the galaxy; the first mate then commissions
  * a 49th crewmate at home, which takes the galaxy too, and drops it, which
- * brings home's orbits back. Completion is the near layer's published
- * `data-large-fleet`, the formations all the way into the galaxy by computer;
+ * brings home's orbits back. The near layer publishes settled galaxies in
+ * `data-large-fleet` and unfinished transitions in `data-gliding-fleets`;
  * it needs only the hermetic launcher and shares nothing with another test.
  */
 
@@ -45,7 +45,7 @@ const galaxies = async (page: Page) =>
 
 test("each formation becomes a galaxy past 48 crew on its own count, and home glides back at 48", async () => {
   test.setTimeout(4 * 60_000);
-  const limit = LARGE_FLEET.threshold;
+  const limit = staged.large_fleet.threshold;
   const app = await launchApp({
     userDataDir: clusterFixture([limit, limit + 1, limit]),
     withMockProvider: true,
@@ -86,6 +86,11 @@ test("each formation becomes a galaxy past 48 crew on its own count, and home gl
       await input.fill(`${DISCARD_PROMPT_MARKER}${title}`);
       await input.press("Enter");
       await expect.poll(() => galaxies(page), { timeout: 60_000 }).toEqual([large]);
+      await expect(page.locator('canvas[data-crew-layer="near"]')).toHaveAttribute(
+        "data-gliding-fleets",
+        "",
+        { timeout: 60_000 },
+      );
     });
   } finally {
     await app.close();

@@ -115,7 +115,19 @@ enum PhoneLargeFleet {
     struct Switch {
         private var large = false, from = 0.0, at = -Double.infinity
         private(set) var blend = 0.0, shimmer = 0.0
-        mutating func step(count: Int, landing: Bool, now: Double, settled: Bool) {
+        private var previous: Double?, wasReachable = false
+        private(set) var time = 0.0, still = false
+        var usesArms: Bool { large || blend > 0 }
+        mutating func step(count: Int, landing: Bool, now clock: Double, settled: Bool, reachable: Bool = true) {
+            // Pause the glide and twinkle together. Neither the first frame out of reach nor the first back
+            // borrows wall time from the interval in which the computer could not be observed.
+            defer { previous = clock; wasReachable = reachable }
+            if let previous {
+                guard reachable else { return }
+                if wasReachable { time += max(0, clock - previous) }
+            } else { time = clock }
+            let now = time
+            still = settled
             let want = PhoneLargeFleet.large(count), t = PhoneLargeFleet.tuning
             if settled {
                 large = want; blend = want ? 1 : 0; from = blend; at = -.infinity; shimmer = 0

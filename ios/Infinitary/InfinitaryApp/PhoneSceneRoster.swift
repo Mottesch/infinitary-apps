@@ -184,7 +184,6 @@ struct PhoneSceneRoster {
             let share = id == "home" ? 1 : CharacterCatalog.shared.ring["remoteShare"]!
             // A program keeps room for its rings; no unstarted, finished or remote placeholder dot is added.
             let programReach = roots.flatMap(\.rings).map(\.radius).max() ?? 0
-            // The area follows the first orbit's current size.
             // Past 48 crew the galaxy's outer rim is the formation's edge (PhoneLargeFleet).
             let reach = PhoneLargeFleet.large(members.count) ? PhoneLargeFleet.tuning.outerRadiusPx * Self.ringScale : Self.planeRadius(0, counts: book.counts)
             let radius = book.isEmpty ? 140 : reach * share + programReach
@@ -263,20 +262,21 @@ struct PhoneSceneRoster {
         var galaxy = 0.0, along = 0.5, spiral = 0.0, reach = 0.0
     }
     /// `flatten` opens the orbit toward face-on, as the tunnel warp does (CharacterWarp).
-    static func projected(_ orbit: Orbit, flatten: Double = 0) -> (point: CGPoint, depth: Double) {
+    static func projected(_ orbit: Orbit, flatten: Double = 0, radialScale: Double = 1) -> (point: CGPoint, depth: Double) {
         let planes = CharacterCatalog.shared.planes
         let lower = max(0, min(planes.count - 1, Int(orbit.plane.rounded(.down)))), upper = min(planes.count - 1, lower + 1)
         let between = max(0, min(1, orbit.plane - Double(lower)))
         func on(_ p: CharacterCatalog.Plane) -> (x: Double, y: Double, depth: Double) {
             let incline = p.inclination * .pi / 180 * (1 - flatten)
-            let u = orbit.radius * cos(orbit.angle), v = orbit.radius * sin(orbit.angle) * cos(incline)
+            let r = orbit.radius * radialScale, u = r * cos(orbit.angle), v = r * sin(orbit.angle) * cos(incline)
             return (u * cos(p.node) - v * sin(p.node), u * sin(p.node) + v * cos(p.node), (sin(orbit.angle) * sin(incline) + 1) / 2)
         }
         let a = on(planes[lower]), b = between == 0 ? a : on(planes[upper])
         let point = CGPoint(x: a.x + (b.x - a.x) * between, y: a.y + (b.y - a.y) * between), depth = a.depth + (b.depth - a.depth) * between
         guard orbit.galaxy > 0 else { return (point, depth) }
         let g = PhoneLargeFleet.scene(plane: orbit.plane, along: orbit.along, turn: orbit.spiral, flatten: flatten), k = orbit.galaxy
-        return (CGPoint(x: point.x + (g.x * orbit.reach - point.x) * k, y: point.y + (g.y * orbit.reach - point.y) * k), depth + (g.depth - depth) * k)
+        let reach = orbit.reach * radialScale, galaxyDepth = 0.5 + (g.depth - 0.5) * radialScale
+        return (CGPoint(x: point.x + (g.x * reach - point.x) * k, y: point.y + (g.y * reach - point.y) * k), depth + (galaxyDepth - depth) * k)
     }
     static func working(_ task: PhoneTask) -> Bool {
         if let posture = task.workPosture { return posture.state == "active" }
@@ -474,6 +474,10 @@ final class PhoneSceneMotion: @unchecked Sendable {
         let eased = initial || settled ? 1 : min(1, dt * 6)
         var markPlaces: [String: (orbit: PhoneSceneRoster.Orbit, center: CGPoint)] = [:]
         var dust: [PhoneLargeFleet.Dust] = []
+        let groups = Set(roster.computers.map(\.id))
+        for id in fleets.keys where !groups.contains(id) {
+            fleets[id] = nil; arms[id] = nil; computerTime[id] = nil; drawingBooks[id] = nil
+        }
         for computer in roster.computers {
             let turning = computer.reachable && !settled
             // A warp lends the home crew its lead, which stays where the warp leaves it; other computers keep their pace.
@@ -518,15 +522,23 @@ final class PhoneSceneMotion: @unchecked Sendable {
                 excluded.subtract(rejected)
             }
             drawingBooks[computer.id] = book
-            // The glide in waits while a crewmate is still on its way out to its seat.
-            let landing = !initial && !settled && computer.tasks.contains { task in members[task.id].map { now - $0.arrived < $0.spawnDuration } ?? true }
-            fleet.step(count: computer.tasks.count, landing: landing, now: now, settled: settled || initial)
-            arm.seat(CharacterCatalog.shared.planes.indices.map { plane in
-                book.crew.filter { $0.value.plane == plane && !excluded.contains($0.key) }.map { (key: $0.key, slot: $0.value.slot) }
-                    + (plane == 0 ? book.marks.map { (key: "mark:" + $0.key, slot: $0.value) } : [])
-            }, eased: eased)
-            fleets[computer.id] = fleet; arms[computer.id] = arm
-            dust += PhoneLargeFleet.dust(center: center, scale: reach, blend: fleet.blend, turn: spiral, now: now, settled: settled,
+            let firstFrame = fleets[computer.id] == nil
+            let landed = initial || settled || !computer.reachable ? computer.tasks.count : computer.tasks.reduce(0) { count, task in
+                count + ((members[task.id].map { now - $0.arrived >= $0.spawnDuration } ?? false) ? 1 : 0)
+            }
+            fleet.step(count: computer.tasks.count, landing: !PhoneLargeFleet.large(landed), now: now,
+                       settled: settled || initial || (firstFrame && !computer.reachable), reachable: computer.reachable)
+            if fleet.usesArms {
+                if computer.reachable || firstFrame {
+                    arm.seat(CharacterCatalog.shared.planes.indices.map { plane in
+                        book.crew.filter { $0.value.plane == plane && !excluded.contains($0.key) }.map { (key: $0.key, slot: $0.value.slot) }
+                            + (plane == 0 ? book.marks.map { (key: "mark:" + $0.key, slot: $0.value) } : [])
+                    }, eased: eased)
+                }
+                arms[computer.id] = arm
+            } else { arms[computer.id] = nil }
+            fleets[computer.id] = fleet
+            dust += PhoneLargeFleet.dust(center: center, scale: reach, blend: fleet.blend, turn: spiral, now: fleet.time, settled: fleet.still,
                                          light: computer.reachable ? 1 : 0.45)
             let sky = computer.sky
             let scale = PhoneSceneRoster.ringScale * computer.share
@@ -739,9 +751,8 @@ final class PhoneSceneMotion: @unchecked Sendable {
         let shrink = 1 - (warp.variant == .tunnel ? 0.12 : warp.variant == .sphere ? 0.05 : 0) * warp.k
         let riders = glyphs.indices.filter { rides(glyphs[$0]) }.sorted { (roster.order[glyphs[$0].task.id] ?? .max, glyphs[$0].task.id) < (roster.order[glyphs[$1].task.id] ?? .max, glyphs[$1].task.id) }
         for (index, i) in riders.enumerated() {
-            if var orbit = glyphs[i].orbit, offsets[glyphs[i].task.id] ?? .zero == .zero {
-                orbit.radius *= shrink
-                let projected = PhoneSceneRoster.projected(orbit, flatten: flat)
+            if let orbit = glyphs[i].orbit, offsets[glyphs[i].task.id] ?? .zero == .zero {
+                let projected = PhoneSceneRoster.projected(orbit, flatten: flat, radialScale: shrink)
                 glyphs[i].point = CGPoint(x: glyphs[i].center.x + projected.point.x, y: glyphs[i].center.y + projected.point.y)
                 glyphs[i].depth = projected.depth
             }

@@ -6,6 +6,7 @@ import {
   galaxyPhase,
   LARGE_FLEET,
   largeFleet,
+  type OrbitSeat,
   planeRadius,
   projectGalaxy,
   projectOnGalaxy,
@@ -15,9 +16,6 @@ import {
 // docs/crew-orbits.md, "The large fleet"). The orbit (./orbit.ts) keeps its
 // seats, springs and clips as they are; this blends where it draws them
 // toward the galaxy's arms, so every clip, circle and part ring rides along.
-
-/** One occupant of an orbit as the galaxy ranks it: a crewmate's id, or a program mark's, and its slot. */
-export type OrbitSeat = { key: string; slot: number };
 
 /** Which seat a scene point is drawn for, and how far the galaxy turns it past that seat, rad. */
 export type ArmSeat = { key: string; offset: number };
@@ -76,32 +74,26 @@ export class FleetLook {
    */
   constructor(public glyph: { px: number; share: number }) {}
 
-  /**
-   * One frame: the switch from `roster` (crew not leaving, sparks included)
-   * and the arm seats from `seated` (crew drawn on their orbits) and the
-   * first orbit's program `marks`.
-   */
+  /** Arm seats need ranking only while the formation is entering, showing or leaving the galaxy. */
   advance(
     roster: readonly { phase: string }[],
-    seated: readonly { id: string; plane: number; planeSlot: number }[],
-    marks: readonly OrbitSeat[],
+    seats: () => readonly (readonly OrbitSeat[])[],
     tick: FleetTick,
   ): void {
     this.tick = tick;
-    this.step(
-      roster.length,
-      roster.some((c) => c.phase === "spawning"),
-      tick.now,
-      tick.settled,
-    );
-    this.seat(
-      CROWDED_PLANES.map((_, plane) => [
-        ...seated.filter((c) => c.plane === plane).map((c) => ({ key: c.id, slot: c.planeSlot })),
-        ...(plane === 0 ? marks : []),
-      ]),
-      tick.dt,
-      tick.settled,
-    );
+    const awaitingLanding =
+      !this.large &&
+      !tick.settled &&
+      largeFleet(roster.length) &&
+      !largeFleet(roster.reduce((count, c) => count + Number(c.phase !== "spawning"), 0));
+    this.step(roster.length, awaitingLanding, tick.now, tick.settled);
+    if (this.large || this.blend > 0) this.seat(seats(), tick.dt, tick.settled);
+    else if (this.first.length) {
+      this.along.clear();
+      this.first = [];
+      this.cuts = [];
+      this.seatCounts = [];
+    }
   }
 
   /**
@@ -207,11 +199,11 @@ export class FleetLook {
   }
 
   /**
-   * Advance the switch: `count` crew not leaving, `landing` while any of
-   * them is still a spark on its way out. The glide in waits for the spark
+   * Advance the switch: `count` crew not leaving, `awaitingLanding` until enough have landed
+   * for entry, regardless of later sparks. The glide in waits for the spark
    * over the threshold to land; a settled frame shows the look as it will be.
    */
-  step(count: number, landing: boolean, now: number, settled: boolean): void {
+  step(count: number, awaitingLanding: boolean, now: number, settled: boolean): void {
     const want = largeFleet(count);
     if (settled) {
       this.large = want;
@@ -220,7 +212,7 @@ export class FleetLook {
       this.shimmer = 0;
       return;
     }
-    if (want !== this.large && (!want || !landing)) {
+    if (want !== this.large && (!want || !awaitingLanding)) {
       this.large = want;
       this.from = this.blend;
       this.at = now;

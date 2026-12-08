@@ -1,6 +1,6 @@
 import type { DeviceView } from "@shared/devices";
 import { expect, test } from "vitest";
-import { userEvent } from "vitest/browser";
+import { commands, userEvent } from "vitest/browser";
 import { fakeBridge } from "./bridge";
 import { crewPlaneCounts, nearCrew } from "./crew";
 import { seededHome, subscribed } from "./freshHome";
@@ -12,11 +12,12 @@ import { openSize, openWindow } from "./window";
  * limit carries a keyboard glyph target of at least 24 px, and the galaxy
  * seats 96 crew closer than that, so a neighbour's target can cover a
  * crewmate's painted centre. Pointing or pressing there reads the crewmate
- * drawn there.
+ * drawn there; the program mark also keeps native focus when directly pressed.
  *
  * Data: 96 idle crew seeded on this computer through the core's own task
- * store, beside one paired work computer in reach.
- * Completion signal: the formation's `data-crew-inspecting`.
+ * store, one a program part, beside one paired work computer in reach.
+ * Reduced motion holds the painted center still from measurement through press.
+ * Completion: the formation's inspection, the focused button and the open record.
  * Platform prerequisites: none.
  * Shared resources: none beyond the page this file draws its one window in.
  */
@@ -41,22 +42,15 @@ const nextFrame = () =>
 const inspecting = () =>
   document.querySelector("[data-crew-formation]")?.getAttribute("data-crew-inspecting") ?? null;
 
-/** Each glyph target's task and centre, where its crewmate is painted. */
-function glyphTargets() {
-  return [...document.querySelectorAll<HTMLElement>(".fm-computer-crew-target")]
-    .filter((target) => !target.hidden)
-    .map((target) => {
-      const { left, top, width, height } = target.getBoundingClientRect();
-      return {
-        id: target.getAttribute("data-crew-model-name") ?? "",
-        x: left + width / 2,
-        y: top + height / 2,
-      };
-    });
-}
+const glyphTargets = () =>
+  [
+    ...document.querySelectorAll<HTMLButtonElement>(
+      ".fm-computer-crew-target[data-crew-model-name]",
+    ),
+  ].filter((button) => !button.hidden);
 
-/** Opens the galaxy at 96 crew and finds a crewmate under a neighbour's glyph target. */
-async function coveredCrewmate() {
+async function openGalaxy() {
+  await commands.emulateReducedMotion("reduce");
   const bridge = fakeBridge(subscribed(await seededHome({ crew: CREW })));
   bridge.answer("inf:devices:list", () => [PEER]);
   await openSize();
@@ -73,18 +67,47 @@ async function coveredCrewmate() {
     })
     .toBe("home");
   await expect.poll(() => glyphTargets().length, { timeout: 30_000 }).toBe(CREW);
-
-  const covered = glyphTargets().find((crewmate) => {
-    const top = document.elementFromPoint(crewmate.x, crewmate.y);
-    const owner = top?.closest(".fm-computer-crew-target")?.getAttribute("data-crew-model-name");
-    return owner && owner !== crewmate.id;
-  });
-  expect(covered, "no crewmate's centre is under a neighbour's target").toBeDefined();
-  if (!covered) throw new Error("no crewmate's centre is under a neighbour's target");
-  return covered;
 }
 
-test("pointing at or pressing a galaxy crewmate whose centre a neighbour's glyph target covers reads that crewmate", async () => {
+// The focus brackets surround the painted glyph independently of its offset name button.
+async function coveredCrewmate() {
+  for (const target of glyphTargets()) {
+    const id = target.dataset.crewModelName;
+    target.focus({ preventScroll: true });
+    const placed = () =>
+      document.querySelector<HTMLElement>(`[data-placed] > [data-crew-target="${id}"]`);
+    await expect.poll(placed).not.toBeNull();
+    const brackets = placed();
+    if (!brackets) throw new Error(`lost the painted brackets of ${id}`);
+    const box = brackets.getBoundingClientRect();
+    const x = box.left + box.width / 2,
+      y = box.top + box.height / 2;
+    target.blur();
+    await nextFrame();
+    const owner = document.elementFromPoint(x, y)?.closest<HTMLElement>(".fm-computer-crew-target")
+      ?.dataset.crewModelName;
+    if (id && owner && owner !== id) return { id, x, y };
+  }
+  throw new Error("no painted crewmate's centre is under a neighbour's target");
+}
+
+test("pressing a program mark or a covered galaxy crewmate focuses and opens the painted task", async () => {
+  await openGalaxy();
+  const mark = document.querySelector<HTMLButtonElement>("button[data-crew-mark]");
+  if (!mark) throw new Error("the program's painted mark has no button");
+  const markFocus: Element[] = [];
+  mark.addEventListener("focus", () => markFocus.push(mark), { once: true });
+  await userEvent.click(mark);
+  await expect
+    .poll(() => document.querySelector("[data-task-record]")?.getAttribute("data-task-record"))
+    .toBe(mark.dataset.crewMark);
+  expect(markFocus).toEqual([mark]);
+  const hide = document.querySelector<HTMLButtonElement>(
+    '[data-task-record] [data-key-command="cards.minimize"]',
+  );
+  if (!hide) throw new Error("the program record has no Hide button");
+  await userEvent.click(hide);
+  await expect.poll(() => document.querySelector("[data-task-record]")).toBeNull();
   const covered = await coveredCrewmate();
   await userEvent.hover(document.documentElement, {
     position: { x: covered.x, y: covered.y },

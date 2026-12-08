@@ -45,6 +45,23 @@ function orbit(k: number) {
 /** Two orbits at most (captain, INF-1179: "let's only allow 2 orbits"). */
 export const CROWDED_PLANES = [orbit(0), orbit(1)] as const;
 
+/** A crewmate or program mark and its angular slot on the plane. */
+export type OrbitSeat = { key: string; slot: number };
+
+/** `marks` spread evenly through `crew`, in order: the first a half step in. */
+export function interleaveSeats<T>(crew: readonly T[], marks: readonly T[]): T[] {
+  const total = crew.length + marks.length;
+  const out: T[] = [];
+  let c = 0;
+  let m = 0;
+  for (let i = 0; i < total; i++) {
+    const due = m < marks.length && i >= Math.floor(((m + 0.5) * total) / marks.length);
+    if ((due || c >= crew.length) && m < marks.length) out.push(marks[m++] as T);
+    else out.push(crew[c++] as T);
+  }
+  return out;
+}
+
 /**
  * Orbit `plane`'s radius with `counts` crew on each orbit: the innermost
  * open orbit grows a notch with every arrival up to its cap, and every
@@ -73,7 +90,7 @@ export function planeRadius(plane: number, counts: readonly number[]): number {
  */
 export const CREW_NAMES_UP_TO = 8;
 
-/** The first orbit's radius for a roster of `count` crew, px: where the formation's edge is. */
+/** The first orbit's radius for a roster of `count` crew, px, before the galaxy. */
 export function outerPlaneRadius(count: number): number {
   return planeRadius(0, [Math.min(count, CROWDED_PLANES[0]?.capacity ?? 0)]);
 }
@@ -147,6 +164,11 @@ export const LARGE_FLEET = {
 /** Whether a formation holding `count` crew (none leaving) takes the galaxy. */
 export function largeFleet(count: number): boolean {
   return count > LARGE_FLEET.threshold;
+}
+
+/** The rim a formation reserves for wing spacing, scene bounds and cluster labels. */
+export function formationRadius(count: number): number {
+  return largeFleet(count) ? LARGE_FLEET.outerRadiusPx : outerPlaneRadius(count);
 }
 
 /**

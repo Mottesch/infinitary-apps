@@ -17,11 +17,23 @@ export const asked: HomeRead[] = Array.from({ length: MOST }, (_, i) => [
   [crewId(i)],
 ]);
 
+asked.push(["inf:tasks:detail", ["galaxy-program"]]);
+
 export default function seed(userDataDir: string, { crew }: Input): void {
   if (crew > MOST) throw new Error(`The crew-galaxy-hover home reads at most ${MOST} crew`);
   const db = openDatabase(userDataDir);
   try {
     const tasks = new TaskService({ db, strict: true });
+    seedTask(tasks, {
+      id: "galaxy-program",
+      title: "Review the session parser",
+      status: "queued",
+      startPolicy: "on-request",
+      shape: {
+        kind: "research",
+        program: { script: 'return task("Find lost turns.");', bound: 3 },
+      },
+    });
     for (let i = 0; i < crew; i++) {
       // A real idle task has a workspace, or boot starts it again.
       const worktreeDir = join(userDataDir, "crew", String(i));
@@ -29,6 +41,7 @@ export default function seed(userDataDir: string, { crew }: Input): void {
       seedTask(tasks, {
         id: crewId(i),
         title: `Galaxy crew ${i}`,
+        ...(i === 0 ? { parentId: "galaxy-program" } : {}),
         status: "idle",
         worktreeDir,
         outcome: "Fixture crew is waiting for the captain.",

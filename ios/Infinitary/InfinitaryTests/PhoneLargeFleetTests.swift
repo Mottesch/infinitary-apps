@@ -22,7 +22,7 @@ import XCTest
     }
 
     /// `count` working crew on one computer, home or `device`.
-    private func roster(_ count: Int, device: String?) throws -> PhoneSceneRoster {
+    private func roster(_ count: Int, device: String?, inReach: Bool = true) throws -> PhoneSceneRoster {
         let tasks: [[String: Any]] = (0..<count).map { i in
             var task: [String: Any] = ["id": "crew-\(i)", "key": "crew-\(i)", "projectId": "p", "kind": "work", "title": "crew-\(i)",
                                        "status": "active", "createdAt": Double(i), "blockedBy": [String](), "activity": "running"]
@@ -32,7 +32,7 @@ import XCTest
         let json: [String: Any] = ["seq": 1, "tasks": tasks, "projects": [["id": "p", "name": "Infinitary"]], "links": [[String: Any]]()]
         let board = try JSONDecoder().decode(PhoneBoard.self, from: JSONSerialization.data(withJSONObject: json))
         let presence = try JSONDecoder().decode([PhoneComputerPresence].self, from: Data(#"[{"id":"studio","name":"Studio","inReach":true}]"#.utf8))
-        return PhoneSceneRoster(board: board, presence: presence, homeName: "Mac", inReach: true, generation: 1)
+        return PhoneSceneRoster(board: board, presence: presence, homeName: "Mac", inReach: inReach, generation: 1)
     }
 
     func testArmsAndDustAreTheDesktops() throws {
@@ -82,4 +82,58 @@ import XCTest
         let home = try XCTUnwrap(at49.computers.first { $0.id == "home" })
         XCTAssertEqual(home.radius, PhoneLargeFleet.tuning.outerRadiusPx * PhoneSceneRoster.ringScale, accuracy: 1e-9)
     }
+    /// Later arrivals never postpone the moment the 49th crewmate has earned.
+    func testGlideStartsWithTheNextSparkStillInFlight() throws {
+        let motion = PhoneSceneMotion(), start = try roster(48, device: nil), first = try roster(49, device: nil), both = try roster(50, device: nil)
+        let duration = CharacterCatalog.shared.orbit["spawnMs"]! / 1000
+        _ = motion.frame(roster: start, now: 0, settled: true)
+        _ = motion.frame(roster: first, now: 1, settled: false)
+        _ = motion.frame(roster: both, now: 1 + duration / 2, settled: false)
+        _ = motion.frame(roster: both, now: 1 + duration + 0.01, settled: false)
+        let frame = motion.frame(roster: both, now: 1 + duration + 0.05, settled: false)
+        XCTAssertLessThan(try XCTUnwrap(frame.glyphs.first { $0.task.id == "crew-49" }).unfold, 1)
+        XCTAssertGreaterThan(try XCTUnwrap(frame.glyphs.first { $0.task.id == "crew-48" }?.orbit).galaxy, 0)
+    }
+
+    /// Out of reach holds the last scene, including a partly formed galaxy; removing a group forgets it.
+    func testAwayGroupFreezesThenReturnsWithoutItsOldGalaxy() throws {
+        let motion = PhoneSceneMotion(), full = try roster(49, device: "studio"), less = try roster(48, device: "studio")
+        _ = motion.frame(roster: full, now: 0, settled: true)
+        _ = motion.frame(roster: less, now: 0.05, settled: false)
+        let showing = motion.frame(roster: less, now: 0.1, settled: false)
+        let away = try roster(48, device: "studio", inReach: false)
+        let frozen = motion.frame(roster: away, now: 1, settled: false)
+        let later = motion.frame(roster: away, now: 2, settled: false)
+        let mote = try XCTUnwrap(showing.dust.first)
+        for held in [frozen, later] {
+            let dim = try XCTUnwrap(held.dust.first)
+            XCTAssertEqual(dim.point, mote.point)
+            XCTAssertEqual(dim.alpha, mote.alpha * 0.45, accuracy: 1e-8)
+        }
+        _ = motion.frame(roster: try roster(0, device: nil), now: 2.01, settled: false)
+        XCTAssertTrue(motion.frame(roster: try roster(1, device: "studio"), now: 2.02, settled: false).dust.isEmpty)
+    }
+
+    /// Each warp contracts the galaxy by the same fraction as the base orbits before applying its rider effect.
+    func testWarpsDrawInTheGalaxyRiders() throws {
+        let stage = try roster(49, device: nil)
+        for (variant, drawIn) in [(CharacterMachine.Fidget.tunnel, 0.12), (.sphere, 0.05)] {
+            let motion = PhoneSceneMotion()
+            _ = motion.frame(roster: stage, now: 0, settled: true)
+            let pose = CharacterPose(mode: .fidget, progress: 0.14, variant: variant, milliseconds: 1000)
+            let warp = try XCTUnwrap(CharacterWarp.frame(pose, coreR: 280 * 0.27))
+            let frame = motion.frame(roster: stage, now: 0.016, settled: false, warp: warp)
+            let rider = try XCTUnwrap(frame.glyphs.first { $0.task.id == "crew-0" })
+            let projected = PhoneSceneRoster.projected(try XCTUnwrap(rider.orbit), flatten: variant == .tunnel ? warp.k : 0)
+            let scale = 1 - drawIn * warp.k
+            var expected = rider
+            expected.point = CGPoint(x: rider.center.x + projected.point.x * scale, y: rider.center.y + projected.point.y * scale)
+            expected.depth = 0.5 + (projected.depth - 0.5) * scale
+            CharacterWarp.ride(&expected, index: 0, count: 49, around: rider.center, w: warp, scale: PhoneSceneRoster.ringScale)
+            XCTAssertEqual(rider.point.x, expected.point.x, accuracy: 1e-8)
+            XCTAssertEqual(rider.point.y, expected.point.y, accuracy: 1e-8)
+            XCTAssertEqual(rider.depth, expected.depth, accuracy: 1e-8)
+        }
+    }
+
 }

@@ -160,6 +160,8 @@ const NO_FOCUS: FocusLightInput = { project: null, projectOf: () => undefined };
 const SUMMARY_MARGIN_PX = 8;
 /** The class a crewmate's name button takes while it stands in for its glyph. */
 const GLYPH_TARGET_CLASS = "fm-computer-crew-target";
+const targetId = (target: Element | null) =>
+  target?.getAttribute("data-crew-model-name") ?? target?.getAttribute("data-crew-mark") ?? null;
 
 function writeStyle(element: HTMLElement, property: string, value: string): void {
   if (element.style.getPropertyValue(property) !== value)
@@ -893,9 +895,7 @@ export function CrewOrbit({
       // the pointer takes the nearest painted crewmate under it instead.
       const named = e.target.closest("[data-crew-model-name], [data-crew-mark]");
       const glyphTarget = named?.classList.contains(GLYPH_TARGET_CLASS) ?? false;
-      const own = named
-        ? (named.getAttribute("data-crew-model-name") ?? named.getAttribute("data-crew-mark"))
-        : null;
+      const own = targetId(named);
       let id =
         (named && !glyphTarget) || !view
           ? own
@@ -940,20 +940,19 @@ export function CrewOrbit({
           e.clientY - (center?.y ?? box.top + box.height / 2),
           view.scale,
           null,
-        ) ??
-        named?.getAttribute("data-crew-model-name") ??
-        null;
+        ) ?? targetId(named);
       if (landed) e.stopPropagation();
     };
-    // A pressed button takes focus, and the stage shows the focused crewmate
-    // before the hovered one, so a press that landed on a crewmate a
-    // neighbour's glyph target covers focuses the landed crewmate's own name.
+    // Preserve native button focus unless a different button covers the painted crew or program mark.
     const onPress = (e: MouseEvent) => {
-      if (!landed || !(e.target instanceof Element)) return;
+      if (e.button !== 0 || !landed || !(e.target instanceof Element)) return;
       const target = e.target.closest(`.${GLYPH_TARGET_CLASS}`);
-      if (!target || target.getAttribute("data-crew-model-name") === landed) return;
+      if (!target || targetId(target) === landed) return;
+      const button =
+        nameRefs.current.get(landed) ?? markRefs.current.get(landed)?.querySelector("button");
+      if (!button) return;
       e.preventDefault();
-      nameRefs.current.get(landed)?.focus({ preventScroll: true });
+      button.focus({ preventScroll: true });
     };
     // A press on a glyph target opens the crewmate it landed on, which is the
     // target's own unless a neighbour's target covers that crewmate.
@@ -1297,18 +1296,17 @@ export function CrewOrbit({
       }
       const blend = String(frame.planeBlend);
       if (near.canvas.dataset.planeBlend !== blend) near.canvas.dataset.planeBlend = blend;
-      // The formations that have come all the way into the large fleet's
-      // galaxy, by computer, so a journey reads which look each one took.
-      const galaxies = [
-        ...new Set(
-          frame.crew
-            .filter((c) => (c.galaxy?.blend ?? 0) >= 0.999)
-            .map((c) => c.computerId ?? HOME_COMPUTER),
-        ),
-      ]
-        .sort()
-        .join(" ");
+      // A formation no longer in the full galaxy can still be gliding back to its orbits.
+      const whole = new Set<string>(),
+        gliding = new Set<string>();
+      for (const c of frame.crew) {
+        if (!c.galaxy) continue;
+        (c.galaxy.blend >= 1 ? whole : gliding).add(c.computerId ?? HOME_COMPUTER);
+      }
+      const galaxies = [...whole].sort().join(" "),
+        moving = [...gliding].sort().join(" ");
       if (near.canvas.dataset.largeFleet !== galaxies) near.canvas.dataset.largeFleet = galaxies;
+      if (near.canvas.dataset.glidingFleets !== moving) near.canvas.dataset.glidingFleets = moving;
       // Every crewmate on the stage counts on its plane; one names it only once
       // it has arrived and orbits there.
       const planeCounts = CROWDED_PLANES.map(() => 0);

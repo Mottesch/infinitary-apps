@@ -59,7 +59,14 @@ import { type Program, programShare, runningParts } from "./constellation";
 import { FIXED_STARS, skyPlaces, twinkleOf } from "./fixedStars";
 import { type ArmSeat, armOf, type DustMote, FleetLook } from "./largeFleet";
 import { lightCrewmate, meteorCrewLights } from "./meteors";
-import { CROWDED_PLANES, planePhase, planeRadius, projectPlane } from "./orbitalPlanes";
+import {
+  CROWDED_PLANES,
+  interleaveSeats,
+  type OrbitSeat,
+  planePhase,
+  planeRadius,
+  projectPlane,
+} from "./orbitalPlanes";
 import {
   type Arc,
   alongArc,
@@ -347,10 +354,8 @@ export type StarJoin = { fromId: string; toId: string };
 
 type Packet = { direction: PacketDirection; at: number };
 
-/** One occupant's angle on its plane: a crewmate's slot, or a program mark's seat. */
-type PlaneSeat = { slot: number };
-
-const crewSeat = (c: Crewmate): PlaneSeat => ({
+const crewSeat = (c: Crewmate): OrbitSeat => ({
+  key: c.id,
   get slot() {
     return c.planeSlot;
   },
@@ -359,7 +364,8 @@ const crewSeat = (c: Crewmate): PlaneSeat => ({
   },
 });
 
-const markSeat = (program: ProgramState): PlaneSeat => ({
+const markSeat = (program: ProgramState): OrbitSeat => ({
+  key: `mark:${program.id}`,
   get slot() {
     return program.rootSlot;
   },
@@ -367,20 +373,6 @@ const markSeat = (program: ProgramState): PlaneSeat => ({
     program.rootSlot = value;
   },
 });
-
-/** `marks` spread evenly through `crew`, in order: the first a half step in. */
-function interleave<T>(crew: readonly T[], marks: readonly T[]): T[] {
-  const total = crew.length + marks.length;
-  const out: T[] = [];
-  let c = 0;
-  let m = 0;
-  for (let i = 0; i < total; i++) {
-    const due = m < marks.length && i >= Math.floor(((m + 0.5) * total) / marks.length);
-    if ((due || c >= crew.length) && m < marks.length) out.push(marks[m++] as T);
-    else out.push(crew[c++] as T);
-  }
-  return out;
-}
 
 type Crewmate = {
   id: string;
@@ -531,6 +523,11 @@ export class CrewOrbit {
     return this.roster().map((c) => c.id);
   }
 
+  private removeCrew(id: string): void {
+    this.crew.delete(id);
+    this.fleet.forget(id);
+  }
+
   has(id: string): boolean {
     return this.crew.has(id);
   }
@@ -555,7 +552,7 @@ export class CrewOrbit {
   discard(id: string): void {
     const c = this.crew.get(id);
     if (!c) return;
-    this.crew.delete(id);
+    this.removeCrew(id);
     if (c.phase !== "leaving") {
       this.fillPlaneVacancies();
       this.respacePlanes();
@@ -682,7 +679,7 @@ export class CrewOrbit {
     }
     // Its task is active again while it leaves: the departing body goes and
     // it arrives anew, so an active task is never left off the ring.
-    if (had) this.crew.delete(id);
+    if (had) this.removeCrew(id);
     const spawnAt = settled ? now : Math.max(now, this.lastSpawnAt + this.tuning.staggerMs);
     if (!settled) this.lastSpawnAt = spawnAt;
     const count = this.roster().length + 1;
@@ -956,7 +953,7 @@ export class CrewOrbit {
   }
 
   /** Every occupant of a plane as a seat: its crew, and on the first orbit the marks too. */
-  private planeSeats(plane: number, roster: Crewmate[]): PlaneSeat[] {
+  private planeSeats(plane: number, roster: Crewmate[]): OrbitSeat[] {
     const crew = roster
       .filter((c) => c.plane === plane && !this.offMain.has(c.id) && !this.stars.has(c.id))
       .map(crewSeat);
@@ -1117,20 +1114,20 @@ export class CrewOrbit {
   }
 
   /** Crew on each orbit, those leaving not counted: what sizes the growing ring. */
-  private planeCounts(): number[] {
+  private planeCounts(roster: readonly Crewmate[]): number[] {
     const counts = CROWDED_PLANES.map(() => 0);
-    for (const c of this.roster()) counts[c.plane] = (counts[c.plane] ?? 0) + 1;
+    for (const c of roster) counts[c.plane] = (counts[c.plane] ?? 0) + 1;
     return counts;
   }
 
-  private layout(): { ringR: number; glyphK: number; n: number } {
+  private layout(): { ringR: number; glyphK: number; roster: Crewmate[] } {
     const roster = this.roster();
     const n = roster.length;
     // A task with parts keeps the planes while its next parts are filed.
     const crowded = this.formation === "adaptive" && (n > 0 || this.programs.size > 0);
     if (crowded && !this.crowded) this.spacePlaneSlots(roster);
     this.crowded = crowded;
-    return { ringR: ringRadiusFor(n, this.tuning), glyphK: glyphScaleFor(n), n };
+    return { ringR: ringRadiusFor(n, this.tuning), glyphK: glyphScaleFor(n), roster };
   }
 
   private spacePlaneSlots(roster: Crewmate[]): void {
@@ -1140,7 +1137,7 @@ export class CrewOrbit {
         .map(crewSeat);
       // The marks spread evenly among the crew, never bunched together.
       const marks = plane === 0 ? this.seatedRoots().map(markSeat) : [];
-      const members = interleave(crew, marks);
+      const members = interleaveSeats(crew, marks);
       members.forEach((seat, i) => {
         seat.slot = (i / members.length) * TAU + (CROWDED_PLANES[plane]?.phase ?? 0);
       });
@@ -1223,7 +1220,7 @@ export class CrewOrbit {
         this.depart(c, c.leaveAfter, now);
     }
     const tuning = this.tuning;
-    const { ringR, glyphK } = this.layout();
+    const { ringR, glyphK, roster } = this.layout();
     // The rush runs the crew's travel `travel` times faster: the extra is a
     // lead on the orbit's clock, and every angle spring moves with its
     // target, so the crew race on their slots instead of trailing them.
@@ -1243,13 +1240,14 @@ export class CrewOrbit {
     follow(this.planeBlend, targetBlend, dt, settled);
     if (Math.abs(this.planeBlend.x - targetBlend) < 0.00001) snap(this.planeBlend, targetBlend);
     const mix = this.planeBlend.x;
-    const counts = this.planeCounts();
+    const counts = this.planeCounts(roster);
     const slotTime = settled && this.crowded ? 0 : now + this.lead;
     // The ring formation never takes the large fleet's galaxy.
-    const fleet = this.formation === "adaptive" ? this.roster() : [];
-    const seated = fleet.filter((c) => !this.offMain.has(c.id) && !this.stars.has(c.id));
-    const marks = this.seatedRoots().map((p) => ({ key: `mark:${p.id}`, slot: p.rootSlot }));
-    this.fleet.advance(fleet, seated, marks, { now, settled, dt, time: slotTime, counts, mix });
+    this.fleet.advance(
+      this.formation === "adaptive" ? roster : [],
+      () => CROWDED_PLANES.map((_, plane) => this.planeSeats(plane, roster)),
+      { now, settled, dt, time: slotTime, counts, mix },
+    );
     const galaxy = this.fleet.blend * mix;
     const coreR = ringR * CORE_FRACTION;
     const crewFrames: CrewmateFrame[] = [];
@@ -1485,7 +1483,7 @@ export class CrewOrbit {
 
       anchors.set(c.id, { c, wobble });
     }
-    for (const id of gone) this.crew.delete(id) && this.fleet.forget(id);
+    for (const id of gone) this.removeCrew(id);
     if (gone.length > 0) this.bump();
     // A mark glides to its seat when the first orbit re-spaces, as a crewmate does.
     for (const program of this.programs.values())
@@ -1522,6 +1520,7 @@ export class CrewOrbit {
     for (const id of ended) {
       const program = this.programs.get(id);
       this.programs.delete(id);
+      this.fleet.forget(`mark:${id}`);
       if (program?.leaving === "home" && !settled) this.cues.push({ kind: "receive" });
     }
     if (ended.length > 0) this.bump();
