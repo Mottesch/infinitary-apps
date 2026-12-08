@@ -929,8 +929,18 @@ export function CrewOrbit({
         null;
       if (landed) e.stopPropagation();
     };
-    // A press on a glyph target opens the crewmate it landed on, never the
-    // target's own task, which can be a neighbour's covering it.
+    // A pressed button takes focus, and the stage shows the focused crewmate
+    // before the hovered one, so a press that landed on a crewmate a
+    // neighbour's glyph target covers focuses the landed crewmate's own name.
+    const onPress = (e: MouseEvent) => {
+      if (!landed || !(e.target instanceof Element)) return;
+      const target = e.target.closest(`.${GLYPH_TARGET_CLASS}`);
+      if (!target || target.getAttribute("data-crew-model-name") === landed) return;
+      e.preventDefault();
+      nameRefs.current.get(landed)?.focus({ preventScroll: true });
+    };
+    // A press on a glyph target opens the crewmate it landed on, which is the
+    // target's own unless a neighbour's target covers that crewmate.
     const onClick = (e: MouseEvent) => {
       if (e.detail === 0) return;
       const id = landed;
@@ -943,6 +953,7 @@ export function CrewOrbit({
     window.addEventListener("pointerover", onOver, { passive: true });
     window.addEventListener("pointerdown", onDown, true);
     window.addEventListener("click", onClick, true);
+    window.addEventListener("mousedown", onPress, true);
     window.addEventListener("keydown", onKey);
     document.addEventListener("pointerleave", leave);
     window.addEventListener("blur", leave);
@@ -972,6 +983,7 @@ export function CrewOrbit({
       window.removeEventListener("pointerover", onOver);
       window.removeEventListener("pointerdown", onDown, true);
       window.removeEventListener("click", onClick, true);
+      window.removeEventListener("mousedown", onPress, true);
       window.removeEventListener("keydown", onKey);
       document.removeEventListener("pointerleave", leave);
       window.removeEventListener("blur", leave);

@@ -11,7 +11,8 @@ import { openSize, openWindow } from "./window";
  * size." With another computer paired, each crewmate past a cluster's named
  * limit carries a keyboard glyph target of at least 24 px, and the galaxy
  * seats 96 crew closer than that, so a neighbour's target can cover a
- * crewmate's painted centre. Pointing there reads the crewmate drawn there.
+ * crewmate's painted centre. Pointing or pressing there reads the crewmate
+ * drawn there.
  *
  * Data: 96 idle crew seeded on this computer through the core's own task
  * store, beside one paired work computer in reach.
@@ -54,7 +55,8 @@ function glyphTargets() {
     });
 }
 
-test("pointing at a galaxy crewmate whose centre a neighbour's glyph target covers reads that crewmate", async () => {
+/** Opens the galaxy at 96 crew and finds a crewmate under a neighbour's glyph target. */
+async function coveredCrewmate() {
   const bridge = fakeBridge(subscribed(await seededHome({ crew: CREW })));
   bridge.answer("inf:devices:list", () => [PEER]);
   await openSize();
@@ -78,11 +80,34 @@ test("pointing at a galaxy crewmate whose centre a neighbour's glyph target cove
     return owner && owner !== crewmate.id;
   });
   expect(covered, "no crewmate's centre is under a neighbour's target").toBeDefined();
-  if (!covered) return;
+  if (!covered) throw new Error("no crewmate's centre is under a neighbour's target");
+  return covered;
+}
+
+test("pointing at or pressing a galaxy crewmate whose centre a neighbour's glyph target covers reads that crewmate", async () => {
+  const covered = await coveredCrewmate();
   await userEvent.hover(document.documentElement, {
     position: { x: covered.x, y: covered.y },
     force: true,
   });
   await nextFrame();
   expect(inspecting()).toBe(covered.id);
+
+  // A pressed button takes focus, and the stage shows the focused crewmate
+  // before the hovered one, so the press must focus no neighbour's button.
+  const pressFocused: string[] = [];
+  const onFocus = (event: FocusEvent) => {
+    const id = (event.target as Element).getAttribute?.("data-crew-model-name");
+    if (id) pressFocused.push(id);
+  };
+  document.addEventListener("focusin", onFocus);
+  await userEvent.click(document.documentElement, {
+    position: { x: covered.x, y: covered.y },
+    force: true,
+  });
+  document.removeEventListener("focusin", onFocus);
+  await expect
+    .poll(() => document.querySelector("[data-task-record]")?.getAttribute("data-task-record"))
+    .toBe(covered.id);
+  expect(pressFocused).toEqual([covered.id]);
 });
