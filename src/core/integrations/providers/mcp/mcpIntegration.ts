@@ -413,10 +413,12 @@ export function mcpIntegration(
    * The sign-in broker: a server's lasting key, in the renewal's
    * refresh_token field or the revocation's token field, sent to the token
    * or revocation address its sign-in named and nowhere else, with the
-   * client's own key where the sign-in gave one. Signing in to the server
-   * in Settings is the consent, so it declares the app's own sign-in and
-   * Secrets runs each renewal, and the revoke at removal, without asking
-   * (docs/secrets.md, "App sign-ins").
+   * client's own key where the sign-in gave one; and, signing in again with
+   * the person's own app, that app's kept secret added to the code's trade
+   * for keys, sent only to the token address saved with the sign-in.
+   * Signing in to the server in Settings is the consent, so it declares the
+   * app's own sign-in and Secrets runs each renewal, each such trade and the
+   * revoke at removal without asking (docs/secrets.md, "App sign-ins").
    */
   const registerSignIn = (keys: IntegrationKeys) => {
     if (signInRegistered) return;

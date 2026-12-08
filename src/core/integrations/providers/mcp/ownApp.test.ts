@@ -212,8 +212,8 @@ describe("an MCP server that signs in only with the person's own app", () => {
     },
   );
 
-  // The captain's choice on this change's review: refuse an app of your own
-  // when the token address is on another site than the sign-in page.
+  // An app of your own is refused when its token address is on another host
+  // than its sign-in page, where the person approves it.
   it("refuses an app of your own whose code and secret would go to another site, before the browser opens", async () => {
     const world = await ownAppWorld({ secret: APP_SECRET, token: "http://localhost:9/token" });
     const page = new URL(world.standIn.issuer).host;
