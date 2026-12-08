@@ -66055,6 +66055,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `“${action}”은 Infinitary가 묻지 않고 진행하도록 설정되어 있어요. 여기서 ‘항상’을 고르면 그 선택이 닿는 곳에서는 ${asker}도 더 이상 묻지 않아서, 그곳에서는 아무것도 묻지 않아요. 그 선택은 Infinitary가 아니라 ${asker}에서 보관해요.`;
       case "pt-BR":
         return `“${action}” está configurada para seguir sem nenhuma pergunta do Infinitary. Depois de uma escolha “sempre” aqui, o ${asker} para de perguntar até onde essa escolha alcança, então ali nada pergunta antes. Quem a guarda é o ${asker}, não o Infinitary.`;
+      case "ru":
+        return `Для действия «${action}» выбрано выполнение без вопроса от Infinitary. После выбора «Всегда» здесь ${asker} перестаёт спрашивать там, куда распространяется этот выбор, поэтому перед этим действием там никто не спрашивает. Этот выбор хранит ${asker}, а не Infinitary.`;
       case "vi":
         return `“${action}” được đặt để chạy mà Infinitary không hỏi. Sau khi chọn Luôn cho phép tại đây, ${asker} ngừng hỏi trong phạm vi lựa chọn đó, nên ở đó không còn gì hỏi trước nữa. ${asker} lưu giữ lựa chọn này, không phải Infinitary.`;
       case "zh-Hans":
@@ -66218,6 +66220,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `이유(선원의 말)`;
       case "pt-BR":
         return `Por quê, nas palavras do tripulante`;
+      case "ru":
+        return `Зачем, словами члена экипажа`;
       case "vi":
         return `Lý do, theo lời thủy thủ`;
       case "zh-Hans":
@@ -66247,6 +66251,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `이유(일등항해사의 말)`;
       case "pt-BR":
         return `Por quê, nas palavras do seu imediato`;
+      case "ru":
+        return `Зачем, словами вашего старпома`;
       case "vi":
         return `Lý do, theo lời thuyền phó của bạn`;
       case "zh-Hans":
@@ -66276,6 +66282,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `이유(패널의 설명)`;
       case "pt-BR":
         return `Por quê, nas palavras do painel`;
+      case "ru":
+        return `Зачем, словами самой панели`;
       case "vi":
         return `Lý do, theo lời của bảng`;
       case "zh-Hans":
@@ -66337,6 +66345,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `그 뒤 일등항해사와 선원들이 내 로그인으로 Google에 접근할 수 있어요. 다른 사람이 소유하거나 보는 것을 읽거나 바꾸기 전에는 Google이 직접 물어보고, 메시지를 보낼 때마다 그 전에 Infinitary가 카드로 물어봐요.`;
       case "pt-BR":
         return `Depois, seu imediato e sua tripulação podem acessar o Google com o seu login. O próprio Google pergunta a você antes que leiam ou alterem o que outras pessoas possuem ou veem, e o Infinitary pergunta em um cartão antes de cada mensagem que enviarem.`;
+      case "ru":
+        return `Тогда ваш старпом и экипаж смогут обращаться к Google через ваш вход. Google сам спрашивает вас, прежде чем они прочитают или изменят то, чем владеют или что видят другие, а Infinitary спрашивает вас на карточке перед каждым отправляемым ими сообщением.`;
       case "vi":
         return `Thuyền phó và thủy thủ đoàn của bạn sau đó có thể liên lạc với Google bằng tài khoản đăng nhập của bạn. Google tự hỏi bạn trước khi họ đọc hoặc thay đổi những gì người khác sở hữu hoặc nhìn thấy, và Infinitary hỏi bạn trên thẻ trước mỗi tin nhắn họ gửi.`;
       case "zh-Hans":
@@ -122466,6 +122476,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${asker}에서 물어봄: Infinitary는 묻지 않아요. 다른 사람이 소유하거나 볼 수 있는 것을 읽거나 바꾸기 전에는 ${asker}에서 물어봐요.`;
       case "pt-BR":
         return `${asker} pergunta: o Infinitary não pergunta; o ${asker} pergunta antes de ler ou mudar o que outras pessoas possuem ou veem.`;
+      case "ru":
+        return `${asker} спрашивает: Infinitary не спрашивает; ${asker} спрашивает, прежде чем читать или изменять то, чем владеют или что видят другие.`;
       case "vi":
         return `${asker} hỏi: Infinitary không hỏi; ${asker} hỏi trước khi đọc hoặc thay đổi những gì người khác sở hữu hoặc nhìn thấy.`;
       case "zh-Hans":
@@ -122905,7 +122917,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "pt-BR":
         return `O ${asker} parou de perguntar: você escolheu “${choice}” em ${date2}. Enquanto isto for “${rule}”, cada um segue sem nenhuma pergunta.`;
       case "ru":
-        return `${asker} больше не спрашивает: вы выбрали «${choice}» ${date2}. Пока здесь стоит «Всегда разрешено», каждое такое действие выполняется без вопроса.`;
+        return `${asker} больше не спрашивает: вы выбрали «${choice}» ${date2}. Пока здесь стоит «${rule}», каждое такое действие выполняется без вопроса.`;
       case "vi":
         return `${asker} đã ngừng hỏi: bạn đã chọn “${choice}” vào ${date2}. Khi ở mức ${rule}, mỗi lần gọi sẽ chạy mà không hỏi lại.`;
       case "zh-Hans":
@@ -123162,6 +123174,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${asker}에서 물어봄`;
       case "pt-BR":
         return `${asker} pergunta`;
+      case "ru":
+        return `Спрашивает ${asker}`;
       case "vi":
         return `${asker} hỏi`;
       case "zh-Hans":
@@ -123223,6 +123237,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `“매번 물어봄” 또는 “${asker}에서 물어봄” 중에서 고르세요`;
       case "pt-BR":
         return `Escolha “Pergunta a você” ou “${asker} pergunta”`;
+      case "ru":
+        return `Выберите «Спрашивает вас» или «Спрашивает ${asker}»`;
       case "vi":
         return `Chọn Hỏi bạn hoặc ${asker} hỏi`;
       case "zh-Hans":
