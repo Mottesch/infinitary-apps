@@ -17,7 +17,7 @@ source:
   "#approve-from-your-phone":
     "891d80216ffce79a"
   "#move-secrets-from-another-tool":
-    "f14128723a3f230e"
+    "7b2810b82d0fe005"
   "#keys-for-your-integrations":
     "c72fde7454e5ffb9"
   "#use-history-and-backups":
@@ -179,7 +179,7 @@ O Infinitary executa o comando ou lê o arquivo por conta própria, e guarda só
 Para um arquivo como um arquivo .env, **Ler** primeiro lista os nomes que ele contém.
 O tripulante recebe nomes, nunca um valor, e a cópia na outra ferramenta continua como está.
 Você pode escolhê-los na janela do Infinitary no computador onde seu imediato mora, ou no cartão do seu iPhone ou iPad.
-Quando o comando precisa de uma chave que o Segredos guarda, como a chave de desbloqueio do seu cofre, **Trazer para Segredos** pede que você confirme onde escolher, como uma permissão: um telefone ou Mac precisa ter **Aprova usos de segredos** ativado antes.
+Quando o comando precisa de uma chave que o Segredos guarda, como a chave de desbloqueio do seu cofre, **Trazer para Segredos** pede que você confirme onde escolher, como uma permissão: um telefone, Mac ou PC com Windows precisa ter **Aprova usos de segredos** ativado antes.
 
 Se a ferramenta está em outro dos seus computadores que executam trabalho, diga o nome desse computador no seu pedido, e um tripulante que trabalha lá traz os segredos dele.
 O cartão continua aparecendo no computador onde seu imediato mora, com uma linha **No computador** que diz o nome do computador onde o comando é executado.

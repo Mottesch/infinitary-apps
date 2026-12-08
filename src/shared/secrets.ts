@@ -480,8 +480,8 @@ export const secretApprovalsSchema = z.strictObject({
     }),
   ),
   /**
-   * While the home cannot confirm the person, the label of each enrolled phone
-   * or Mac that can allow a use there, so a view names them rather than the
+   * While the home cannot confirm the person, the label of each enrolled phone,
+   * Mac or Windows PC that can allow a use there, so a view names them rather than the
    * home (`secret-approvers.md`); absent while the home can confirm, and from
    * an older home.
    */
@@ -525,6 +525,7 @@ export const secretEnrollInputSchema = z
     cannot: z.enum(["windows-hello"]).optional(),
   })
   .refine((input) => (input.key === undefined) !== (input.cannot === undefined), {
+    // i18n-exempt: the refused request's error for the program that sent it, never shown
     message: "An enrollment offers a key or says why it keeps none, never both.",
   });
 /** A phone's decision: an Allow signed by its enrolled key, or a refusal, which needs none. */
@@ -630,7 +631,7 @@ export const SECRET_COPY_WORDS = {
 /**
  * Whether Secrets keeps what it holds here but no crewmate's use that needs a
  * new approval can be allowed: it can write, cannot confirm the person and
- * has no approving phone or Mac. A use a saved Allow or the task's own
+ * has no approving phone, Mac or Windows PC. A use a saved Allow or the task's own
  * allowance covers still runs (docs/secrets.md, "On a computer that cannot
  * confirm you").
  */
@@ -684,7 +685,7 @@ export const SECRETS_CREW_OFF_WORDS = {
   },
   /** The same, in a window on another computer, naming the first mate's computer. */
   noteThere: (there: string) => m.settingsSecretsCrewOffNoteThere({ mac: there }),
-  /** With an enrolled phone or Mac, which can still allow each use once. */
+  /** With an enrolled phone, Mac or Windows PC, which can still allow each use once. */
   elsewhere: (devices: string) => m.settingsSecretsCrewElsewhere({ devices }),
   /** The custody line while no crewmate's use can be newly allowed; saved Allows still run. */
   get custody() {
@@ -796,7 +797,7 @@ export const SECRETS_WORDS = {
   end: "End access",
   devicesRegion: "Devices that approve uses",
   noDevices:
-    "No phone or Mac approves uses. To add one, turn on Approves secret uses beside it in Settings → Devices.",
+    "No phone, Mac or Windows PC approves uses. To add one, turn on Approves secret uses beside it in Settings → Devices.",
   stopApprovals: "Stop approvals",
   history: "History stays here until you delete it. Exports contain metadata, never secret values.",
   get noReveal() {
@@ -911,7 +912,7 @@ export const SECRETS_RECOVERY_WORDS = {
   },
 } as const;
 
-/** The words of a phone's or Mac's Secrets approvals on this computer, around the label the device offered. */
+/** The words of a phone's, Mac's or Windows PC's Secrets approvals on this computer, around the label the device offered. */
 export const SECRET_DEVICE_WORDS = {
   enrollTitle: (label: string) => `Let ${label} approve Secrets uses?`,
   confirm: "Confirm and allow",
@@ -921,7 +922,7 @@ export const SECRET_DEVICE_WORDS = {
   keep: "Keep approvals",
   stopped: (label: string) => `${label} no longer approves Secrets uses.`,
   unchanged: "Nothing changed. Confirmation failed or Secrets changed while you were deciding.",
-  /** The switch on a paired phone's or Mac's row in Settings -> Devices. */
+  /** The switch on a paired phone's, Mac's or Windows PC's row in Settings -> Devices. */
   approves: "Approves secret uses",
   on: (code: string) =>
     `Each Allow there asks for its own Windows Hello, Face ID, Touch ID, passcode or password. Code ${code}.`,
@@ -954,7 +955,7 @@ export const SECRET_MAC_WORDS = {
   saveOnHome: (home: string) => `Save a decision on ${home}. This Mac can allow one use at a time.`,
   /**
    * Where the home cannot confirm the person, so neither it nor a new setup
-   * can allow: the enrolled phones and Macs that can, by label.
+   * can allow: the enrolled phones, Macs and Windows PCs that can, by label.
    */
   homeCannotConfirm: (home: string, devices: readonly string[]) =>
     m.secretsMacHomeCannotConfirm({ home, devices: formatList(devices, "or") }),
@@ -1067,13 +1068,13 @@ export const SECRET_APPROVAL_CARD_WORDS = {
   },
   /**
    * In place of the allows when this computer cannot confirm the person and no
-   * phone or Mac approves secret uses: why, and the Linux package that can.
+   * phone, Mac or Windows PC approves secret uses: why, and the Linux package that can.
    */
   get cannotConfirm() {
     return m.secretsApprovalCannotConfirm();
   },
   /**
-   * When this computer cannot confirm the person but an enrolled phone or Mac
+   * When this computer cannot confirm the person but an enrolled phone, Mac or Windows PC
    * can allow once: names each enrolled device by its label, so the person
    * knows which one the use waits on.
    */

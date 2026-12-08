@@ -119,7 +119,7 @@ export const SECRET_BRING_CARD_WORDS = {
   unlocks: "Uses to unlock",
   version: (version: number) => `version ${version}`,
   unlockOnce:
-    "If you bring these secrets, the computer, phone or Mac where you press Bring asks you to confirm giving these keys to this program for this run only.",
+    "If you bring these secrets, the computer, phone, Mac or Windows PC where you press Bring asks you to confirm giving these keys to this program for this run only.",
   confirmUnlock: "Allow this program to use your kept keys once to bring secrets.",
   /** Before a read: the names appear once Infinitary has read the source. */
   readFirst:
