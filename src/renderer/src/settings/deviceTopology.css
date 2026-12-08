@@ -253,7 +253,12 @@
 }
 .fm-topology-stage[data-layout="list"] .fm-topology-name {
   flex: 1;
-  overflow-wrap: anywhere;
+  /* A long status, its Tailscale words included, wraps before the name breaks inside a word. */
+  min-inline-size: auto;
+  overflow-wrap: break-word;
+}
+.fm-topology-stage[data-layout="list"] .fm-topology-state {
+  min-inline-size: 0;
 }
 .fm-topology-stage[data-layout="list"] .fm-topology-home {
   inline-size: 32px;
