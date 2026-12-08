@@ -57,6 +57,7 @@ import { type WarpFrame, warpCrewTravel } from "../warp";
 import { type CircleBase, companionTargets, seatParts, withReviewCues } from "./companions";
 import { type Program, programShare, runningParts } from "./constellation";
 import { FIXED_STARS, skyPlaces, twinkleOf } from "./fixedStars";
+import { type ArmSeat, armOf, type DustMote, FleetLook } from "./largeFleet";
 import { lightCrewmate, meteorCrewLights } from "./meteors";
 import { CROWDED_PLANES, planePhase, planeRadius, projectPlane } from "./orbitalPlanes";
 import {
@@ -260,6 +261,8 @@ export type CrewmateFrame = {
   star?: number;
   /** The glint's twinkle, -0.5..0.5; absent on a settled frame, which holds it steady. */
   twinkle?: number;
+  /** How far its formation has come into the large fleet's galaxy, and the seats on its arm; absent outside it. */
+  galaxy?: { blend: number; seats: number };
   /** Present only in a multi-computer scene. */
   computerId?: string;
   /** Last-known remote appearance is not evidence of current activity. */
@@ -335,6 +338,8 @@ export type OrbitFrame = {
   programs: ProgramFrame[];
   /** The hairline joining the fixed stars, neighbour to neighbour; absent when there are none. */
   starJoins?: StarJoin[];
+  /** The large fleet's galaxy: how far it has come, and its star dust; absent outside it. */
+  galaxy?: { blend: number; dust: DustMote[] };
 };
 
 /** One stretch of the hairline between two fixed stars (./fixedStars.ts). */
@@ -487,6 +492,8 @@ export class CrewOrbit {
   private last: number;
   private crowded = false;
   private planeBlend = new Spring(0, 0.8, 1);
+  /** The large fleet's galaxy (./largeFleet.ts). */
+  readonly fleet = new FleetLook({ px: PLANES_GLYPH_PX, share: 1 });
   /** Extra travel the black hole's rush and the warps have added to the orbit's clock, ms. */
   private lead = 0;
   /** This frame's warp on the orbits: how far they open face-on, and how much they draw in. */
@@ -1034,7 +1041,7 @@ export class CrewOrbit {
    * The slot in scene space, before a remote cluster's scale and a dependency
    * offset, on plane `onPlane` (a crewmate's painted plane, between two while it glides).
    */
-  private scenePoint(onPlane: number, angle: number, orbitRadius: number) {
+  private scenePoint(onPlane: number, angle: number, orbitRadius: number, arm?: ArmSeat) {
     const mix = this.planeBlend.x;
     const radius = orbitRadius * this.warpShrink;
     const flat = this.warpFlat;
@@ -1055,12 +1062,18 @@ export class CrewOrbit {
       y: from.y + (to.y - from.y) * between,
       z: from.z + (to.z - from.z) * between,
     };
-    return {
+    const today = {
       x: ring.x + (plane.x - ring.x) * mix,
       y: ring.y + (plane.y - ring.y) * mix,
       z: plane.z * mix,
       depth: ring.depth + (0.5 + plane.z / 512 - ring.depth) * mix,
     };
+    return arm ? this.fleet.blendScene(today, onPlane, radius, arm, flat, mix) : today;
+  }
+
+  private crewScene(c: Crewmate, angle: number, radius: number) {
+    const arm = armOf(c.id, c.plane, angle - c.angle.x);
+    return this.scenePoint(c.planePosition.x, angle, radius, arm);
   }
 
   private projectScene(
@@ -1071,7 +1084,7 @@ export class CrewOrbit {
   }
 
   private position(c: Crewmate, angle: number, radius: number) {
-    return this.projectScene(this.scenePoint(c.planePosition.x, angle, radius), radius);
+    return this.projectScene(this.crewScene(c, angle, radius), radius);
   }
 
   /**
@@ -1092,7 +1105,11 @@ export class CrewOrbit {
       const radius = ringOut + (planeRadius(plane, counts) - ringOut) * mix;
       const centre = this.projectScene({ x: 0, y: 0, depth: 0.5 }, radius);
       const along = (angle: number) => {
-        const point = this.projectScene(this.scenePoint(plane, angle, radius), radius);
+        const today = this.scenePoint(plane, angle, radius);
+        const point = this.projectScene(
+          this.fleet.rimPoint(today, angle, radius, mix, this.warpFlat),
+          radius,
+        );
         return { x: point.x - centre.x, y: point.y - centre.y };
       };
       return ellipseOf(centre, along(0), along(Math.PI / 2));
@@ -1228,6 +1245,12 @@ export class CrewOrbit {
     const mix = this.planeBlend.x;
     const counts = this.planeCounts();
     const slotTime = settled && this.crowded ? 0 : now + this.lead;
+    // The ring formation never takes the large fleet's galaxy.
+    const fleet = this.formation === "adaptive" ? this.roster() : [];
+    const seated = fleet.filter((c) => !this.offMain.has(c.id) && !this.stars.has(c.id));
+    const marks = this.seatedRoots().map((p) => ({ key: `mark:${p.id}`, slot: p.rootSlot }));
+    this.fleet.advance(fleet, seated, marks, { now, settled, dt, time: slotTime, counts, mix });
+    const galaxy = this.fleet.blend * mix;
     const coreR = ringR * CORE_FRACTION;
     const crewFrames: CrewmateFrame[] = [];
     const scenes = new Map<string, SceneSlot>();
@@ -1382,7 +1405,7 @@ export class CrewOrbit {
         r = c.radius.x;
       }
 
-      const scene = this.scenePoint(c.planePosition.x, a, r);
+      const scene = this.crewScene(c, a, r);
       scenes.set(c.id, { x: scene.x, y: scene.y, z: scene.z, depth: scene.depth, radius: r });
       const slot = this.projectScene(scene, r);
       const position = screen ? { x: screen.x, y: screen.y, depth: slot.depth } : slot;
@@ -1415,7 +1438,9 @@ export class CrewOrbit {
         depth,
         size:
           (tuning.glyph * glyphK + (PLANES_GLYPH_PX - tuning.glyph * glyphK) * mix) *
-          (0.84 + 0.32 * depth),
+          (0.84 + 0.32 * depth) *
+          this.fleet.glyphShare(c.plane, galaxy),
+        ...this.fleet.crewFrame(c.plane, galaxy),
         alpha: alpha * (0.78 + 0.22 * depth + (-0.1 + 0.1 * depth) * mix),
         unfold,
         spark,
@@ -1452,7 +1477,7 @@ export class CrewOrbit {
           : {}),
         spin: c.spin,
         nudge: nudge * Math.sin(nudge * Math.PI),
-        flash,
+        flash: Math.max(flash, this.fleet.shimmer),
         flicker,
         ...(c.tier ? { tier: c.tier } : {}),
         seed: c.seed,
@@ -1460,7 +1485,7 @@ export class CrewOrbit {
 
       anchors.set(c.id, { c, wobble });
     }
-    for (const id of gone) this.crew.delete(id);
+    for (const id of gone) this.crew.delete(id) && this.fleet.forget(id);
     if (gone.length > 0) this.bump();
     // A mark glides to its seat when the first orbit re-spaces, as a crewmate does.
     for (const program of this.programs.values())
@@ -1476,8 +1501,10 @@ export class CrewOrbit {
             ringR,
             mix,
             counts,
-            (onPlane, angle, radius) => this.scenePoint(onPlane, angle, radius),
+            (onPlane, angle, radius, id) =>
+              this.scenePoint(onPlane, angle, radius, armOf(`mark:${id}`, 0, 0)),
             project,
+            this.fleet.circleShare(0),
           );
     const seats = partSeats(layouts);
     const links = this.applyCompanions(crewFrames, scenes, now, settled, dt, seats);
@@ -1526,6 +1553,7 @@ export class CrewOrbit {
       links,
       programs,
       ...(starJoins.length > 0 ? { starJoins } : {}),
+      ...this.fleet.frame(galaxy, now, settled, (p) => this.projectScene(p, 0)),
       formation: this.crowded ? "planes" : "ring",
       planeBlend: mix,
       travel,
@@ -1687,6 +1715,7 @@ export class CrewOrbit {
       if (this.stars.has(id) || (cue.mode === "satellite" && this.stars.has(cue.blockerId)))
         fallback.add(id);
     const { wanted, offMain, circleBases, failed } = companionTargets({
+      circle: (plane) => this.fleet.circleShare(plane),
       cues,
       seats,
       scenes,

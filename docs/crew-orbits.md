@@ -46,7 +46,8 @@ The same board is the roster's last word: a crewmate it no longer lists as activ
 Reduced motion snaps the formation and lifecycle clips to their settled state.
 
 The first orbit fills to 24 crew; the 25th opens the second orbit inside it, which fills to another 24.
-Past 48 each arrival joins whichever orbit has fewer crew, the first on a tie, and both orbits pack tighter at their caps: 49 crew are 25/24, 60 are 30/30 and 72 are 36/36.
+Past 48 each arrival joins whichever orbit has fewer crew, the first on a tie, and both orbits keep their seats: 49 crew are 25/24, 60 are 30/30 and 72 are 36/36.
+Past 48 the formation draws those seats as the large fleet's galaxy ("The large fleet" below).
 These are placement seats, never limits on tasks or changes to routing.
 Every orbit keeps its crew evenly spaced: on boot, and again whenever a crewmate joins or leaves it, the orbit's members keep their order around the circle and glide (on their existing angle springs) to even slots, rotated as little as possible.
 Arrivals enter at the widest vacant angular gap in the first orbit below its seats, then the orbit re-spaces.
@@ -60,6 +61,35 @@ At the minimum window height the crowded formation scales uniformly to fit above
 The fit remains responsive with reduced motion enabled.
 A move to a display of another density changes only the pixel ratio, so under reduced motion the ring paints its last settled frame again from its own inputs at the new sharpness, and the crew stay where they stood (`onPixelRatioChange` in `src/renderer/src/character/pixelRatio.ts`, shared with the first mate).
 The size control's zoom also changes the window's height in CSS pixels, which restarts the loop and paints the still afresh.
+
+## The large fleet
+
+Past 48 crew a formation takes the large fleet's look, the captain's pick C on INF-10492's plan ("Galaxy: the orbits unwind into two spiral arms"), as a reward for a large fleet.
+The captain's staged `large_fleet` settings and answers are preserved in `tests/fixtures/crew-orbits/large-fleet-settings.json`; `LARGE_FLEET` in `orbitalPlanes.ts` owns the numbers and `largeFleet.ts` (`FleetLook`) the look.
+The home stage and each other computer's cluster switch on their own count: a cluster of 60 takes the galaxy while a home of 10 keeps its orbits.
+
+| Setting | Value |
+| --- | --- |
+| Threshold | more than 48 crew, none leaving |
+| Arms | two, from 92 px to 272 px, each sweeping 0.725 of a turn; the first starts at 0.4 rad, the second half a turn on |
+| Plane | 40° tilt, the first orbit's −0.42 rad orientation |
+| Turn | 8°/s as one, the first orbit's way |
+| Glyphs | whole while a crewmate's stretch of arm, foreshortened by the tilt, holds 0.9 glyphs; smaller as the arms fill, never under 44% |
+| Glide in | 1.5 s, eased, with a soft shimmer (0.25 at its middle), starting once the 49th crewmate has landed |
+| Glide back | 0.6 s at 48 or fewer, with no light |
+| Star dust | 520 faint motes along the arms, seed 7, each a mix of the accent and the quiet foreground |
+
+The moment plays every time a formation grows past 48 (the captain's answer: "Every time the fleet grows past 48").
+The orbits keep their seats, speeds and springs; the galaxy only moves where each seat is drawn.
+Each orbit's crew sit on its own arm in their order round the orbit, evenly by arc length, with the first orbit's program rings among them; the arm starts at the same occupant as before, so a re-spacing never sends one from an arm's start to its end, and each eases to its new place.
+Every clip rides along: sparks, departures, reports, waiting circles and arrows, the warps and the black hole's rush (which speeds the galaxy's turn with the orbits'), and a crewmate moving orbit moves between the two arms.
+A waiting or reviewing crewmate's circle and a program's rings shrink with the glyphs of the arm they sit on (`FleetLook.circleShare`), so as the arms fill each circle stays round its own crewmate (the captain's choice, "Scale moon rings and reviewer circles with arm glyphs").
+The scene's reach grows to the galaxy's rim, so the window fit and the clusters' spacing follow it; a fixed star keeps its place in the sky.
+Hover targets follow the drawn size, and the model-name rule is unchanged, since names never show past eight crew.
+Reduced motion paints one settled frame: the galaxy whole past 48, the orbits at 48 or fewer, with no glide, shimmer or twinkle.
+An unreachable computer's cluster keeps its dust, dimmed, as it keeps its crew.
+
+On iPhone and iPad the scene draws the same galaxy (`PhoneLargeFleet.swift`): `scripts/generate-phone-scene.ts` carries `LARGE_FLEET` to the phone, and `PhoneLargeFleetTests` and `PhoneOrbitSeatsTests` read back the desktop's arm, dust, glyph sizes, switch and seats past 48, and that a waiter's circle shrinks with its arm's glyphs.
 
 ## The spark out to a crewmate
 
@@ -328,6 +358,7 @@ The light is the last thing the orbit's frame passes through before it is painte
 ## Verification
 
 - `orbitalPlanes.test.ts`: the staged two orbits' geometry and signed rates from the captain's settings, measured travel of rendered frames, the first orbit's growth a notch per arrival, its widening on the springs, depth/radius/bounds, the second orbit's opening at 25 and packing through 96, outward refills, the inner orbit's shrinking and closing, churn, stable survivors, packets/cues and reduced motion.
+- `largeFleet.test.ts`: the switch at 48 and 49, crew evenly along one spiral with the arms half a turn apart, the turn, the glyph sizes at home and in a cluster, every crewmate of 144 within reach of the pointer, the glide waiting for the 49th to land and playing again on the next crossing, the way back with no light, reduced motion, and each formation switching on its own count.
 - `tests/browser/crew-planes.test.tsx`: 48 idle crew seeded through the core's own task store, booted by a real core, at the smallest window: all on the stage, the crowded orbit inside the window and clear of the prompt as the crew are placed and once the planes have opened out, and a crewmate's summary still opens whole in the window.
   It reads the board the window's first read brings, with no push after it, so it fails if that read is dropped (INF-2526).
 - The `orbit`, `crewSignal`, painter/cue and crew ring browser tests exercise the unchanged lifecycle, commissioning, solids, posture and review cues.

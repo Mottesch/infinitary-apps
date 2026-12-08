@@ -36,6 +36,7 @@ import {
   drawConstellation,
   drawCrewmate,
   drawDependencyLink,
+  drawGalaxyDust,
   drawPacket,
   drawStarJoin,
   type Rgb,
@@ -240,6 +241,8 @@ function paintFrame(
   });
   if (supernova) drawSupernovaBlast(far.ctx, supernova, cx, cy, lightOf(supernova.heat));
   if (meteors) drawMeteorSky(far.ctx, meteors, cx, cy, lightOf(meteors.heat), false);
+  // The large fleet's star dust lies along the galaxy's arms, behind every crewmate.
+  if (frame.galaxy) drawGalaxyDust(far.ctx, frame.galaxy.dust, cx, cy, colors);
   const byId = new Map(frame.crew.map((cm) => [cm.id, cm]));
   // A constellation lies flat at its mark's depth, under the crew it seats.
   for (const program of frame.programs)
@@ -1245,6 +1248,18 @@ export function CrewOrbit({
       }
       const blend = String(frame.planeBlend);
       if (near.canvas.dataset.planeBlend !== blend) near.canvas.dataset.planeBlend = blend;
+      // The formations that have come all the way into the large fleet's
+      // galaxy, by computer, so a journey reads which look each one took.
+      const galaxies = [
+        ...new Set(
+          frame.crew
+            .filter((c) => (c.galaxy?.blend ?? 0) >= 0.999)
+            .map((c) => c.computerId ?? HOME_COMPUTER),
+        ),
+      ]
+        .sort()
+        .join(" ");
+      if (near.canvas.dataset.largeFleet !== galaxies) near.canvas.dataset.largeFleet = galaxies;
       // Every crewmate on the stage counts on its plane; one names it only once
       // it has arrived and orbits there.
       const planeCounts = CROWDED_PLANES.map(() => 0);
