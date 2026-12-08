@@ -130897,6 +130897,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `조직에서 허용했어요.`;
       case "pt-BR":
         return `Permitido pela sua organização.`;
+      case "ru":
+        return `Разрешено вашей организацией.`;
       case "vi":
         return `Được tổ chức của bạn cho phép.`;
       case "zh-Hans":
@@ -130926,6 +130928,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `작업 브라우저`;
       case "pt-BR":
         return `Navegadores das tarefas`;
+      case "ru":
+        return `Браузеры задач`;
       case "vi":
         return `Trình duyệt tác vụ`;
       case "zh-Hans":
@@ -130955,6 +130959,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `꺼짐. 크루는 자체 브라우저로 웹 페이지를 열지 않아요.`;
       case "pt-BR":
         return `Desativados. A tripulação não abre nenhuma página da web em um navegador próprio.`;
+      case "ru":
+        return `Отключены. Экипаж не открывает веб-страницы в собственном браузере.`;
       case "vi":
         return `Tắt. Thủy thủ đoàn không mở trang web nào trong trình duyệt riêng.`;
       case "zh-Hans":
@@ -130985,6 +130991,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${sources}에서`;
       case "pt-BR":
         return `De ${sources}`;
+      case "ru":
+        return `Источник: ${sources}`;
       case "vi":
         return `Từ ${sources}`;
       case "zh-Hans":
@@ -131014,6 +131022,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `조직에서 설정함`;
       case "pt-BR":
         return `Definido pela sua organização`;
+      case "ru":
+        return `Задано вашей организацией`;
       case "vi":
         return `Do tổ chức của bạn đặt`;
       case "zh-Hans":
@@ -131043,6 +131053,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `이 컴퓨터에서는 조직이 이 설정을 관리해요. 여기서는 바꿀 수 없어요.`;
       case "pt-BR":
         return `Sua organização gerencia estes ajustes neste computador. Eles não podem ser alterados aqui.`;
+      case "ru":
+        return `Ваша организация управляет этими настройками на этом компьютере. Здесь их изменить нельзя.`;
       case "vi":
         return `Tổ chức của bạn quản lý các cài đặt này trên máy tính này. Không thể thay đổi chúng ở đây.`;
       case "zh-Hans":
@@ -131072,6 +131084,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `꺼짐`;
       case "pt-BR":
         return `Desativado`;
+      case "ru":
+        return `Отключено`;
       case "vi":
         return `Tắt`;
       case "zh-Hans":
@@ -131101,6 +131115,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `허용됨`;
       case "pt-BR":
         return `Permitido`;
+      case "ru":
+        return `Разрешено`;
       case "vi":
         return `Được phép`;
       case "zh-Hans":
@@ -131130,6 +131146,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `다른 기기에서의 연결`;
       case "pt-BR":
         return `Conexões de outros dispositivos`;
+      case "ru":
+        return `Подключения с других устройств`;
       case "vi":
         return `Kết nối từ thiết bị khác`;
       case "zh-Hans":
@@ -131159,6 +131177,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `꺼짐. 이 컴퓨터의 창과 명령줄만 일등항해사에게 닿아요.`;
       case "pt-BR":
         return `Desativadas. Só a janela e a linha de comando deste computador chegam ao seu imediato.`;
+      case "ru":
+        return `Отключены. Связаться со старпомом можно только через окно приложения или командную строку на этом компьютере.`;
       case "vi":
         return `Tắt. Chỉ cửa sổ và dòng lệnh của máy tính này đến được thuyền phó của bạn.`;
       case "zh-Hans":
@@ -131188,6 +131208,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `구성 프로파일`;
       case "pt-BR":
         return `o perfil de configuração`;
+      case "ru":
+        return `профиль конфигурации`;
       case "vi":
         return `hồ sơ cấu hình`;
       case "zh-Hans":
@@ -131217,6 +131239,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `내 계정의 구성 프로파일`;
       case "pt-BR":
         return `o perfil de configuração da sua conta`;
+      case "ru":
+        return `профиль конфигурации вашей учётной записи`;
       case "vi":
         return `hồ sơ cấu hình của tài khoản bạn`;
       case "zh-Hans":
@@ -131246,6 +131270,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `이 컴퓨터의 Windows 정책`;
       case "pt-BR":
         return `a política do Windows deste computador`;
+      case "ru":
+        return `политика Windows для этого компьютера`;
       case "vi":
         return `chính sách Windows của máy tính này`;
       case "zh-Hans":
@@ -131275,6 +131301,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `내 계정의 Windows 정책`;
       case "pt-BR":
         return `a política do Windows da sua conta`;
+      case "ru":
+        return `политика Windows для вашей учётной записи`;
       case "vi":
         return `chính sách Windows của tài khoản bạn`;
       case "zh-Hans":
@@ -131304,6 +131332,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `이 버전이 적용하지 않는 설정`;
       case "pt-BR":
         return `Ajustes que esta versão não aplica`;
+      case "ru":
+        return `Настройки, которые эта версия не применяет`;
       case "vi":
         return `Cài đặt mà phiên bản này không áp dụng`;
       case "zh-Hans":
@@ -131334,6 +131364,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${keys}. 이 버전의 Infinitary는 이것들에 대해 아무것도 바꾸지 않아요.`;
       case "pt-BR":
         return `${keys}. Esta versão do Infinitary não muda nada por eles.`;
+      case "ru":
+        return `${keys}. Эта версия Infinitary не применяет эти настройки.`;
       case "vi":
         return `${keys}. Phiên bản Infinitary này không thay đổi gì vì chúng.`;
       case "zh-Hans":
@@ -131363,6 +131395,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `읽지 못한 정책`;
       case "pt-BR":
         return `Política que não pôde ser lida`;
+      case "ru":
+        return `Не удалось прочитать политику`;
       case "vi":
         return `Chính sách không đọc được`;
       case "zh-Hans":
@@ -131392,6 +131426,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `Infinitary가 이것을 읽지 못해서, 읽을 수 있을 때까지 작업 브라우저와 다른 기기에서의 연결은 꺼진 채로 있어요.`;
       case "pt-BR":
         return `O Infinitary não conseguiu lê-la, então os navegadores das tarefas e as conexões de outros dispositivos ficam desativados até que consiga.`;
+      case "ru":
+        return `Infinitary не удалось прочитать политику. Пока она недоступна, браузеры задач и подключения с других устройств отключены.`;
       case "vi":
         return `Infinitary không đọc được nó, nên trình duyệt tác vụ và kết nối từ thiết bị khác vẫn tắt cho đến khi đọc được.`;
       case "zh-Hans":
