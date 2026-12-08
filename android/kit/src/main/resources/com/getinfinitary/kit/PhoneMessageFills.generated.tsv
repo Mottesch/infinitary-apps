@@ -1356,6 +1356,13 @@ devicesAbilityCardWorkOff
 devicesAbilityCardWorkOffTitle	device	
 devicesAbilityCardWorkOn		
 devicesAbilityCardWorkOnTitle	device	
+devicesAddControlOnlyResult	computer	
+devicesAddControlOnlyTitle		
+devicesAddControlOnlyTitleNamed	device	
+devicesAddOnlyOpen		
+devicesAddWorkOnlyResult	computer	
+devicesAddWorkOnlyTitle		
+devicesAddWorkOnlyTitleNamed	device	
 devicesAddressCardAdd		
 devicesAddressCardAsk		
 devicesAddressCardNoAccount	computer	
@@ -1467,6 +1474,7 @@ devicesJoinPasteHead	computer
 devicesJoinPasteSub		
 devicesJoinPickHint	computer	
 devicesJoinReaching	address,computer	
+devicesJoinRefusedWorkOnly	here	
 devicesJoinSetUpChip		
 devicesJoinSetUpCompare	address	
 devicesJoinSetUpCopy		
@@ -1486,7 +1494,10 @@ devicesJoinSetUpUnread
 devicesJoinSetUpWaiting		
 devicesJoinShows	computer,here	
 devicesJoinStaysBeside		
+devicesJoinTakeWork		
 devicesJoinTryAgain		
+devicesJoinWorkOnly	address,computer,here	
+devicesJoinWorkOnlySay		
 devicesJoinYourAccount		
 devicesKeepsOwnCopy		
 devicesMoveLookOff		
@@ -1590,6 +1601,9 @@ devicesSourceTooOld	device
 devicesSourceTooOldNext		
 devicesSourceWentBack	device	
 devicesTakesNoWork	device	
+devicesTerminalControlOnly	here	
+devicesTerminalJoinedControlOnly	here,home	
+devicesTerminalWorkOnly		
 devicesUpdateApp		
 devicesUpdateAppNamed	device	
 devicesUpdateLater		
@@ -1684,6 +1698,12 @@ feedChecksUpdated
 feedClaudeBypassWithheld		
 feedComputerControlOff	name,where	
 feedComputerControlOn	name,where	
+feedComputerJoinedControlOnly	computer,name	
+feedComputerJoinedControlOnlyLocal	computer,name	
+feedComputerJoinedControlOnlyPrivate	computer,name	
+feedComputerJoinedWorkOnly	name	
+feedComputerJoinedWorkOnlyLocal	computer,name	
+feedComputerJoinedWorkOnlyPrivate	computer,name	
 feedComputerLeft	name	
 feedComputerOtherFirstMate	here,name,projects	
 feedComputerOutOfReach	here,name,projects	
@@ -4247,6 +4267,7 @@ settingsDevicesAddByCommand
 settingsDevicesAddByCommandWhen		
 settingsDevicesAddByLink		
 settingsDevicesAddByLinkWhen		
+settingsDevicesAddCanRunLater		
 settingsDevicesAddComputer		
 settingsDevicesAddFailed		
 settingsDevicesAddIt		
@@ -4379,6 +4400,7 @@ settingsDevicesOwnNamePart	name
 settingsDevicesPanelCommandLabel		
 settingsDevicesPanelCommandNetwork		
 settingsDevicesPanelCommandRun		
+settingsDevicesPanelControlOnly		
 settingsDevicesPanelCopyCommand		
 settingsDevicesPanelCopyLink		
 settingsDevicesPanelLinkLabel		
@@ -4393,6 +4415,7 @@ settingsDevicesPanelUserCommandLabel
 settingsDevicesPanelUserCommandLogIn		
 settingsDevicesPanelUserCommandLogInWindows		
 settingsDevicesPanelUserCommandSwitchBack		
+settingsDevicesPanelWorkOnly		
 settingsDevicesPhoneAppCodeLabel		
 settingsDevicesPhoneCodeLabel		
 settingsDevicesPreferredAddress		
@@ -6332,6 +6355,7 @@ updateWindowsShutdownTimeout
 viewBrowserAddressUpdateThere	mac	
 viewBrowserHttpUpdateThere	mac	
 viewControlOnAgain	name	
+viewDevicesAddAbilitiesUpdateThere	mac	
 viewFromHomeOnly	mac	
 viewFromHomeOnlyThere		
 viewGoogleUpdateThere	mac	
