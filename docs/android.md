@@ -106,9 +106,50 @@ It takes no time from the phone Macs, and Android jobs never go to their queues.
 The swept batch runs the logic tests and pictures when a batch member changes `android/` or a phone generator; journeys stay on request.
 How a task requests it and how its journeys are chosen is `docs/testing.md`'s, "The Android check on request".
 
-`android-release.yml` builds a signed app bundle on Linux, signs it with an upload key kept in Infinitary's Secrets, and uploads it to Play's internal track; Play App Signing holds the app key.
-A move to the closed test or production asks the captain, as TestFlight's external groups and the App Store do.
-A view-breaking desktop release waits for the Android build as well as the iPhone's.
+## Releases on Google Play
+
+`.github/workflows/android-release.yml` is dispatched from merged `main` with a numeric Android `version`, such as `0.1.0`; a dispatch from a branch is refused before anything is built.
+Every job runs on GitHub's free `ubuntu-24.04` runners and checks out the commit the dispatch recorded; none takes a Mac.
+The version code is the workflow's run number, so every upload has a new one, and Play refuses a version code it already holds.
+A rerun of an upload is refused, as `ios-release.yml` refuses one: an upload whose outcome is unknown is read back by a new request, never sent again.
+`scripts/android-release.ts` runs each step.
+
+An upload runs four jobs in order, each only after the one before passed:
+
+1. **Android checks.** The whole Android lane, `android.yml`, at the recorded commit, with every emulator journey part.
+2. **The bundle.** `:app:bundleRelease` builds the release app bundle with R8 in full mode and resource shrinking, and with the Baseline Profiles the libraries ship, such as Compose's, and the app's own once it writes one.
+   The build signs it with the upload key, and a check refuses a bundle that `jarsigner` does not verify, or one without R8's mapping or a Baseline Profile.
+   Gradle Play Publisher then uploads it to Play's internal track through the service account.
+   The signed bundle is kept as the run's artifact for 14 days; it holds no secret.
+3. **The internal track.** The job reads Play's internal track back and passes only when it holds the build's version code in a completed release.
+   Play offers no API for the pre-launch report, so the run's summary says where to read it: Play Console, Test and release, Pre-launch report, about an hour after the upload.
+4. **The tag.** The build's source commit is tagged `android-v<version>`, apart from the desktop's `v<version>` and the iPhone's `phone-v<version>`, as "The phone's tag" in `docs/ios.md` says; it is the only job whose token may write.
+
+Play App Signing holds the key the installed app is signed with, so the upload key only proves that an upload came from this project, and Google can replace a lost one.
+The upload key and the service account's key are kept in Infinitary's Secrets and copied to the `android-release` environment, which only `main` may use; only the bundle, internal track and move jobs name it, and the bundle job reads `main`'s Gradle cache without writing one.
+
+A move sends a build the internal track already holds to the closed test (Play's `alpha` track) or to production: dispatch with `move` and `build`, the upload run's number.
+Each move asks the captain first, as TestFlight's external groups and the App Store do.
+The move job checks the listing, publishes it from `packaging/play-store/` and moves the build in one committed edit; Play reviews the build before testers or people get it.
+The closed test's testers are the people from issue #201, as a Google Group the captain adds to the closed track in Play Console.
+
+A view-breaking desktop release waits for the Android build as well as the iPhone's (`docs/alpha.md`, "The phone goes first").
+
+### The captain's one-time Play setup
+
+1. In Play Console, create the app **Infinitary** with the package `com.getinfinitary.app`, and accept Play App Signing.
+2. Make an upload key: a PKCS #12 keystore whose one key has the alias `upload` and the same password as the store, kept in Infinitary's Secrets.
+3. In Google Cloud, make a service account with a JSON key, kept in Infinitary's Secrets, and invite it in Play Console's Users and permissions with release permission for this app only.
+4. On the repository, create the `android-release` environment, allow deployments only from `main`, and add `ANDROID_UPLOAD_KEYSTORE` (the keystore in base64), `ANDROID_UPLOAD_KEY_PASSWORD` and `PLAY_SERVICE_ACCOUNT_JSON`.
+5. Play takes a new app's first bundle only from Play Console: dispatch with `hand_upload`, which builds, checks and keeps the signed bundle without sending it, and upload that bundle to the internal track by hand.
+   Every later upload goes through the workflow.
+
+### The listing
+
+`packaging/play-store/` keeps the store listing in the layout Gradle Play Publisher reads: each catalog language's title, short description and full description, and the icon and feature graphic.
+`packaging/play-store/README.md` says where each part comes from.
+A move refuses a listing with fewer than two phone screenshots; they join the listing with the Phase 1 screens.
+Once a production move is live in Play, `GOOGLE_PLAY_PAGE` in `src/shared/sitePages.ts` gets the listing's address, so the desktop's Get the app step and `infinitary link --phone` name Google Play beside the App Store.
 
 ## The parity ledger
 
