@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { NOTICE_ACCEPTED } from "@shared/integrations";
 import { afterEach, describe, expect, it } from "vitest";
@@ -116,6 +116,20 @@ describe("Google asks alone before its reads and changes", () => {
 
     integrations.setRule("google", "search_mail", true, google(world).runsRevision);
     expect(ruleOf(world, "search_mail")).toBe("allow");
+    expect(new IntegrationSettingsStore(world.dir).chosenAsks()).toEqual({});
+  });
+
+  it("keeps Asks you while Google's sign-in file cannot be read, and forgets it once Google is removed", async () => {
+    const world = await signedIn();
+    world.integrations.setRule("google", "search_mail", false, google(world).runsRevision);
+    const file = join(world.dir, "google.json");
+    const signIn = readFileSync(file, "utf8");
+    writeFileSync(file, "{broken");
+    expect(world.integrations.view().integrations).toEqual([]);
+    writeFileSync(file, signIn);
+    expect(ruleOf(world, "search_mail")).toBe("ask");
+
+    await world.integrations.remove("google");
     expect(new IntegrationSettingsStore(world.dir).chosenAsks()).toEqual({});
   });
 

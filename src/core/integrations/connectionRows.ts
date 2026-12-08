@@ -79,13 +79,13 @@ export function reconcileRows(store: IntegrationSettingsStore, rows: ConnectionR
   store.pruneGrants(all, valid, () => store.writeApprovals(valid));
 
   // A removed or replaced connection's Asks you choices go with it: a new one starts over.
+  // A connection missing from this read only (its sign-in file unreadable) keeps them.
   const chosen = store.chosenAsks();
   if (chosen === undefined) return;
+  const known = new Set(Object.values(refs).map((entry) => entry.ref));
   const kept: Record<string, string[]> = {};
-  for (const row of rows) {
-    const names = chosen[row.ref];
-    if (names?.length) kept[row.ref] = names;
-  }
+  for (const [ref, names] of Object.entries(chosen))
+    if (known.has(ref) && names.length) kept[ref] = names;
   store.pruneGrants(chosen, kept, () => store.writeChosenAsks(kept));
 }
 
