@@ -25,6 +25,7 @@ import {
   stops,
   world,
 } from "./placedWorld";
+import { stopPlacedWorld } from "./placedWorldStops";
 import { removeScratchDirs, scratchDir } from "./scratchDirs";
 import { takeLine } from "./traceLine";
 import { debFile, PASSWORD, standInSudo, userSystemd } from "./ubuntuPackage";
@@ -100,7 +101,7 @@ export async function startTrace(page: string): Promise<{ deviceId: string; pass
       }
     };
     progress?.open();
-    for (const stop of stops.splice(0).reverse()) await attempt(stop);
+    await attempt(stopPlacedWorld);
     if (modelStarted) await attempt(stopPlacedModel);
     await attempt(removeScratchDirs);
     free();
