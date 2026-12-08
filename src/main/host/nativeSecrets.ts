@@ -158,7 +158,8 @@ export function nativeApproverForView(
  * PC's key is Windows Hello's, which a move never makes, since making it asks
  * the person; such a move carries the other devices.
  */
-export function approverCustodyForMoves(approver: NativeApprover | undefined) {
+export function approverCustodyForMoves(input: Parameters<typeof nativeApprover>[0]) {
+  const approver = nativeApprover(input);
   return approver && "custody" in approver ? approver.custody : undefined;
 }
 

@@ -89,7 +89,6 @@ import {
 import { createElectronKeychainFile, readElectronKeychainStatus } from "./host/electronKeychain";
 import {
   approverCustodyForMoves,
-  nativeApprover,
   nativeApproverForView,
   nativeSecrets,
   nativeStandbyLock,
@@ -1128,9 +1127,7 @@ export async function startApp(
       // so this computer approves there once it is its window
       // (docs/devices.md, "Approving devices in a move").
       const approver = ownSecrets
-        ? approverCustodyForMoves(
-            nativeApprover({ platform: hostPlatform(), choice: userDataChoice }),
-          )
+        ? approverCustodyForMoves({ platform: hostPlatform(), choice: userDataChoice })
         : undefined;
       const secrets =
         capabilities.secrets ??
