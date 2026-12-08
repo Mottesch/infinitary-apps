@@ -6,8 +6,41 @@ import {
   type ReachAtAnswer,
   typedDialAddress,
 } from "@shared/devices";
-import { HomeKeyMismatchError } from "./dial";
+import { HomeKeyMismatchError, probeHome } from "./dial";
+import { type FirstMates, PRIMARY } from "./firstMates";
 import { JoinedHome } from "./joinedHome";
+
+/** How long Try it waits for the typed address to answer, in milliseconds. */
+const REACH_AT_MS = 5_000;
+
+/**
+ * Try it for the first mate the window shows: `reachAnother` with one
+ * `probeHome` pinned to its key. An answer is kept in that first mate's
+ * grant, in the work grant when it is the first mate this computer runs work
+ * for, and in the live link, which then dials there and gives the home that
+ * address once welcomed. With no first mate shown there is no route.
+ */
+export function reachShown(
+  text: string,
+  firstMates: Pick<FirstMates, "store">,
+  shown: { id: string; view: { reachAt(at: string): void } } | null,
+  work: { dataDir: string } | undefined,
+): Promise<ReachAtAnswer> {
+  const store = shown ? firstMates.store(shown.id) : null;
+  const record = store?.read();
+  if (!shown || !store || !record) return Promise.resolve({ outcome: "no-route" });
+  const workDir = shown.id === PRIMARY ? work?.dataDir : undefined;
+  return reachAnother(
+    text,
+    record.grant,
+    (at, homeKey) => probeHome({ at }, homeKey, { timeoutMs: REACH_AT_MS }),
+    eachKept(
+      (routes) => store.routes(routes.at, routes.also),
+      (routes) => keepInWorkFolder(workDir, record.grant.homeKey, routes.at),
+      (routes) => shown.view.reachAt(routes.at),
+    ),
+  );
+}
 
 /**
  * Try it under the Controlling row while the first mate is out of reach

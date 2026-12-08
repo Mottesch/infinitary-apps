@@ -2,10 +2,10 @@ import type { BrowserViewer } from "@core/browser/browserViews";
 import type { HomeConnection } from "@core/connection/connection";
 import type { AddressSignIn } from "@core/devices/addressSignIn";
 import { thisDeviceUser } from "@core/devices/deviceUser";
-import { dialHome, PairRefusedError, probeHome } from "@core/devices/dial";
+import { dialHome, PairRefusedError } from "@core/devices/dial";
 import { FirstMates, OWN, PRIMARY, runsWorkFor } from "@core/devices/firstMates";
 import { type Joined, JoinedHome } from "@core/devices/joinedHome";
-import { eachKept, keepInWorkFolder, reachAnother } from "@core/devices/reachAnother";
+import { reachShown } from "@core/devices/reachAnother";
 import { foldProof, windowFromWork, workFromWindow } from "@core/helper/fromWindow";
 import { homeDialOptions } from "@core/helper/route";
 import type { Launcher } from "@core/helper/serviceLifecycle";
@@ -25,7 +25,6 @@ import {
   linkDialingFirst,
   linkNamesPrivateToo,
   parsePairingLink,
-  type ReachAtAnswer,
   systemRunsWork,
   type ThisMac,
 } from "@shared/devices";
@@ -1050,30 +1049,9 @@ export class Shell {
     this.options.broadcast("inf:devices:first-mates", this.firstMatesView());
   }
 
-  /**
-   * Try it under the Controlling row (docs/view.md, "Out of reach: another
-   * address"): one dial of the typed address, pinned to the shown first
-   * mate's key. Only an answer with that key keeps it, as `at` in this
-   * window's grant and, for the first mate this computer runs work for, its
-   * work's; the window then dials there and gives the home that address
-   * once welcomed. Another key or no answer keeps nothing.
-   */
-  async reachAt(text: string): Promise<ReachAtAnswer> {
-    const shown = this.shownView();
-    const store = shown ? this.firstMates.store(shown.id) : null;
-    const record = store?.read();
-    if (!shown || !store || !record) return { outcome: "no-route" };
-    const work = shown.id === PRIMARY ? this.options.work : undefined;
-    return reachAnother(
-      text,
-      record.grant,
-      (at, homeKey) => probeHome({ at }, homeKey, { timeoutMs: REACH_AT_MS }),
-      eachKept(
-        (routes) => store.routes(routes.at, routes.also),
-        (routes) => keepInWorkFolder(work?.dataDir, record.grant.homeKey, routes.at),
-        (routes) => shown.view.reachAt(routes.at),
-      ),
-    );
+  /** Try it under the Controlling row (docs/view.md, "Out of reach: another address"). */
+  reachAt(text: string) {
+    return reachShown(text, this.firstMates, this.shownView(), this.options.work);
   }
 
   private async readOwnName(): Promise<void> {
@@ -1796,6 +1774,3 @@ async function closeHome(mode: {
   }
   if (failed) throw failed.error;
 }
-
-/** How long Try it waits for the typed address to answer, in milliseconds. */
-const REACH_AT_MS = 5_000;
