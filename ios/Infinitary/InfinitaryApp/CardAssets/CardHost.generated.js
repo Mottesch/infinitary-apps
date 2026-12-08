@@ -66321,6 +66321,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Your first mate and your crew can then reach ${name} with your sign-in. Each of its actions, reads included, asks you on a card until you choose Always allow.`;
   }
+  function integrationsConnectOfferBodyGoogle() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بعدها يستطيع نائب القبطان والطاقم الوصول إلى Google بتسجيل دخولك. تسألك Google بنفسها قبل أن يقرؤوا أو يغيّروا ما يملكه الآخرون أو يرونه، ويسألك Infinitary في بطاقة قبل كل رسالة يرسلونها.`;
+      case "de":
+        return `Dein erster Offizier und deine Crew erreichen Google dann mit deiner Anmeldung. Google fragt dich selbst, bevor sie lesen oder ändern, was anderen gehört oder was andere sehen, und Infinitary fragt dich auf einer Karte vor jeder Nachricht, die sie senden.`;
+      case "es":
+        return `Después, tu primer oficial y tu tripulación pueden acceder a Google con tu sesión. Google te pregunta antes de que lean o cambien lo que otros poseen o ven, e Infinitary te pregunta en una tarjeta antes de cada mensaje que envíen.`;
+      case "fr":
+        return `Votre second et votre équipage pourront alors accéder à Google avec votre connexion. Google vous demande lui-même avant qu’ils lisent ou modifient ce que d’autres possèdent ou voient, et Infinitary vous demande sur une carte avant chaque message qu’ils envoient.`;
+      case "ja":
+        return `その後、一等航海士と乗組員はあなたのサインインで Google を利用できます。ほかの人が所有するものや見るものを読み取ったり変更したりする前には Google 自身が確認し、メッセージを送る前には毎回 Infinitary がカードで確認します。`;
+      case "ko":
+        return `그 뒤 일등항해사와 선원들이 내 로그인으로 Google에 접근할 수 있어요. 다른 사람이 소유하거나 보는 것을 읽거나 바꾸기 전에는 Google이 직접 물어보고, 메시지를 보낼 때마다 그 전에 Infinitary가 카드로 물어봐요.`;
+      case "pt-BR":
+        return `Depois, seu imediato e sua tripulação podem acessar o Google com o seu login. O próprio Google pergunta a você antes que leiam ou alterem o que outras pessoas possuem ou veem, e o Infinitary pergunta em um cartão antes de cada mensagem que enviarem.`;
+      case "vi":
+        return `Thuyền phó và thủy thủ đoàn của bạn sau đó có thể liên lạc với Google bằng tài khoản đăng nhập của bạn. Google tự hỏi bạn trước khi họ đọc hoặc thay đổi những gì người khác sở hữu hoặc nhìn thấy, và Infinitary hỏi bạn trên thẻ trước mỗi tin nhắn họ gửi.`;
+      case "zh-Hans":
+        return `之后，你的大副和船员可以用你的登录访问 Google。在他们读取或更改他人拥有或可见的内容之前，Google 会亲自询问你；他们每次发送消息之前，Infinitary 都会在卡片上询问你。`;
+      case "zh-Hant":
+        return `之後，你的大副和船員可以用你的登入存取 Google。在他們讀取或更改他人擁有或可見的內容之前，Google 會親自詢問你；他們每次傳送訊息之前，Infinitary 都會在卡片上詢問你。`;
+      case "en-XA":
+        return `[Ýöûŕ ƒîŕšţ ɱáţé áñð ýöûŕ çŕéŵ çáñ ţĥéñ ŕéáçĥ Ĝööĝļé ŵîţĥ ýöûŕ šîĝñ-îñ. Ĝööĝļé ášķš ýöû îţšéļƒ ƀéƒöŕé ţĥéý ŕéáð öŕ çĥáñĝé ŵĥáţ öţĥéŕš öŵñ öŕ šéé, áñð Îñƒîñîţáŕý ášķš ýöû öñ á çáŕð ƀéƒöŕé éáçĥ ɱéššáĝé ţĥéý šéñð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your first mate and your crew can then reach Google with your sign-in. Google asks you itself before they read or change what others own or see, and Infinitary asks you on a card before each message they send.‬`;
+    }
+    return `Your first mate and your crew can then reach Google with your sign-in. Google asks you itself before they read or change what others own or see, and Infinitary asks you on a card before each message they send.`;
+  }
   function integrationsConnectOfferButton() {
     switch (currentLanguage()) {
       case "ar":
@@ -183325,6 +183354,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     integrationsConfirmWhyFirstmate,
     integrationsConfirmWhyPanel,
     integrationsConnectOfferBody,
+    integrationsConnectOfferBodyGoogle,
     integrationsConnectOfferButton,
     integrationsConnectOfferNotNow,
     integrationsConnectOfferOpen,
@@ -188506,6 +188536,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "integrationsConfirmWhyFirstmate": [],
     "integrationsConfirmWhyPanel": [],
     "integrationsConnectOfferBody": ["name"],
+    "integrationsConnectOfferBodyGoogle": [],
     "integrationsConnectOfferButton": [],
     "integrationsConnectOfferNotNow": [],
     "integrationsConnectOfferOpen": ["name"],
