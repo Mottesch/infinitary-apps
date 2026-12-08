@@ -338,6 +338,7 @@ describe("a task that runs on a computer that runs work", () => {
     const home = at.home();
     await expect.poll(() => home.tasks.get("t-restart")?.activity).toBe("running");
     await expect.poll(() => home.placed.ready(at.deviceId, "t-restart")).toBe(true);
+    const settledBefore = settles;
 
     slow.open();
     await expect.poll(() => home.tasks.get("t-restart")?.activity).toBe("idle");
@@ -346,7 +347,7 @@ describe("a task that runs on a computer that runs work", () => {
     // the lane go without the caught-up word, which puts back in-flight rows
     // no turn holds here: a brief put back while its turn runs there goes
     // twice (docs/helper.md, "Back in reach").
-    await expect.poll(() => settles).toBeGreaterThan(0);
+    await expect.poll(() => settles).toBeGreaterThan(settledBefore);
     expect(words).toBe(1);
     // One brief, asked of the model once: no turn ran twice.
     expect(api.requests.length - requests).toBe(2);

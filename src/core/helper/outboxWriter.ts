@@ -271,6 +271,7 @@ export function outboxWriterCore(
   now: () => number = Date.now,
   retryMs: number = OUTBOX_RETRY_MS,
 ): OutboxWriterCore {
+  // i18n-exempt: the writer's own source, which no person reads
   return new Function(`${CORE}\nreturn outboxWriter;`)()(fs, post, now, retryMs);
 }
 
@@ -307,6 +308,7 @@ export const outboxThread: OutboxTransportFactory = (news, lost) => {
   worker.on("exit", () => {
     ended = true;
     if (closing) closing();
+    // i18n-exempt: a line in this computer's own log, read in English like its others
     else lost("the outbox writer stopped");
   });
   return {

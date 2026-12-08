@@ -2,7 +2,6 @@ import { randomUUID } from "node:crypto";
 import { rm } from "node:fs/promises";
 import { basename, join } from "node:path";
 import { UseOnLeftOut } from "@shared/accountUseOn";
-import type { CutOff } from "@shared/authFailure";
 import { hearsClientJobEnds } from "@shared/contractFeatures";
 import { crewSpeedSchema } from "@shared/crewSpeed";
 import { HOME } from "@shared/deviceNames";
@@ -36,7 +35,6 @@ import {
 import { isBridgedAppTool } from "../axi/appToolRegistry";
 import { appToolWordsFor, splitAppCommands } from "../axi/appToolSwitch";
 import { withAppToolWords } from "../axi/appToolWords";
-import type { CrewmateBrowser } from "../browser/taskBrowsers";
 import { contractChange, listsChange } from "../connection/contractChanges";
 import { revisionFor } from "../connection/projectFileCompatibility";
 import {
@@ -44,7 +42,6 @@ import {
   HomeRefusalError,
   WorkRequestAbortedError,
 } from "../devices/homeLink";
-import type { TaskFiles } from "../files/taskFiles";
 import { hostEnv } from "../hostEnv";
 import {
   ClaudeFiles,
@@ -53,7 +50,6 @@ import {
   dueIn,
   dueRule,
   keptWrites,
-  type TaskIntegrations,
 } from "../integrations";
 import type { JobExit } from "../jobs/jobManager";
 import {
@@ -61,10 +57,8 @@ import {
   crewmateResume,
   crewmateResumeToken,
 } from "../orchestrator/crewSession";
-import type { MediaProbe, TypefaceProbe } from "../pi/cardImages";
 import { crewmateToolsFor } from "../pi/crewmateTaskTools";
-import type { SecretsCatalog, SecretsCommand } from "../secrets/requests";
-import { type SelfSourceReader, sourceContext } from "../selfSource/resolve";
+import { sourceContext } from "../selfSource/resolve";
 import { serveAnswerFiles } from "../session/answerFiles";
 import { SESSION_COMPACTION } from "../session/compaction";
 import {
@@ -83,29 +77,22 @@ import {
   LOCAL_MACHINE_ID,
   type ModelSession,
   type SessionBackend,
-  type SessionBinding,
   type SessionCompaction,
   type SessionEvent,
-  type SessionFactories,
   type SessionRenewal,
   type SessionSpec,
   StoppedBeforeStartError,
-  type TaskShell,
 } from "../session/session";
 import { APP_TOOL_REQUESTS } from "../session/toolCrossing";
-import {
-  type BoundTool,
-  bindTools,
-  type CrewmateTool,
-  OutcomeUnknownError,
-} from "../session/tools";
+import { bindTools, OutcomeUnknownError } from "../session/tools";
 import { changeRecoveryCheck, sameNames } from "../session/workRecovery";
 import { HANDOVER_IN_DIR_NAME } from "../tasks/handoverFiles";
-import { type CommitName, withCommitName } from "../workspace/commitName";
-import { heldAccountLeavesOut, LEFT_OUT_HERE, type OwnAccounts } from "./ownAccounts";
-import { keepOrdered, type PersonalCopy } from "./personalCopy";
-import type { PlacedTaskState, PlacedTasks } from "./placedTasks";
+import { withCommitName } from "../workspace/commitName";
+import { heldAccountLeavesOut, LEFT_OUT_HERE } from "./ownAccounts";
+import { keepOrdered } from "./personalCopy";
+import type { PlacedTaskState } from "./placedTasks";
 import { SecretUsesThere } from "./secretUses";
+import type { SessionHostOptions } from "./sessionHostOptions";
 import { recordName, rewriteSessionRecords } from "./sessionRecordFiles";
 import {
   filesCommand,
@@ -116,8 +103,9 @@ import {
 } from "./toolCallbacks";
 import { PLACED_REQUEST_WAIT_MS } from "./toolWait";
 import { UpdateSaves } from "./updateSaves";
-import type { WorkingCopies } from "./workingCopies";
 import { type WorkingCopyHost, workingCopyOrder } from "./workingCopyOrders";
+
+export type { SessionHostOptions } from "./sessionHostOptions";
 
 /**
  * A crewmate's conversation held on a computer that runs work, for its home
@@ -153,143 +141,6 @@ import { type WorkingCopyHost, workingCopyOrder } from "./workingCopyOrders";
  * background task a Claude client still ran when it ended while this
  * computer ran on.
  */
-
-export type SessionHostOptions = {
-  source?: SelfSourceReader;
-  tasks: PlacedTasks;
-  /**
-   * This app's own folder for the private copies a Secrets use binds here
-   * (docs/secrets.md, "On a computer that runs work"). Absent, a task here
-   * lists the home's catalog alone.
-   */
-  secretRunsDir?: string;
-  /** Asks the home one work request; asked again after every drop until it answers. */
-  ask: (channel: WorkInvokeChannel, args: unknown, signal?: AbortSignal) => Promise<unknown>;
-  factories: Partial<SessionFactories>;
-  /** The binding the home described, resolved with this computer's own sign-ins. */
-  bind: (binding: PlacedSpec["binding"], model?: PlacedSpec["model"]) => Promise<SessionBinding>;
-  /**
-   * This computer's own accounts, as far as a conversation's facts go: which
-   * of them a resolved binding is, which the state names to the home so its
-   * usage is booked there, and where a typed cut-off a turn here meets is
-   * recorded - on that account in this computer's own store, never the
-   * home's (docs/helper.md, "Its own sign-ins"). Absent, a conversation
-   * names no account of its own.
-   */
-  accounts?: OwnAccounts;
-  /** This computer's own Pi shell jobs; Claude reports its own background work. */
-  runningJobCount?: (task: string) => number;
-  /** The task's longest-running Pi shell job, which the count names to the home. */
-  oldestRunningJob?: (task: string) => { jobId: string; command: string } | undefined;
-  /** Ends what a task's shell left running, when its conversation closes. */
-  killJobs?: (task: string) => void;
-  /**
-   * This computer's decoder for a card's demo recording (docs/card-authoring.md
-   * "Demo recordings"). Absent, a card naming one is refused here.
-   */
-  mediaProbe?: MediaProbe;
-  /**
-   * The app's own sign-ins and keys on this computer (`protectedPlaces`),
-   * which a crewmate's card files never copy.
-   */
-  protectedPlaces?: readonly string[];
-  /**
-   * This computer's loader for a preview's project font (docs/card-authoring.md
-   * "Fonts by reference"). Absent, a card naming one is refused here.
-   */
-  typefaceProbe?: TypefaceProbe;
-  /**
-   * The contract the home said in its welcome, while it is known: a project
-   * font goes home only to a home that keeps one (`CARD_TYPEFACES_SINCE`).
-   */
-  homeVersion?: () => string | null;
-  /**
-   * The contract changes the home listed in its welcome, while known: what a
-   * feature added since this major waits for by name
-   * (src/shared/contract-changes/README.md).
-   */
-  homeChanges?: () => readonly string[] | null;
-  /**
-   * The last run of the work here ended without its stop: a crash, a kill or
-   * a power loss (src/core/runNote.ts). A turn it left running ends
-   * `unexpected`, which the home counts toward holding its lane.
-   */
-  lastRunEndedUnexpectedly?: true;
-  /** The home's personal set as it last sent it (docs/personal-resources.md); absent, this user's own is read. */
-  personal?: PersonalCopy;
-  /**
-   * This computer's working copies, which a conversation runs in. Absent,
-   * a conversation runs in an empty folder of its task's own.
-   */
-  copies?: WorkingCopies;
-  /**
-   * The commit name a conversation's shell carries, resolved in its working
-   * copy here as it opens (`workspace/commitName.ts`). Absent, as in tests
-   * with no real git, the shell carries none.
-   */
-  commitName?: (cwd: string, taskId: string) => Promise<CommitName>;
-  /**
-   * This computer's task channel and its task browsers (docs/task-browser.md,
-   * "On another computer"): a conversation whose task the home says has a
-   * browser is given it, through `infinitary-browser-axi` in its shell, and
-   * one the home says reaches its integrations is given
-   * `infinitary-integrations-axi`, each call asked of the home
-   * (docs/integrations.md, "On a computer that runs work"), and one the
-   * home says lists its secrets is given `infinitary-secrets-axi` with the
-   * catalog alone, each list asked of the home (docs/secrets.md); all go
-   * when the conversation closes for good. Absent, this computer keeps no
-   * browsers, and its roster says so.
-   */
-  commands?: {
-    grant: (
-      task: string,
-      tools: {
-        browser: boolean;
-        integrations?: TaskIntegrations;
-        load?: boolean;
-        files?: TaskFiles;
-        secretsCatalog?: SecretsCatalog;
-        secrets?: SecretsCommand;
-        stops?: boolean;
-      },
-    ) => { browser?: CrewmateBrowser; shell: TaskShell };
-    grantAppTools?: (task: string, appTools: readonly BoundTool[]) => TaskShell;
-    close: (task: string) => void;
-  };
-  /**
-   * The crewmate tools it binds, by the names the home sends: the crewmate's
-   * own whose callbacks ask the home, unless a test stands in its own.
-   */
-  tools?: readonly CrewmateTool[];
-  /**
-   * Where this computer's Claude client keeps its transcripts - the
-   * terminal's `~/.claude` and each Claude account's own folder - so the
-   * words from outside a conversation there holds go from them too
-   * (`inf:session:delete-outside`). Absent, only its record is read.
-   */
-  claudeConfigDirs?: () => string[];
-  /**
-   * The close's sweep of what the task left running here (docs/leftover-programs.md):
-   * its stops run, or go to the task that carries its work on here, and the
-   * programs holding its folders end. Absent, a close stops nothing.
-   */
-  leftovers?: (
-    task: string,
-    close: { carriedTo?: { task: string; key: string }; startedAt?: number },
-  ) => Promise<import("@shared/leftoverPrograms").LeftoversReport>;
-  /**
-   * Wraps a close from its start to its sweep's end, so what finished tasks
-   * left leaves the task out until its own cleanup is done (`LeftBehindHere.sweep`).
-   */
-  closing?: <T>(task: string, run: () => Promise<T>) => Promise<T>;
-  /**
-   * How long a saved update waits for its home before it lets the save go
-   * here (`saveForUpdate`); `UPDATE_RETURN_MS` unless a test stands in a shorter wait.
-   */
-  updateReturnMs?: number;
-  now?: () => number;
-  log?: (line: string) => void;
-};
 
 /** The crewmate tools a conversation here serves by asking its home: those declared in `WORK_TOOL_REQUESTS`. */
 const FORWARDED_TOOLS = new Set<string>(Object.keys(APP_TOOL_REQUESTS));
@@ -419,6 +270,7 @@ export class SessionHost {
         this.pump(held);
       },
       failed: (task, message) =>
+        // i18n-exempt: a line in this computer's own log, read in English like its others
         this.log(`could not keep ${task ?? "the tasks"}'s events yet: ${message}`),
     });
     this.jobEnds = new JobEnds({

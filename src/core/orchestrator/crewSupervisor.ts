@@ -1458,6 +1458,8 @@ export class CrewSupervisor {
    * their lanes goes now, and a start that waited for it may start.
    */
   placedCaughtUp(taskIds: readonly string[]): void {
+    // An open settling after the home quit: the task record may be closed already.
+    if (this.disposed) return;
     for (const taskId of taskIds) {
       if (this.options.tasks.get(taskId)?.status !== "active") continue;
       // Rows a restart here left in flight that no turn there took: the
@@ -1476,7 +1478,7 @@ export class CrewSupervisor {
 
   /** One task's conversation finished opening while its computer is caught up (`PlacedHost.settled`). */
   placedSettled(taskId: string): void {
-    if (this.options.tasks.get(taskId)?.status !== "active") return;
+    if (this.disposed || this.options.tasks.get(taskId)?.status !== "active") return;
     void this.watch.sweepTaskLane(taskId, this.now());
   }
 
