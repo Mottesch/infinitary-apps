@@ -6,7 +6,8 @@ import {
 } from "@shared/tailscale";
 import { interfacesFromAddresses, offeredAddresses } from "../connection/addresses";
 import { contractChange, listsChange } from "../connection/contractChanges";
-import type { StandIns } from "../standIns";
+import { readStandIns, type StandIns } from "../standIns";
+import { type ClientTailscaleDialer, createViewTailscaleDialer } from "./clientDialer";
 
 const COMPUTER_PRIVATE_NETWORK = contractChange(COMPUTER_PRIVATE_NETWORK_CHANGE);
 
@@ -37,6 +38,21 @@ export function standInPrivateNetwork(standIns: StandIns): (() => boolean) | und
   if (standIns.loopbackPort === undefined && !standIns.addresses) return undefined;
   const interfaces = interfacesFromAddresses(standIns.addresses ?? []);
   return () => holdsPrivateNetwork(interfaces);
+}
+
+/**
+ * A controlling window's own Tailscale: its built-in dialer and, in a
+ * development or end-to-end run, the stand-in private network it reads in
+ * place of this computer's (`standInPrivateNetwork`).
+ */
+export function viewTailscale(
+  userDataDir: string,
+  packaged: boolean,
+  resourcesDir: string,
+): { dialTailscale: ClientTailscaleDialer; privateNetwork?: () => boolean } {
+  const dialTailscale = createViewTailscaleDialer(userDataDir, packaged, resourcesDir);
+  const privateNetwork = standInPrivateNetwork(readStandIns(packaged, process.env));
+  return privateNetwork ? { dialTailscale, privateNetwork } : { dialTailscale };
 }
 
 /**
