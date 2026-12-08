@@ -2,9 +2,10 @@ import { describe, expect, it } from "vitest";
 import staged from "../../../../../tests/fixtures/crew-orbits/large-fleet-settings.json";
 import { DEPENDENCY_VISUAL } from "../../../../shared/dependencyVisual";
 import { CLUSTER_LAYOUT, ComputerOrbits, HOME_COMPUTER } from "./computers";
-import { crewHit } from "./hover";
+import { crewHit, crewHitRadius } from "./hover";
+import { FleetLook } from "./largeFleet";
 import { type CrewmateFrame, CrewOrbit, DEFAULT_ORBIT, type OrbitFrame } from "./orbit";
-import { CROWDED_PLANES, GROWING_RING, LARGE_FLEET } from "./orbitalPlanes";
+import { CROWDED_PLANES, GROWING_RING, LARGE_FLEET, planeRadius } from "./orbitalPlanes";
 
 // The captain's pick on INF-10492's plan: past 48 crew each formation takes
 // the galaxy, two spiral arms on one plane, with the staged large_fleet
@@ -142,11 +143,22 @@ describe("the large fleet's galaxy", () => {
     },
   );
 
-  it("keeps every crewmate of a 144-crew galaxy within reach of the pointer", () => {
+  it("keeps every crewmate of a 144-crew galaxy within reach of the pointer, at its drawn size", () => {
     const m = adaptive();
     seed(m, 144);
     const crew = m.update(0, true).crew;
     for (const c of crew) expect(crewHit(crew, c.x, c.y)).toBe(c.id);
+    // Its target is its drawn size: the crowded arms draw every crewmate smaller than an orbit's 25 px glyph at
+    // its depth, and just past the outermost crewmate's drawn target, out where nobody sits, the pointer finds nobody.
+    for (const c of crew) expect(c.size).toBeLessThan(25 * (0.84 + 0.32 * c.depth) * 0.9);
+    const out = crew.reduce((far, c) =>
+      Math.hypot(c.x, c.y) > Math.hypot(far.x, far.y) ? c : far,
+    );
+    const reach = crewHitRadius(out.size) + 1;
+    const away = Math.hypot(out.x, out.y);
+    expect(
+      crewHit(crew, out.x + (out.x / away) * reach, out.y + (out.y / away) * reach),
+    ).toBeNull();
   });
 
   it("glides in once the 49th crewmate lands, back with no light at 48, and again every time", () => {
@@ -184,6 +196,33 @@ describe("the large fleet's galaxy", () => {
     expect(midway).toBeLessThan(1);
     t = crossUp(t + 2000, "c49");
     expect(m.update(t + 16).crew.filter((c) => c.phase !== "leaving")).toHaveLength(49);
+  });
+
+  // A crewmate moving orbit inside the galaxy (a refill once the first orbit drops under 24) glides at an even
+  // pace; it never lurches as it passes halfway between the two orbits.
+  it("glides a crewmate moving orbit inside the galaxy at an even pace past halfway", () => {
+    const look = new FleetLook({ px: 25, share: 1 });
+    const counts = [23, 20];
+    const roster = Array.from({ length: 60 }, () => ({ phase: "working" }));
+    look.advance(roster, [{ id: "m", plane: 0, planeSlot: 0 }], [], {
+      now: 0,
+      settled: true,
+      dt: 0,
+      time: 0,
+      counts,
+      mix: 1,
+    });
+    expect(planeRadius(0, counts)).not.toBeCloseTo(planeRadius(1, counts), 0);
+    const today = { x: 0, y: 0, z: 0, depth: 0.5 };
+    const radius = (planeRadius(0, counts) + planeRadius(1, counts)) / 2;
+    const at = (onPlane: number) =>
+      look.blendScene(today, onPlane, radius, { key: "m", offset: 0 }, 0, 1);
+    const step = (from: number, to: number) => {
+      const a = at(from);
+      const b = at(to);
+      return Math.hypot(b.x - a.x, b.y - a.y);
+    };
+    expect(step(0.5, 0.51) / step(0.49, 0.5)).toBeCloseTo(1, 1);
   });
 
   it("paints one settled frame under reduced motion, with no glide", () => {
