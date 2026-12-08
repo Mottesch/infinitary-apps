@@ -3,6 +3,19 @@ import type { HttpCredential } from "../../../secrets/httpBroker";
 import type { McpOwnApp } from "./signIn";
 import type { McpSavedSignIn } from "./store";
 
+/**
+ * Whether an app of the person's own may sign in where the page they approve
+ * it on is `page` and its code and secret go to `token`: only on one host,
+ * port included, read as a browser reads the address.
+ */
+export function oneHost(page: string, token: string): boolean {
+  try {
+    return new URL(page).host === new URL(token).host;
+  } catch {
+    return false;
+  }
+}
+
 /** The fields a code's trade for keys sends (RFC 6749 §4.1.3, RFC 7636, RFC 8707). */
 const EXCHANGE_FIELDS = new Set([
   "grant_type",

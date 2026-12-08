@@ -16,16 +16,14 @@ import { TaskService } from "../../../tasks/taskService";
 import { atUtilityQos } from "../../../utilityQos";
 import { IntegrationSettingsStore, IntegrationsService } from "../../index";
 import { mcpIntegration } from "./mcpIntegration";
-import { exchangeForm } from "./ownApp";
+import { exchangeForm, oneHost } from "./ownApp";
 import type { McpSavedSignIn } from "./store";
 
 /**
- * Signing in to a web MCP server with the person's own app (INF-6451's
- * goal: "For web MCP servers that won't register Infinitary themselves
- * (such as Slack, Asana, HubSpot, Box and GitHub), let the person enter
- * their own app's ID and secret, kept in Secrets, and sign in with it").
- * The stand-in's sign-in has no registration address and knows one app the
- * person registered there by hand, which returns to one fixed address.
+ * A web MCP server whose sign-in lets no app register itself, signed in with
+ * an app the person registered there by hand: its ID and secret, the secret
+ * kept in Secrets. The stand-in's sign-in has no registration address and
+ * knows that one app, which returns to one fixed address.
  */
 
 vi.setConfig({ testTimeout: 10_000 });
@@ -324,5 +322,38 @@ describe("the trade a kept app secret is added to", () => {
     // 2^3 field cases are whole trades, each at two ways of writing the saved address.
     expect(cases).toBe(729 * 3 * 2 * 3);
     expect(accepted).toBe(16);
+  });
+});
+
+/**
+ * The rule the sign-in keeps for an app of your own (docs/integrations.md,
+ * "An app of the person's own"): its code and secret go only to the host of
+ * the page the person approves it on, port included. Every ordered pair of
+ * the address shapes below, each labelled with the host a browser reads in it.
+ */
+describe("the hosts an app of your own may sign in across", () => {
+  const shapes: [address: string, host: string][] = [
+    ["https://slack.com/oauth/v2_user/authorize", "slack.com"],
+    ["https://SLACK.COM/api/oauth.v2.user.access", "slack.com"],
+    ["https://slack.com:443/api/oauth.v2.user.access", "slack.com"],
+    ["https://user:pass@slack.com/api/token", "slack.com"],
+    ["https://slack.com:8443/api/token", "slack.com:8443"],
+    ["https://api.slack.com/token", "api.slack.com"],
+    ["https://slack.com.other.example/token", "slack.com.other.example"],
+    ["https://slack.com@other.example/token", "other.example"],
+    ["https://other.example/token", "other.example"],
+    ["not an address", "none"],
+  ];
+
+  it("allows a pair only when both addresses name one host, for every pair", () => {
+    let allowed = 0;
+    for (const [page, pageHost] of shapes)
+      for (const [token, tokenHost] of shapes) {
+        const one = pageHost !== "none" && pageHost === tokenHost;
+        expect(oneHost(page, token), `${page} -> ${token}`).toBe(one);
+        if (one) allowed++;
+      }
+    // slack.com four ways (16 pairs), other.example two ways (4), three hosts alone (3).
+    expect(allowed).toBe(23);
   });
 });

@@ -22,6 +22,7 @@ import {
   McpAddressError,
   type McpResolver,
 } from "./guardedFetch";
+import { oneHost } from "./ownApp";
 import type { McpSavedSignIn } from "./store";
 
 /**
@@ -142,12 +143,14 @@ export async function signInToServer(options: {
   // The person approves their own app on the sign-in page's site, so its
   // code and secret go to no other: a server could otherwise have a real
   // service's app approved there while the trade for keys reaches its own.
-  if (app) {
-    const page = new URL(metadata.authorization_endpoint).host;
-    const token = new URL(metadata.token_endpoint).host;
-    if (page !== token)
-      throw new McpSignInError(m.integrationsMcpOwnAppOtherSite({ name, page, token }));
-  }
+  if (app && !oneHost(metadata.authorization_endpoint, metadata.token_endpoint))
+    throw new McpSignInError(
+      m.integrationsMcpOwnAppOtherSite({
+        name,
+        page: new URL(metadata.authorization_endpoint).host,
+        token: new URL(metadata.token_endpoint).host,
+      }),
+    );
   const scope =
     options.challenge.scope ?? info.resourceMetadata?.scopes_supported?.join(" ") ?? undefined;
 
