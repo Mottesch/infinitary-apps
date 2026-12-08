@@ -47,6 +47,7 @@
   "integrationsConfirmWhyFirstmate": "Why, in your first mate’s words",
   "integrationsConfirmWhyPanel": "Why, in the panel’s own words",
   "integrationsConnectOfferBody": "Your first mate and your crew can then reach {name} with your sign-in. Each of its actions, reads included, asks you on a card until you choose Always allow.",
+  "integrationsConnectOfferBodyGoogle": "Your first mate and your crew can then reach Google with your sign-in. Google asks you itself before they read or change what others own or see, and Infinitary asks you on a card before each message they send.",
   "integrationsConnectOfferButton": "Open Integrations",
   "integrationsConnectOfferNotNow": "Not now",
   "integrationsConnectOfferOpen": "Open Integrations to sign in to {name}.",

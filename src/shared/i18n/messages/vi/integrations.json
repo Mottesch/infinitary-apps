@@ -47,6 +47,7 @@
   "integrationsConfirmWhyFirstmate": "Lý do, theo lời thuyền phó của bạn",
   "integrationsConfirmWhyPanel": "Lý do, theo lời của bảng",
   "integrationsConnectOfferBody": "Thuyền phó và thủy thủ đoàn của bạn sau đó có thể liên lạc với {name} bằng tài khoản đăng nhập của bạn. Mỗi hành động, kể cả thao tác đọc, sẽ hỏi bạn trên thẻ cho đến khi bạn chọn Luôn cho phép.",
+  "integrationsConnectOfferBodyGoogle": "Thuyền phó và thủy thủ đoàn của bạn sau đó có thể liên lạc với Google bằng tài khoản đăng nhập của bạn. Google tự hỏi bạn trước khi họ đọc hoặc thay đổi những gì người khác sở hữu hoặc nhìn thấy, và Infinitary hỏi bạn trên thẻ trước mỗi tin nhắn họ gửi.",
   "integrationsConnectOfferButton": "Mở Tích hợp",
   "integrationsConnectOfferNotNow": "Để sau",
   "integrationsConnectOfferOpen": "Mở Tích hợp để đăng nhập vào {name}.",

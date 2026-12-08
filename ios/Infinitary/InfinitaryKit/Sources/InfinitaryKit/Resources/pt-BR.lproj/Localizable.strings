@@ -1821,6 +1821,7 @@
 "integrationsConfirmWhyFirstmate" = "Por quê, nas palavras do seu imediato";
 "integrationsConfirmWhyPanel" = "Por quê, nas palavras do painel";
 "integrationsConnectOfferBody" = "Depois, seu imediato e sua tripulação podem acessar %1$@ com o seu login. Cada ação, inclusive as leituras, pergunta a você em um cartão até você escolher “Sempre permitida”.";
+"integrationsConnectOfferBodyGoogle" = "Depois, seu imediato e sua tripulação podem acessar o Google com o seu login. O próprio Google pergunta a você antes que leiam ou alterem o que outras pessoas possuem ou veem, e o Infinitary pergunta em um cartão antes de cada mensagem que enviarem.";
 "integrationsConnectOfferButton" = "Abrir Integrações";
 "integrationsConnectOfferNotNow" = "Agora não";
 "integrationsConnectOfferOpen" = "Abra Integrações para fazer login em %1$@.";

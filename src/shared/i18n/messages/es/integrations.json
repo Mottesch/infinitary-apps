@@ -47,6 +47,7 @@
   "integrationsConfirmWhyFirstmate": "Por qué, en palabras de tu primer oficial",
   "integrationsConfirmWhyPanel": "Por qué, en palabras del panel",
   "integrationsConnectOfferBody": "Después, tu primer oficial y tu tripulación pueden acceder a {name} con tu sesión. Cada una de sus acciones, incluidas las lecturas, te pregunta en una tarjeta hasta que eliges «Siempre permitida».",
+  "integrationsConnectOfferBodyGoogle": "Después, tu primer oficial y tu tripulación pueden acceder a Google con tu sesión. Google te pregunta antes de que lean o cambien lo que otros poseen o ven, e Infinitary te pregunta en una tarjeta antes de cada mensaje que envíen.",
   "integrationsConnectOfferButton": "Abrir Integraciones",
   "integrationsConnectOfferNotNow": "Ahora no",
   "integrationsConnectOfferOpen": "Abre Integraciones para iniciar sesión en {name}.",

@@ -47,6 +47,7 @@
   "integrationsConfirmWhyFirstmate": "原因（大副的原话）",
   "integrationsConfirmWhyPanel": "原因（面板自己的说明）",
   "integrationsConnectOfferBody": "之后，你的大副和船员可以用你的登录访问 {name}。它的每个操作，包括读取，都会在卡片上询问你，直到你选择“始终允许”。",
+  "integrationsConnectOfferBodyGoogle": "之后，你的大副和船员可以用你的登录访问 Google。在他们读取或更改他人拥有或可见的内容之前，Google 会亲自询问你；他们每次发送消息之前，Infinitary 都会在卡片上询问你。",
   "integrationsConnectOfferButton": "打开集成",
   "integrationsConnectOfferNotNow": "暂不",
   "integrationsConnectOfferOpen": "打开“集成”登录 {name}。",

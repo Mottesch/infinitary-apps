@@ -1821,6 +1821,7 @@
 "integrationsConfirmWhyFirstmate" = "理由（一等航海士の言葉）";
 "integrationsConfirmWhyPanel" = "理由（パネル自身の説明）";
 "integrationsConnectOfferBody" = "その後、一等航海士と乗組員はあなたのサインインで %1$@ を利用できます。読み取りも含め、どの操作も「常に許可」を選ぶまでカードで確認します。";
+"integrationsConnectOfferBodyGoogle" = "その後、一等航海士と乗組員はあなたのサインインで Google を利用できます。ほかの人が所有するものや見るものを読み取ったり変更したりする前には Google 自身が確認し、メッセージを送る前には毎回 Infinitary がカードで確認します。";
 "integrationsConnectOfferButton" = "連携を開く";
 "integrationsConnectOfferNotNow" = "今はしない";
 "integrationsConnectOfferOpen" = "連携を開いて %1$@ にサインインしてください。";

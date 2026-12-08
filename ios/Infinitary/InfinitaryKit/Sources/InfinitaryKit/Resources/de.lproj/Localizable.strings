@@ -1821,6 +1821,7 @@
 "integrationsConfirmWhyFirstmate" = "Warum, in den Worten deines ersten Offiziers";
 "integrationsConfirmWhyPanel" = "Warum, in den Worten des Panels";
 "integrationsConnectOfferBody" = "Dein erster Offizier und deine Crew erreichen %1$@ dann mit deiner Anmeldung. Jede seiner Aktionen, auch Leseaktionen, fragt dich auf einer Karte, bis du „Immer erlaubt“ wählst.";
+"integrationsConnectOfferBodyGoogle" = "Dein erster Offizier und deine Crew erreichen Google dann mit deiner Anmeldung. Google fragt dich selbst, bevor sie lesen oder ändern, was anderen gehört oder was andere sehen, und Infinitary fragt dich auf einer Karte vor jeder Nachricht, die sie senden.";
 "integrationsConnectOfferButton" = "Integrationen öffnen";
 "integrationsConnectOfferNotNow" = "Nicht jetzt";
 "integrationsConnectOfferOpen" = "Öffne Integrationen, um dich bei %1$@ anzumelden.";

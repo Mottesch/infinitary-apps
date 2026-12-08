@@ -47,6 +47,7 @@
   "integrationsConfirmWhyFirstmate": "Pourquoi, selon les mots de votre second",
   "integrationsConfirmWhyPanel": "Pourquoi, selon les mots du panneau",
   "integrationsConnectOfferBody": "Votre second et votre équipage pourront alors accéder à {name} avec votre connexion. Chacune de ses actions, y compris les lectures, vous demande sur une carte, jusqu’à ce que vous choisissiez « Toujours autorisée ».",
+  "integrationsConnectOfferBodyGoogle": "Votre second et votre équipage pourront alors accéder à Google avec votre connexion. Google vous demande lui-même avant qu’ils lisent ou modifient ce que d’autres possèdent ou voient, et Infinitary vous demande sur une carte avant chaque message qu’ils envoient.",
   "integrationsConnectOfferButton": "Ouvrir Intégrations",
   "integrationsConnectOfferNotNow": "Pas maintenant",
   "integrationsConnectOfferOpen": "Ouvrez Intégrations pour vous connecter à {name}.",

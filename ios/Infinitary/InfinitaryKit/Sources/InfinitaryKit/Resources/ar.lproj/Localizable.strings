@@ -1821,6 +1821,7 @@
 "integrationsConfirmWhyFirstmate" = "السبب، بكلمات نائب القبطان";
 "integrationsConfirmWhyPanel" = "السبب، بكلمات اللوحة";
 "integrationsConnectOfferBody" = "بعدها يستطيع نائب القبطان والطاقم الوصول إلى %1$@ بتسجيل دخولك. كل إجراء من إجراءاته، بما في ذلك إجراءات القراءة، يسألك في بطاقة حتى تختار «مسموح دائمًا».";
+"integrationsConnectOfferBodyGoogle" = "بعدها يستطيع نائب القبطان والطاقم الوصول إلى Google بتسجيل دخولك. تسألك Google بنفسها قبل أن يقرؤوا أو يغيّروا ما يملكه الآخرون أو يرونه، ويسألك Infinitary في بطاقة قبل كل رسالة يرسلونها.";
 "integrationsConnectOfferButton" = "فتح التكاملات";
 "integrationsConnectOfferNotNow" = "ليس الآن";
 "integrationsConnectOfferOpen" = "افتح التكاملات لتسجيل الدخول إلى %1$@.";

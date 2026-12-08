@@ -47,6 +47,7 @@
   "integrationsConfirmWhyFirstmate": "이유(일등항해사의 말)",
   "integrationsConfirmWhyPanel": "이유(패널의 설명)",
   "integrationsConnectOfferBody": "그 뒤 일등항해사와 선원들이 내 로그인으로 {name}에 접근할 수 있어요. 읽기를 포함해 모든 동작은 “항상 허용”을 고를 때까지 카드로 물어봐요.",
+  "integrationsConnectOfferBodyGoogle": "그 뒤 일등항해사와 선원들이 내 로그인으로 Google에 접근할 수 있어요. 다른 사람이 소유하거나 보는 것을 읽거나 바꾸기 전에는 Google이 직접 물어보고, 메시지를 보낼 때마다 그 전에 Infinitary가 카드로 물어봐요.",
   "integrationsConnectOfferButton": "연동 열기",
   "integrationsConnectOfferNotNow": "나중에",
   "integrationsConnectOfferOpen": "연동을 열어 {name}에 로그인하세요.",
