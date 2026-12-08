@@ -1474,6 +1474,12 @@ export class CrewSupervisor {
     this.facts.broadcastCrewCounts();
   }
 
+  /** One task's conversation finished opening while its computer is caught up (`PlacedHost.settled`). */
+  placedSettled(taskId: string): void {
+    if (this.options.tasks.get(taskId)?.status !== "active") return;
+    void this.watch.sweepTaskLane(taskId, this.now());
+  }
+
   /** Resume work paused by a typed askpass/auth refusal once that host's sign-in is ready. */
   async resumeForgeSignInTasks(host: string): Promise<void> {
     const ref = `forge-sign-in:${host}`;

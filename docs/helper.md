@@ -869,7 +869,8 @@ Its parts sit beside it in `src/core/placed/`: what the crew reads of the comput
 - **Back in reach.**
   The home reads the computer's roster first: a closed record's conversation is closed there, a conversation that computer lost to a restart is opened there again from its record, a turn this Mac does not follow is followed, and the orders it could not ask go now under their own ids.
   A task is caught up once the home has every event its roster counted; its lane then goes on, with any row a restart here left in flight that no turn there took.
-  A task the home was adopting (`adoptPlaced`) or opening again (a reopen after a restart, an outside-data deletion or a turn's end) is not caught up until that open settles, and its lane goes on once when it does, so a message sent meanwhile never waits for a later sweep and is never put back twice.
+  A task the home was adopting (`adoptPlaced`) or opening again (a reopen after a restart, an outside-data deletion or a turn's end) is not caught up until that open settles.
+  When an adoption or a turn's-end reopen settles, its lane goes on, so a message sent meanwhile never waits for a later sweep; that settle puts back no row in flight, because the sweep that asked for the open may still be delivering it.
 - **Whether a turn works there.**
   The computer answers it from the task's live session, never from notes of its own: its roster row says working while a prompt it took has not ended or its session streams, which covers a turn Claude carries on by itself (INF-2332).
   A conversation is busy while it works or an open is in flight (`SessionHost.busy`); while busy, a home's detach leaves its client running, a move to another computer is refused, and a reopen for moved instructions or another model keeps the conversation as it is and answers that it still streams.
