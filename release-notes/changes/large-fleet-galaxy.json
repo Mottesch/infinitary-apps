@@ -4,7 +4,7 @@
       "id": "large-fleet-galaxy",
       "kind": "feature",
       "title": "A large fleet becomes a galaxy",
-      "body": "When more than 48 crewmates are out at once, their two orbits glide into the two arms of a slowly turning galaxy over faint star dust, on the Mac, iPhone and iPad. Crewmates sit evenly along the arms and shrink only once the arms fill. The moment plays each time your fleet grows past 48, and the orbits come back when it drops to 48 or fewer. Another computer's group of crewmates becomes a galaxy on its own count.",
+      "body": "When more than 48 crewmates are out at once, their two orbits glide into the two arms of a slowly turning galaxy over faint star dust, on your computer, iPhone and iPad. Crewmates sit evenly along the arms and shrink only once the arms fill. The moment plays each time your fleet grows past 48, and the orbits come back when it drops to 48 or fewer. Another computer's group of crewmates becomes a galaxy on its own count.",
       "area": "crewmates",
       "picture": {
         "dark": "large-fleet-galaxy-dark.webp",

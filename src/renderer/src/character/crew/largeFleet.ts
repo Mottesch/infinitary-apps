@@ -119,7 +119,14 @@ export class FleetLook {
   ): ScenePoint {
     const k = this.blend * mix;
     if (k <= 0) return today;
-    const settledR = planeRadius(Math.round(onPlane), this.tick.counts) || 1;
+    // Between two orbits the settled radius blends as the arms do in scene(),
+    // so a crewmate moving orbit glides instead of jumping at the midpoint.
+    const lower = Math.max(0, Math.min(CROWDED_PLANES.length - 1, Math.floor(onPlane)));
+    const upper = Math.min(CROWDED_PLANES.length - 1, lower + 1);
+    const between = clamp01(onPlane - lower);
+    const inner = planeRadius(lower, this.tick.counts);
+    const outer = planeRadius(upper, this.tick.counts);
+    const settledR = inner + (outer - inner) * between || 1;
     const g = this.scene(
       onPlane,
       this.alongOf(arm.key),
