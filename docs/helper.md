@@ -749,6 +749,14 @@ A home opens one for a task whose record names this computer (`task_execution.de
   The sync protects against a process crash or quit, not every sudden power loss: it does not request macOS `F_FULLFSYNC`.
   Older homes ignore the separate file; the request and answer formats are unchanged.
   Events are numbered per task, written to `tasks/<task>/outbox.jsonl` before they are sent, sent one request at a time from the number after the home's `through`, and forgotten up to the home's `kept`.
+  The outbox is written on a thread of its own (`OutboxWriter`, `src/core/helper/outboxWriter.ts`), never on the main thread, where a crew's event stream is read and every resource reading and shell claim is answered: a Claude crewmate's every text, thinking and tool-input delta is one event, and with 30 crewmates streaming, one synced write per event on the main thread took most of it and left resource readings stale (#740).
+  - **In order per task.** Each task's appends, syncs, trims and saves of `state.json` go in the order they were asked, and what is asked of a task while one of its writes runs goes into its next one, so a burst costs one sync per task, not one per event; `state.json` is saved after the events it numbers, and `PlacedTasks.state` reads a state asked and not yet saved.
+  - **Off the shared file pool.** The thread calls the file system itself, so 30 tasks waiting on a sync hold up no other file read in the helper.
+  - **On disk before it is sent.** `SessionHost` sends the home only events the thread has said are synced, so after a power loss this computer never numbers an event the home already holds.
+    A trim keeps the newest event's line even when the home keeps it, since `state.json` is saved unsynced and may come back older after a power loss; older helpers read past that line as kept.
+  - **A failed write** is taken back and tried again a second later, so no line is written twice; a thread that stops on its own is started again with every write not yet done.
+  - **A stop** waits for every write asked, so each recorded event is on disk before the stop ends; a removal waits for its task's writes before its folder goes.
+  - The files are as before, so older and newer helpers read each other's folders.
   After every welcome the events after the home's `kept` go again, since a home that restarted within the link's grace holds only what it kept and this Mac saw no change of contact; a home that only lost the connection skips the ones it has.
   A refusal holds a task's events until the next welcome or order from the home.
   The home takes no event of a task it closed, so once it refuses the events of a conversation it closed here for good, this Mac lets them go, from memory and from the outbox, and no welcome or later start sends them again (INF-2080).

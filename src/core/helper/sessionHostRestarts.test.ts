@@ -180,6 +180,8 @@ describe("a conversation held on a computer that runs work", () => {
         log: () => {},
       });
       try {
+        // The start's interrupted end is written on the outbox's own thread (#740).
+        await tasks.outboxWritten(TASK);
         expect(tasks.outbox(TASK, 3)).toMatchObject([
           {
             seq: 4,

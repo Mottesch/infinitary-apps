@@ -341,8 +341,10 @@ type Held = {
   readonly orders: Map<string, unknown>;
   /** Every event after the home's `kept`, in order. */
   outbox: PlacedEventRecord[];
-  /** Events not yet on disk. */
+  /** Events not yet asked of the outbox's writer. */
   unwritten: PlacedEventRecord[];
+  /** The newest event number on disk here: only events up to it are sent (`PlacedTasks.keepEvents`). */
+  synced: number;
   /** The newest number the home said it has. */
   through: number;
   sending: boolean;
@@ -402,12 +404,23 @@ export class SessionHost {
   /** What a working copy's order asks of this host (`workingCopyOrder`). */
   private readonly copyHost: WorkingCopyHost<Held>;
   private writeTimer: NodeJS.Immediate | undefined;
+  private readonly stopHearingOutboxes: () => void;
   /** Every job's end this computer's tasks wait on, and each open Claude client's background tasks. */
   private readonly jobEnds: JobEnds;
 
   constructor(private readonly options: SessionHostOptions) {
     this.now = options.now ?? Date.now;
     this.log = options.log ?? ((line) => console.warn(`[session-host] ${line}`));
+    this.stopHearingOutboxes = options.tasks.listenToOutboxes({
+      synced: (task, through) => {
+        const held = this.held.get(task);
+        if (!held || through <= held.synced) return;
+        held.synced = through;
+        this.pump(held);
+      },
+      failed: (task, message) =>
+        this.log(`could not keep ${task ?? "the tasks"}'s events yet: ${message}`),
+    });
     this.jobEnds = new JobEnds({
       store: options.tasks.jobRowStore,
       tell: (end) => this.tellJobEnd(end),
@@ -577,6 +590,9 @@ export class SessionHost {
     }
     for (const session of sessions) session.dispose();
     await Promise.all(sessions.map((session) => session.closed().catch(() => undefined)));
+    // Every event recorded is on disk before the stop ends.
+    await this.options.tasks.closeOutboxes();
+    this.stopHearingOutboxes();
   }
 
   private async order<C extends WorkOrderChannel>(
@@ -744,7 +760,7 @@ export class SessionHost {
       case "inf:session:remove":
         // Nothing is remembered: its orders go with its folder, and asked
         // again it finds nothing left to remove.
-        this.removeTask(held);
+        await this.removeTask(held);
         return { ok: true };
       case "inf:session:delete-outside": {
         // Nothing is remembered: asked again, it finds nothing left to replace.
@@ -1370,7 +1386,7 @@ export class SessionHost {
    * only once its conversation is closed for good and its working copy is
    * gone, so nothing it holds is still in use or holds work.
    */
-  private removeTask(held: Held): void {
+  private async removeTask(held: Held): Promise<void> {
     const copies = this.options.copies;
     // Without working copies, the crewmate's working folder is inside it.
     if (!copies) throw new Error("This computer keeps a task's work in its folder.");
@@ -1387,6 +1403,8 @@ export class SessionHost {
     this.held.delete(held.task);
     // Nobody waits on events that are no longer anywhere.
     for (const flush of held.flushes.splice(0)) flush.resolve();
+    // A write the outbox's thread still runs ends before the folder goes, so none makes it again.
+    await tasks.outboxWritten(held.task);
     tasks.remove(held.task);
   }
 
@@ -1589,6 +1607,7 @@ export class SessionHost {
       orders: tasks.orders(task),
       outbox,
       unwritten: [],
+      synced: seq,
       through: state.kept,
       sending: false,
       refused: false,
@@ -1657,16 +1676,18 @@ export class SessionHost {
     try {
       this.options.tasks.keepEvents(held.task, records);
     } catch (error) {
+      // Asked again with the next ones: a later event is never on disk before these.
+      held.unwritten = [...records, ...held.unwritten];
       this.log(`could not keep ${held.task}'s events: ${messageOf(error)}`);
     }
   }
 
-  /** The events and the state, on disk now. */
+  /** The events and the state, asked of the outbox's writer in that order (`PlacedTasks.saveState`). */
   private writeOut(held: Held): void {
     if (held.removed) return;
     this.writeEvents(held);
     try {
-      this.options.tasks.writeState(held.task, held.state);
+      this.options.tasks.saveState(held.task, held.state);
     } catch (error) {
       this.log(`could not keep ${held.task}'s state: ${messageOf(error)}`);
     }
@@ -1675,13 +1696,13 @@ export class SessionHost {
   /** Sends the next events the home does not have, one request at a time. */
   private pump(held: Held): void {
     if (held.sending || held.refused || held.removed || this.stopped || !this.live) return;
+    // On disk before it is sent: what the home has not kept survives a quit,
+    // and a start after a power loss never numbers an event the home holds.
     const batch = eventsForHome(held, this.homeTakesAntigravity());
     if (batch.length === 0) {
       this.settleFlushes(held);
       return;
     }
-    // On disk before it is sent: what the home has not kept survives a quit.
-    this.writeEvents(held);
     held.sending = true;
     this.options
       .ask("inf:work:events", [{ task: held.task, events: batch }])
@@ -1698,10 +1719,11 @@ export class SessionHost {
           if (kept > held.state.kept) {
             held.state = { ...held.state, kept };
             held.outbox = held.outbox.filter((record) => record.seq > kept);
+            // Each event the state numbers is asked of the writer before it.
             this.writeEvents(held);
             try {
               this.options.tasks.trim(held.task, kept);
-              this.options.tasks.writeState(held.task, held.state);
+              this.options.tasks.saveState(held.task, held.state);
             } catch (error) {
               this.log(`could not forget ${held.task}'s kept events: ${messageOf(error)}`);
             }
@@ -1732,7 +1754,8 @@ export class SessionHost {
     held.outbox = [];
     held.unwritten = [];
     try {
-      this.options.tasks.trim(held.task, held.state.seq);
+      // After every event already asked of the writer, and nothing newer is.
+      this.options.tasks.trim(held.task, held.state.seq, false);
     } catch (error) {
       this.log(`could not let go of ${held.task}'s refused events: ${messageOf(error)}`);
     }
