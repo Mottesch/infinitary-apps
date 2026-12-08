@@ -420,7 +420,7 @@ export class TaskProtocol {
     if (held === undefined) return transcript;
     if (held === transcript.revision)
       return { taskId: transcript.taskId, revision: transcript.revision, unchanged: true };
-    return (takesTails && this.options.transcript?.tail?.(transcript, held)) || transcript;
+    return (takesTails && this.options.transcript?.tail(transcript, held)) || transcript;
   }
 
   /** One call's whole result in the task's crewmate's session; null when it is gone. */

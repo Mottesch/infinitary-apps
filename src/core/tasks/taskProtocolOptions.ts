@@ -74,7 +74,7 @@ export type TaskProtocolOptions = {
       servedBrief: (receipt: TaskEvent) => string,
     ): CrewTranscript;
     /** `transcript`, which `of` just answered, as a tail to a reader holding `base`; null when it cannot be. */
-    tail?(transcript: CrewTranscript, base: string): CrewTranscriptTail | null;
+    tail(transcript: CrewTranscript, base: string): CrewTranscriptTail | null;
     result(record: TaskRecord, ref: string): CrewResultText | null;
     picture(record: TaskRecord, ref: string): CrewPicture | null;
   };
