@@ -536,7 +536,7 @@ function jobMembers(job: Handle): number[] | null {
  * lets them. A job is named after its leader's number and birth (`jobName`),
  * so the app finds a heavy run's job again after it restarts (`adopt`). A
  * job sets no limit: nothing in it is slowed, capped or ended for being in
- * it, until the app ends the job whole (`end`).
+ * it, until the app ends its programs (`end`, `stop`).
  */
 export class WindowsJobs {
   private readonly jobs = new Map<number, { handle: Handle; started: string }>();
