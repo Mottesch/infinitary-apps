@@ -5,6 +5,7 @@ import { deviceLabel, deviceRunsWork } from "@shared/devices";
 import {
   HOME_MOVE_CHANGE,
   HOME_MOVE_PACKS_CHANGE,
+  HOME_MOVE_REACH_CHANGE,
   HOME_MOVE_RESUME_CHANGE,
   HOME_MOVE_SECRETS_CHANGE,
 } from "@shared/homeMove";
@@ -22,6 +23,7 @@ import { hostEnv } from "../hostEnv";
 import { sealedFor } from "../standby/sealedSecrets";
 import { readStandIns } from "../standIns";
 import { type HomeHandOver, type LocalTask, OutgoingHomeMove } from "./outgoing";
+import { pinnedReach } from "./reach";
 import { HOME_MOVING } from "./record";
 import { moveSecretsHost } from "./secrets";
 import { askSignInsAgain } from "./signInAgain";
@@ -121,12 +123,15 @@ export function outgoingHomeMove(
     inReach: (deviceId) => services.workDevices.inReach(deviceId),
     speaksMove: (deviceId) =>
       services.workDevices.inReach(deviceId) &&
-      // The record crosses only in packs (`home-move-packs`), which an older computer cannot take.
-      [HOME_MOVE_CHANGE, HOME_MOVE_PACKS_CHANGE].every(
+      // The record crosses only in packs (`home-move-packs`), and only to a
+      // computer that listens for the reach check (`home-move-reach`).
+      [HOME_MOVE_CHANGE, HOME_MOVE_PACKS_CHANGE, HOME_MOVE_REACH_CHANGE].every(
         (change) => services.workDevices.version(deviceId)?.changes?.includes(change) ?? false,
       ),
     speaksResume: (deviceId) =>
       services.workDevices.version(deviceId)?.changes?.includes(HOME_MOVE_RESUME_CHANGE) ?? false,
+    pinOf: (deviceId) => services.devices.keyPinOf(deviceId),
+    dial: pinnedReach,
     homeNumber: () => services.devices.homeNumber(),
     raiseHomeNumber: (homeNumber) => services.devices.raiseHomeNumber(homeNumber),
     homeKey: () => services.devices.identity().pin,

@@ -53071,6 +53071,244 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Your first mate is starting a look on ${computer}. Its card will list what can go.`;
   }
+  function devicesMoveReachAt(input2) {
+    const address = input2.address;
+    const why = input2.why;
+    switch (currentLanguage()) {
+      case "ar":
+        return `على ${address}: ${why}.`;
+      case "de":
+        return `Unter ${address}: ${why}.`;
+      case "es":
+        return `En ${address}: ${why}.`;
+      case "fr":
+        return `À ${address} : ${why}.`;
+      case "ja":
+        return `${address}：${why}。`;
+      case "ko":
+        return `${address}: ${why}.`;
+      case "pt-BR":
+        return `Em ${address}: ${why}.`;
+      case "vi":
+        return `Tại ${address}: ${why}.`;
+      case "zh-Hans":
+        return `${address}：${why}。`;
+      case "zh-Hant":
+        return `${address}：${why}。`;
+      case "en-XA":
+        return `[Åţ ${address}: ${why}. ~~]`;
+      case "ar-XB":
+        return `‮At ‬${address}‮: ‬${why}‮.‬`;
+    }
+    return `At ${address}: ${why}.`;
+  }
+  function devicesMoveReachFailed(input2) {
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر على ${computer} الاستماع هناك`;
+      case "de":
+        return `${computer} konnte dort nicht lauschen`;
+      case "es":
+        return `${computer} no pudo escuchar allí`;
+      case "fr":
+        return `${computer} n’a pas pu y écouter`;
+      case "ja":
+        return `${computer} はそこで待ち受けできませんでした`;
+      case "ko":
+        return `${computer}이(가) 그곳에서 연결을 기다릴 수 없음`;
+      case "pt-BR":
+        return `${computer} não conseguiu escutar lá`;
+      case "vi":
+        return `${computer} không thể lắng nghe ở đó`;
+      case "zh-Hans":
+        return `${computer} 无法在那里监听`;
+      case "zh-Hant":
+        return `${computer} 無法在那裡監聽`;
+      case "en-XA":
+        return `[${computer} çöûļð ñöţ ļîšţéñ ţĥéŕé ~~~~~~~~]`;
+      case "ar-XB":
+        return `${computer}‮ could not listen there‬`;
+    }
+    return `${computer} could not listen there`;
+  }
+  function devicesMoveReachInUse(input2) {
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر على ${computer} الاستماع هناك، لأن برنامجًا آخر يستخدم ذلك المنفذ`;
+      case "de":
+        return `${computer} konnte dort nicht lauschen, weil ein anderes Programm diesen Port nutzt`;
+      case "es":
+        return `${computer} no pudo escuchar allí, porque otro programa usa ese puerto`;
+      case "fr":
+        return `${computer} n’a pas pu y écouter, car un autre programme utilise ce port`;
+      case "ja":
+        return `別のプログラムがそのポートを使っているため、${computer} はそこで待ち受けできませんでした`;
+      case "ko":
+        return `다른 프로그램이 그 포트를 쓰고 있어 ${computer}이(가) 그곳에서 연결을 기다릴 수 없음`;
+      case "pt-BR":
+        return `${computer} não conseguiu escutar lá, porque outro programa usa essa porta`;
+      case "vi":
+        return `${computer} không thể lắng nghe ở đó vì một chương trình khác đang dùng cổng đó`;
+      case "zh-Hans":
+        return `${computer} 无法在那里监听，因为另一个程序正在使用该端口`;
+      case "zh-Hant":
+        return `${computer} 無法在那裡監聽，因為另一個程式正在使用該連接埠`;
+      case "en-XA":
+        return `[${computer} çöûļð ñöţ ļîšţéñ ţĥéŕé, šîñçé áñöţĥéŕ þŕöĝŕáɱ ûšéš ţĥáţ þöŕţ ~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${computer}‮ could not listen there, since another program uses that port‬`;
+    }
+    return `${computer} could not listen there, since another program uses that port`;
+  }
+  function devicesMoveReachNoAnswer() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا استجابة في الوقت المحدد`;
+      case "de":
+        return `keine Antwort in der Zeit`;
+      case "es":
+        return `sin respuesta a tiempo`;
+      case "fr":
+        return `aucune réponse à temps`;
+      case "ja":
+        return `時間内に応答がありません`;
+      case "ko":
+        return `시간 안에 응답이 없음`;
+      case "pt-BR":
+        return `sem resposta a tempo`;
+      case "vi":
+        return `không có phản hồi kịp lúc`;
+      case "zh-Hans":
+        return `没有及时响应`;
+      case "zh-Hant":
+        return `沒有及時回應`;
+      case "en-XA":
+        return `[ñö áñšŵéŕ îñ ţîɱé ~~~~~~]`;
+      case "ar-XB":
+        return `‮no answer in time‬`;
+    }
+    return `no answer in time`;
+  }
+  function devicesMoveReachNone(input2) {
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يستجب ${computer} على أي من العناوين التي سيعطيها لأجهزتك، لذا لن تتمكن من الوصول إلى نائب القبطان هناك. يبقى نائب القبطان هنا حتى يستجيب أحدها.`;
+      case "de":
+        return `${computer} hat unter keiner der Adressen geantwortet, die er deinen Geräten geben würde, also könnten sie deinen ersten Offizier dort nicht erreichen. Dein erster Offizier bleibt hier, bis eine antwortet.`;
+      case "es":
+        return `${computer} no respondió en ninguna de las direcciones que daría a tus dispositivos, así que no podrían llegar a tu primer oficial allí. Tu primer oficial se queda aquí hasta que una responda.`;
+      case "fr":
+        return `${computer} n’a répondu à aucune des adresses qu’il donnerait à vos appareils, qui ne pourraient donc pas joindre votre second là-bas. Votre second reste ici tant qu’aucune ne répond.`;
+      case "ja":
+        return `${computer} は、デバイスに渡すどのアドレスでも応答しませんでした。そのため、デバイスはそこで一等航海士に接続できません。どれかが応答するまで、一等航海士はここに残ります。`;
+      case "ko":
+        return `${computer}이(가) 기기에 알려 줄 주소 중 어디에서도 응답하지 않아, 기기가 그곳의 일등항해사에 연결할 수 없어요. 응답하는 주소가 생길 때까지 일등항해사는 여기에 남아요.`;
+      case "pt-BR":
+        return `${computer} não respondeu em nenhum dos endereços que daria aos seus dispositivos, então eles não alcançariam seu imediato lá. Seu imediato fica aqui até que um responda.`;
+      case "vi":
+        return `${computer} không phản hồi ở địa chỉ nào trong số các địa chỉ nó sẽ đưa cho thiết bị của bạn, nên các thiết bị không thể kết nối tới thuyền phó ở đó. Thuyền phó của bạn ở lại đây cho đến khi có một địa chỉ phản hồi.`;
+      case "zh-Hans":
+        return `${computer} 在它会提供给你设备的所有地址上都没有响应，所以你的设备无法在那里连接到你的大副。在有地址响应之前，你的大副会留在这里。`;
+      case "zh-Hant":
+        return `${computer} 在它會提供給你裝置的所有位址上都沒有回應，所以你的裝置無法在那裡連線到你的大副。在有位址回應之前，你的大副會留在這裡。`;
+      case "en-XA":
+        return `[${computer} áñšŵéŕéð áţ ñöñé öƒ ţĥé áððŕéššéš îţ ŵöûļð ĝîṽé ýöûŕ ðéṽîçéš, šö ţĥéý çöûļð ñöţ ŕéáçĥ ýöûŕ ƒîŕšţ ɱáţé ţĥéŕé. Ýöûŕ ƒîŕšţ ɱáţé šţáýš ĥéŕé ûñţîļ öñé áñšŵéŕš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${computer}‮ answered at none of the addresses it would give your devices, so they could not reach your first mate there. Your first mate stays here until one answers.‬`;
+    }
+    return `${computer} answered at none of the addresses it would give your devices, so they could not reach your first mate there. Your first mate stays here until one answers.`;
+  }
+  function devicesMoveReachNotHere(input2) {
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر على ${computer} الاستماع هناك، لأن العنوان لم يعد عنوانه الآن`;
+      case "de":
+        return `${computer} konnte dort nicht lauschen, weil die Adresse gerade nicht seine eigene ist`;
+      case "es":
+        return `${computer} no pudo escuchar allí, porque la dirección ya no es suya`;
+      case "fr":
+        return `${computer} n’a pas pu y écouter, car cette adresse n’est plus la sienne`;
+      case "ja":
+        return `このアドレスは今 ${computer} のものではないため、そこで待ち受けできませんでした`;
+      case "ko":
+        return `이 주소가 지금 ${computer}의 주소가 아니라서 그곳에서 연결을 기다릴 수 없음`;
+      case "pt-BR":
+        return `${computer} não conseguiu escutar lá, porque o endereço não é mais dele`;
+      case "vi":
+        return `${computer} không thể lắng nghe ở đó vì địa chỉ này giờ không còn là của nó`;
+      case "zh-Hans":
+        return `${computer} 无法在那里监听，因为这个地址现在不是它的`;
+      case "zh-Hant":
+        return `${computer} 無法在那裡監聽，因為這個位址現在不是它的`;
+      case "en-XA":
+        return `[${computer} çöûļð ñöţ ļîšţéñ ţĥéŕé, šîñçé ţĥé áððŕéšš îš ñöţ îţš öŵñ ñöŵ ~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${computer}‮ could not listen there, since the address is not its own now‬`;
+    }
+    return `${computer} could not listen there, since the address is not its own now`;
+  }
+  function devicesMoveReachOtherKey() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `استجاب حاسوب آخر هناك`;
+      case "de":
+        return `dort hat ein anderer Computer geantwortet`;
+      case "es":
+        return `respondió otra computadora`;
+      case "fr":
+        return `un autre ordinateur a répondu`;
+      case "ja":
+        return `別のコンピューターが応答しました`;
+      case "ko":
+        return `다른 컴퓨터가 응답함`;
+      case "pt-BR":
+        return `outro computador respondeu`;
+      case "vi":
+        return `một máy tính khác đã phản hồi`;
+      case "zh-Hans":
+        return `另一台电脑作了响应`;
+      case "zh-Hant":
+        return `另一台電腦作了回應`;
+      case "en-XA":
+        return `[áñöţĥéŕ çöɱþûţéŕ áñšŵéŕéð ţĥéŕé ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮another computer answered there‬`;
+    }
+    return `another computer answered there`;
+  }
+  function devicesMoveReachRefused() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `رُفض الاتصال أو انقطع`;
+      case "de":
+        return `die Verbindung wurde abgelehnt oder abgebrochen`;
+      case "es":
+        return `la conexión se rechazó o se cortó`;
+      case "fr":
+        return `la connexion a été refusée ou coupée`;
+      case "ja":
+        return `接続が拒否されたか、切れました`;
+      case "ko":
+        return `연결이 거부되었거나 끊김`;
+      case "pt-BR":
+        return `a conexão foi recusada ou caiu`;
+      case "vi":
+        return `kết nối bị từ chối hoặc bị ngắt`;
+      case "zh-Hans":
+        return `连接被拒绝或中断`;
+      case "zh-Hant":
+        return `連線被拒絕或中斷`;
+      case "en-XA":
+        return `[ţĥé çöññéçţîöñ ŵáš ŕéƒûšéð öŕ ðŕöþþéð ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮the connection was refused or dropped‬`;
+    }
+    return `the connection was refused or dropped`;
+  }
   function devicesMoveSpace(input2) {
     const computer = input2.computer;
     const free = input2.free;
@@ -181915,6 +182153,14 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     devicesMoveLookOff,
     devicesMoveLookRoom,
     devicesMoveLookStarted,
+    devicesMoveReachAt,
+    devicesMoveReachFailed,
+    devicesMoveReachInUse,
+    devicesMoveReachNoAnswer,
+    devicesMoveReachNone,
+    devicesMoveReachNotHere,
+    devicesMoveReachOtherKey,
+    devicesMoveReachRefused,
     devicesMoveSpace,
     devicesMoveSpaceHere,
     devicesMoveStoppedAnswering,
@@ -187057,6 +187303,14 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "devicesMoveLookOff": [],
     "devicesMoveLookRoom": ["computer"],
     "devicesMoveLookStarted": ["computer"],
+    "devicesMoveReachAt": ["address", "why"],
+    "devicesMoveReachFailed": ["computer"],
+    "devicesMoveReachInUse": ["computer"],
+    "devicesMoveReachNoAnswer": [],
+    "devicesMoveReachNone": ["computer"],
+    "devicesMoveReachNotHere": ["computer"],
+    "devicesMoveReachOtherKey": [],
+    "devicesMoveReachRefused": [],
     "devicesMoveSpace": ["computer", "free", "needs", "short"],
     "devicesMoveSpaceHere": ["computer", "free", "needs", "short"],
     "devicesMoveStoppedAnswering": ["computer"],
