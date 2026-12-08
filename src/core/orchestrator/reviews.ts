@@ -1092,8 +1092,8 @@ export class Reviews {
    * while that verdict holds an ask-user finding (from the verdict on, so
    * a report landing before the reviewer's card turn is not read early),
    * the reviewer's own Review finding card is up, or the builder's merge
-   * card is; and once the captain decided after the verdict, by an
-   * override at that version or a merge click, or the builder closed: the
+   * card is; and once the captain's merge click came after the verdict,
+   * or the builder closed: the
    * captain's answer or click decides, and a reread then would re-review
    * a version the captain holds.
    */
@@ -1114,13 +1114,13 @@ export class Reviews {
     if (verdict?.findings?.some((finding) => finding.action === "ask-user")) return true;
     if (this.reviewCardOpen(review.id) || this.host.cards.openMergeAction(builder.id) !== undefined)
       return true;
-    // The captain already decided once their override or merge click came
-    // after the verdict, or the builder closed: the merge card is down by
-    // then, so its being up alone left a window (batch #805 sent back a
-    // same-version re-review recorded after the merge click).
+    // The captain already decided once their merge click came after the
+    // verdict, or the builder closed: the merge card is down by then, so its
+    // being up alone left a window (batch #805 sent back a same-version
+    // re-review recorded after the merge click). An override is no such
+    // decision: its words may pass only holds the review never touches.
     if (builder.status === "done" || builder.status === "dropped") return true;
     const since = delivery?.reviewedAt ?? 0;
-    if ((standingOverride(delivery, delivery?.reviewSha)?.at ?? 0) > since) return true;
     const merge = delivery?.mergeAuthorization;
     return (
       merge !== undefined &&
