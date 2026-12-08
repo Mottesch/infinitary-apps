@@ -19,10 +19,9 @@ import type { UsageReportDestination } from "./usageReporter";
 
 /**
  * The hosts the company setup reaches, by name: the report sends every
- * other model's work to `allWork` while Claude's own records go there too,
- * and Claude's own records reach `claudeWork`.
+ * other model's work to `allWork`, and Claude's own records go there too.
  */
-export type CompanyHosts = { allWork: readonly string[]; claudeWork: string | null };
+export type CompanyHosts = { allWork: readonly string[] };
 
 /** A host compared by its name alone: one collector often listens on two ports. */
 export function hostnameOf(address: string): string {
@@ -76,8 +75,6 @@ export function companyDestination(deps: CompanyDestinationDeps): {
   reporting(): Promise<UsageReporting>;
 } {
   let held: readonly UsageReportDestination[] = [];
-  /** The host of the setup read last, where Claude's own records go. */
-  let setupHost: string | null = null;
   /** The person's own setup read last, whose collector the receiver passes Claude's records on to. */
   let ownSetup: ClaudeCompanyReporting | undefined;
   let readAt = Number.NEGATIVE_INFINITY;
@@ -96,7 +93,6 @@ export function companyDestination(deps: CompanyDestinationDeps): {
             : undefined;
       const email = setup ? await deps.email(env).catch(() => undefined) : undefined;
       held = setup ? toDestination(setup, deps.env, email, deps.now ?? Date.now) : [];
-      setupHost = setup?.host ?? null;
       ownSetup = managed === undefined ? setup : undefined;
     })().finally(() => {
       reading = undefined;
@@ -112,7 +108,6 @@ export function companyDestination(deps: CompanyDestinationDeps): {
     refresh,
     hosts: () => ({
       allWork: held.flatMap((destination) => Object.values(destination.endpoints).map(hostnameOf)),
-      claudeWork: setupHost ? hostnameOf(setupHost) : null,
     }),
     /**
      * Settings → Usage's line: where the report sends every other model's

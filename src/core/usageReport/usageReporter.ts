@@ -9,6 +9,7 @@ import {
   collectorAgent,
   collectorChannel,
   postOtlpHttp,
+  type ReportingProtocol,
 } from "../claude/claudeReporting";
 import type { GrpcCollector } from "../claude/otlpGrpc";
 import type { UsageRow } from "../storage/usageStore";
@@ -27,8 +28,6 @@ import {
   standardBodies,
   type UsageReportFormat,
   type UsageRole,
-  withoutClaudeCalls,
-  withoutClaudeClient,
   wordsAttributes,
 } from "./usageReportFormats";
 
@@ -77,12 +76,6 @@ export type UsageReportDestination = {
    */
   claudeFromLedger?: true;
   /**
-   * Claude's own client already reports Claude work to this destination's
-   * host (a company setup the report does not send to, at the same host), so
-   * no Claude work goes from the ledger in either format.
-   */
-  withoutClaude?: true;
-  /**
    * The person turned on prompts and replies for this destination (a
    * connection the person adds; never a company setup): each turn it
    * receives carries the words its session records hold
@@ -98,7 +91,7 @@ export type UsageReportDestination = {
   answered?(signal: OtlpSignal, failure: UsageReportingRefusalReason | undefined): void;
 };
 
-export type UsageReportProtocol = "http/json" | "http/protobuf" | "grpc";
+export type UsageReportProtocol = ReportingProtocol;
 
 export type UsageReporterOptions = {
   destinations(): readonly UsageReportDestination[];
@@ -428,20 +421,18 @@ export class UsageReporter {
     const wordsSpans = [...spans.filter((span) => !held.has(span.spanId)), ...turnSpans];
     await Promise.all(
       destinations.map(async (destination) => {
-        const sent = destination.withoutClaude ? withoutClaudeClient(rows) : rows;
-        const allSpans = destination.words ? wordsSpans : spans;
-        const sentSpans = destination.withoutClaude ? withoutClaudeCalls(allSpans) : allSpans;
+        const sentSpans = destination.words ? wordsSpans : spans;
         const bodies: OtlpBodies =
           destination.format === "claude-code"
             ? claudeCodeBodies(
-                sent,
+                rows,
                 destination.resource,
                 since,
                 destination.person,
                 destination.claudeFromLedger,
                 destination.words ? words : [],
               )
-            : standardBodies(sent, sentSpans, destination.resource, since, destination.person);
+            : standardBodies(rows, sentSpans, destination.resource, since, destination.person);
         await Promise.all(
           (Object.keys(bodies) as OtlpSignal[]).map((signal) =>
             this.send(destination, signal, bodies[signal]),

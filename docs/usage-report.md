@@ -49,7 +49,7 @@ A connection in Claude Code's format also carries Claude's own work, from the le
 Each record carries the person's Claude Code sign-in email as `user.email`, in either format, when this computer has one, so a tool's per-person view counts their work; the email is read again every minute.
 Prompts and replies go only when the person turns on the connection's switch ("Prompts and replies").
 
-When the company setup (`companyDestination`) already sends to the same host, the connection leaves out what that setup carries, so a tool never counts it twice: nothing at all when the setup is the company's HTTP destination for every row, and Claude's work (`withoutClaude`) when the host is the one Claude's own reports go to.
+When the company setup (`companyDestination`) already sends to the same host, over whichever protocol it names, the connection sends nothing there, so a tool never counts the same work twice.
 Hosts are compared by name without the port, since one collector often listens on two.
 Settings → Usage adds a line naming the connection's host (`reporting`'s `connection`).
 When a send does not get through, the line turns to a warning that the crew's usage is not reaching that host and why (`refusal`, `reporting`'s `connectionRefusal`): the collector could not be reached, the connection could not be made secure, which asks the person to have this computer trust a company's own collector and reopen the app, since the computer's list is read once per run, or it answered with a refusal, which points at the address and headers.
