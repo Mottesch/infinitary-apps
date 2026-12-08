@@ -116,6 +116,11 @@ export class MacApprover {
   private touchIdSigning: ApproverSigner | undefined;
   /** What this computer said it lacks before it can keep a key, as its last read found. */
   private lacks: "windows-hello" | undefined;
+  /**
+   * The person declined making a key, or it failed: the next push asks no
+   * confirmation again until the home asks anew or the window comes to the front.
+   */
+  private declined = false;
   /** Whether the home holds this Mac's key now, as its last read answered. */
   private approves = false;
   /** The cards of the home's waiting brings that hand kept keys to their program, as its last read answered. */
@@ -166,6 +171,16 @@ export class MacApprover {
     return this.reading;
   }
 
+  /**
+   * The window came to the front: a declined key is asked for again, and a PC
+   * that lacked Windows Hello reads again whether it is set up now.
+   */
+  inFront(): void {
+    if (!this.declined && !this.lacks) return;
+    this.declined = false;
+    void this.refresh();
+  }
+
   private async read(): Promise<void> {
     try {
       if (!this.approver()) {
@@ -189,6 +204,7 @@ export class MacApprover {
         this.lacks = lacks;
         this.options.changed?.();
       }
+      if (!approvals.asked) this.declined = false;
       if (!approvals.asked || approvals.offered) return;
       if (approvals.device && approvals.device.key === existing?.publicKey) return;
       const label = (await this.options.label()).slice(0, 64);
@@ -197,8 +213,12 @@ export class MacApprover {
         await this.options.invoke("inf:secrets:enroll", [{ device, label, cannot: lacks }]);
         return;
       }
+      if (this.declined) return;
       const held = existing ?? (await this.key(true));
-      if (!held) return;
+      if (!held) {
+        this.declined = this.held === null;
+        return;
+      }
       await this.options.invoke("inf:secrets:enroll", [
         { device: held.device, label, key: held.publicKey },
       ]);
@@ -549,12 +569,13 @@ export class MacApprover {
   ): Promise<string | undefined> {
     const signer = this.signer();
     if (!signer) return undefined;
-    try {
-      return await signer.sign(decisionMessage({ ...fields, device: held.device }), reason);
-    } catch {
+    const signature = await signer
+      .sign(decisionMessage({ ...fields, device: held.device }), reason)
       // A failed or cancelled confirmation signs nothing.
-      return undefined;
-    }
+      .catch(() => undefined);
+    // The key may be gone, as after Windows Hello was reset: the next use reads it again.
+    if (!signature) this.held = undefined;
+    return signature;
   }
 
   /** This computer's key: read once from its signer, made and kept there when `create` asks. */

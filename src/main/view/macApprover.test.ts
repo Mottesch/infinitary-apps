@@ -453,6 +453,7 @@ function windowsHello() {
     },
     create: async (name) => {
       state.creates += 1;
+      if (!state.confirms) return { status: 3 };
       const { privateKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
       keys.set(name, privateKey);
       return { status: 0, publicKey: spki(privateKey) };
@@ -580,14 +581,64 @@ describe("a Windows PC that approves Secrets uses for another computer", () => {
     });
     expect(hello.state.presses).toBe(0);
 
-    // Windows Hello set up later: the next read offers a key and the row moves to comparing codes.
+    // Windows Hello set up later: the PC's window coming to the front offers a key and the row moves to comparing codes.
     hello.state.supported = true;
-    await pc.refresh();
-    expect(w.cards.at(-1)?.title).toBe(SECRET_DEVICE_WORDS.enrollTitle(PC));
+    pc.inFront();
+    await vi.waitFor(() => expect(w.cards.at(-1)?.title).toBe(SECRET_DEVICE_WORDS.enrollTitle(PC)));
     expect((await w.settings.view()).phones).toMatchObject([
       { paired: PAIRED, state: "comparing" },
     ]);
     expect((await w.settings.view()).phones?.[0]).not.toHaveProperty("needs");
+  });
+
+  it("asks Windows Hello for a key again only when its window comes to the front, after a decline", async () => {
+    const w = world();
+    const hello = windowsHello();
+    await w.settings.put(INPUT);
+    const { approver: pc } = pcApprover(w, hello.api);
+    hello.state.confirms = false;
+    await w.settings.action({ kind: "ask-phone", paired: PAIRED });
+    await pc.refresh();
+    expect(hello.state.creates).toBe(1);
+    // Each change the home pushes reads again; none raises Windows Hello again.
+    await pc.refresh();
+    await pc.refresh();
+    expect(hello.state.creates).toBe(1);
+    expect(w.cards.some((card) => card.title === SECRET_DEVICE_WORDS.enrollTitle(PC))).toBe(false);
+
+    hello.state.confirms = true;
+    pc.inFront();
+    await vi.waitFor(() => expect(w.cards.at(-1)?.title).toBe(SECRET_DEVICE_WORDS.enrollTitle(PC)));
+    expect(hello.state.creates).toBe(2);
+  });
+
+  it("reads its key again once Windows Hello lost it, so the home can set it up anew", async () => {
+    const w = world();
+    const hello = windowsHello();
+    await w.settings.put(INPUT);
+    const { approver: pc } = pcApprover(w, hello.api);
+    await (await setUp(w, pc, PC)).confirm();
+    await w.ask();
+    await pc.refresh();
+    // As after Windows Hello was reset: the key it held is gone.
+    hello.keys.clear();
+    const allow = w.pass(SECRETS_WORDS.once);
+    expect(await pc.act(allow.card, allow.action)).toEqual({
+      refusal: SECRET_PC_WORDS.notConfirmed,
+    });
+    // The next press reads the key again, finds none and asks Windows Hello for nothing.
+    const presses = hello.state.presses;
+    const again = w.pass(SECRETS_WORDS.once);
+    expect((await pc.act(again.card, again.action))?.refusal).not.toBe(
+      SECRET_PC_WORDS.notConfirmed,
+    );
+    expect(hello.state.presses).toBe(presses);
+
+    // The captain turns its switch on again: the PC offers a new key, without a restart.
+    await w.settings.action({ kind: "ask-phone", paired: PAIRED });
+    await pc.refresh();
+    expect(w.cards.at(-1)?.title).toBe(SECRET_DEVICE_WORDS.enrollTitle(PC));
+    expect(hello.state.creates).toBe(2);
   });
 
   it("stops its own approvals under its Windows Hello signature where the home cannot confirm", async () => {
