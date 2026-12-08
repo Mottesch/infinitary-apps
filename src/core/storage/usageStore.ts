@@ -261,6 +261,7 @@ const UNCOUNTED = ["input", "output", "cache_read", "cache_write"]
   .join(" AND ");
 
 function spendOf(rows: string): string {
+  // i18n-exempt: SQL, never shown to a person
   return `SELECT account_id AS accountId, SUM(CASE WHEN ${PRICED_RECORD} THEN cost END) AS cost,
     COUNT(*) AS records,
     SUM(CASE WHEN NOT COALESCE(${PRICED_RECORD}, 0) AND NOT (${UNCOUNTED}) THEN 1 ELSE 0 END) AS unpriced,
@@ -271,14 +272,20 @@ function spendOf(rows: string): string {
 
 /** The month up to `now`, through ledger row `through`. */
 const MONTH_ROWS = spendOf(
+  // i18n-exempt: SQL, never shown to a person
   "id <= @through AND account_id IS NOT NULL AND at >= @first AND at <= @now",
 );
 /** The month's rows written since the last read, whatever their date. */
 const NEW_ROWS = spendOf(
+  // i18n-exempt: SQL, never shown to a person
   "id > @after AND id <= @through AND account_id IS NOT NULL AND at >= @first AND at <= @now",
 );
 /** The rows the last read held, dated after its moment, that have come due since. */
-const DUE_ROWS = spendOf("id <= @after AND account_id IS NOT NULL AND at > @until AND at <= @now");
+const DUE_ROWS = spendOf(
+  // i18n-exempt: SQL, never shown to a person
+  "id <= @after AND account_id IS NOT NULL AND at > @until AND at <= @now",
+);
+// i18n-exempt: SQL, never shown to a person
 const NEWEST_ROW = "SELECT COALESCE(MAX(id), 0) AS newest FROM usage_events";
 
 function addSpend(accounts: Map<string, AccountSpend>, part: AccountSpend): void {
