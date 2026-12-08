@@ -13,7 +13,7 @@ source:
   "#a-server-that-asks-you-to-sign-in":
     "1a7eba7bde140bc3"
   "#a-server-that-needs-an-app-of-your-own":
-    "7515d10ce012b03e"
+    "6c3a81ca5eb21447"
   "#what-each-action-may-do-without-asking-you":
     "158db82d08ae59c4"
   "#a-crewmate-that-reads-words-anyone-can-write":
@@ -203,7 +203,7 @@ Infinitary는 이 로그인을 [비밀 정보](/ko/secrets/)에 보관하고 스
 
 #### 직접 만든 앱이 필요한 서버 {#a-server-that-needs-an-app-of-your-own}
 
-Slack, Asana, HubSpot, Box, GitHub 같은 일부 서비스는 Infinitary가 로그인을 위해 스스로를 등록하지 못하게 해요.
+Slack, Asana, HubSpot, GitHub 같은 일부 서비스는 Infinitary가 로그인을 위해 스스로를 등록하지 못하게 해요.
 이런 서비스는 서비스의 개발자 사이트에서 직접 앱을 등록한 다음, 그 앱으로 연결하세요.
 
 1. MCP 서버 양식의 **실행**에 서버의 https 주소를 입력하세요.

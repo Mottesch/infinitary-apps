@@ -176,7 +176,7 @@ Removing the server forgets the sign-in, and ends it at the service where the se
 
 #### A server that needs an app of your own
 
-Some services, such as Slack, Asana, HubSpot, Box and GitHub, do not let Infinitary register itself to sign in.
+Some services, such as Slack, Asana, HubSpot and GitHub, do not let Infinitary register itself to sign in.
 For these, register an app of your own on the service's developer site, then connect with it:
 
 1. In the MCP server form, enter the server's https address under **Runs**.

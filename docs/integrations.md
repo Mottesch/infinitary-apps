@@ -316,7 +316,7 @@ Removing the server revokes its keys at the sign-in where it offers revocation (
 
 ### An app of the person's own
 
-A sign-in that lets no app register itself, such as Slack's, Asana's, HubSpot's, Box's or GitHub's, signs in with an app the person registered there by hand (`ownApp.ts`).
+A sign-in that lets no app register itself, such as Slack's, Asana's, HubSpot's or GitHub's, signs in with an app the person registered there by hand (`ownApp.ts`).
 The MCP form's "Use an app of your own", offered for an address on a home that lists the `mcp-own-app` change (`thisMac.mcpOwnApps`), shows the one return address such an app names, `http://localhost:47613/callback` (`mcpOwnAppReturn`), with Copy, and takes the app's ID and its secret if it has one, sent as `app` on `inf:integrations:add`.
 Its sign-in page and token address must be on one host, since the person approves the app on that page's site and the code and secret go to the token address; a sign-in whose documents split them across hosts is refused before the browser opens, naming both.
 That sign-in registers nothing; its loopback listens at port 47613 on 127.0.0.1 and ::1, since services differ on which `localhost` they send the browser to, and a port another program holds is refused before the browser opens, naming the port.

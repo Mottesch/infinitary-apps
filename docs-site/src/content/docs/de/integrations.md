@@ -13,7 +13,7 @@ source:
   "#a-server-that-asks-you-to-sign-in":
     "1a7eba7bde140bc3"
   "#a-server-that-needs-an-app-of-your-own":
-    "7515d10ce012b03e"
+    "6c3a81ca5eb21447"
   "#what-each-action-may-do-without-asking-you":
     "158db82d08ae59c4"
   "#a-crewmate-that-reads-words-anyone-can-write":
@@ -203,7 +203,7 @@ Wenn du den Server entfernst, vergisst Infinitary die Anmeldung und beendet sie 
 
 #### Ein Server, der eine eigene App braucht {#a-server-that-needs-an-app-of-your-own}
 
-Manche Dienste, etwa Slack, Asana, HubSpot, Box und GitHub, lassen Infinitary sich nicht selbst für die Anmeldung registrieren.
+Manche Dienste, etwa Slack, Asana, HubSpot und GitHub, lassen Infinitary sich nicht selbst für die Anmeldung registrieren.
 Registriere für sie auf der Entwicklerseite des Dienstes eine eigene App und verbinde dich dann darüber:
 
 1. Gib im Formular für MCP-Server unter **Führt aus** die https-Adresse des Servers ein.

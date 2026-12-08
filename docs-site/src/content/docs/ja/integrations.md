@@ -13,7 +13,7 @@ source:
   "#a-server-that-asks-you-to-sign-in":
     "1a7eba7bde140bc3"
   "#a-server-that-needs-an-app-of-your-own":
-    "7515d10ce012b03e"
+    "6c3a81ca5eb21447"
   "#what-each-action-may-do-without-asking-you":
     "158db82d08ae59c4"
   "#a-crewmate-that-reads-words-anyone-can-write":
@@ -203,7 +203,7 @@ Infinitary はサインインを[シークレット](/ja/secrets/)に保管し�
 
 #### 自分のアプリが必要なサーバー {#a-server-that-needs-an-app-of-your-own}
 
-Slack、Asana、HubSpot、Box、GitHub などの一部のサービスでは、Infinitary がサインイン用に自分自身を登録できません。
+Slack、Asana、HubSpot、GitHub などの一部のサービスでは、Infinitary がサインイン用に自分自身を登録できません。
 こうしたサービスでは、サービスの開発者向けサイトで自分のアプリを登録し、そのアプリで接続します。
 
 1. MCP サーバーのフォームで、**実行** にサーバーの https アドレスを入力します。

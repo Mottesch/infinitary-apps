@@ -13,7 +13,7 @@ source:
   "#a-server-that-asks-you-to-sign-in":
     "1a7eba7bde140bc3"
   "#a-server-that-needs-an-app-of-your-own":
-    "7515d10ce012b03e"
+    "6c3a81ca5eb21447"
   "#what-each-action-may-do-without-asking-you":
     "158db82d08ae59c4"
   "#a-crewmate-that-reads-words-anyone-can-write":
@@ -203,7 +203,7 @@ Remover o servidor esquece o login e o encerra no serviço, quando o serviço pe
 
 #### Um servidor que precisa de um app seu {#a-server-that-needs-an-app-of-your-own}
 
-Alguns serviços, como Slack, Asana, HubSpot, Box e GitHub, não deixam o Infinitary se registrar sozinho para fazer login.
+Alguns serviços, como Slack, Asana, HubSpot e GitHub, não deixam o Infinitary se registrar sozinho para fazer login.
 Para esses, registre um app seu no site para desenvolvedores do serviço e depois conecte com ele:
 
 1. No formulário de servidor MCP, digite o endereço https do servidor em **Executa**.

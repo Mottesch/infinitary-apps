@@ -13,7 +13,7 @@ source:
   "#a-server-that-asks-you-to-sign-in":
     "1a7eba7bde140bc3"
   "#a-server-that-needs-an-app-of-your-own":
-    "7515d10ce012b03e"
+    "6c3a81ca5eb21447"
   "#what-each-action-may-do-without-asking-you":
     "158db82d08ae59c4"
   "#a-crewmate-that-reads-words-anyone-can-write":
@@ -203,7 +203,7 @@ Infinitary 會把這個登入保存在 [機密](/zh-hant/secrets/) 裡，並自�
 
 #### 需要你自己的 App 的伺服器 {#a-server-that-needs-an-app-of-your-own}
 
-有些服務，例如 Slack、Asana、HubSpot、Box 和 GitHub，不讓 Infinitary 自行註冊來登入。
+有些服務，例如 Slack、Asana、HubSpot 和 GitHub，不讓 Infinitary 自行註冊來登入。
 遇到這些服務，請在服務的開發者網站上註冊你自己的 App，再用它來連結：
 
 1. 在 MCP 伺服器表單的 **執行** 底下，輸入伺服器的 https 位址。

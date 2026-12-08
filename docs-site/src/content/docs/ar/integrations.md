@@ -13,7 +13,7 @@ source:
   "#a-server-that-asks-you-to-sign-in":
     "1a7eba7bde140bc3"
   "#a-server-that-needs-an-app-of-your-own":
-    "7515d10ce012b03e"
+    "6c3a81ca5eb21447"
   "#what-each-action-may-do-without-asking-you":
     "158db82d08ae59c4"
   "#a-crewmate-that-reads-words-anyone-can-write":
@@ -203,7 +203,7 @@ Google تسجيل دخول واحد لكل من Gmail وCalendar وDrive وDocs 
 
 #### خادم يحتاج إلى تطبيق خاص بك {#a-server-that-needs-an-app-of-your-own}
 
-بعض الخدمات، مثل Slack وAsana وHubSpot وBox وGitHub، لا تسمح لـ Infinitary بأن يسجّل نفسه لتسجيل الدخول.
+بعض الخدمات، مثل Slack وAsana وHubSpot وGitHub، لا تسمح لـ Infinitary بأن يسجّل نفسه لتسجيل الدخول.
 لهذه الخدمات، سجّل تطبيقًا خاصًا بك في موقع المطوّرين لدى الخدمة، ثم اتصل به:
 
 1. في استمارة خادم MCP، أدخل عنوان https الخاص بالخادم تحت **التشغيل**.

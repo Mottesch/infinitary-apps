@@ -13,7 +13,7 @@ source:
   "#a-server-that-asks-you-to-sign-in":
     "1a7eba7bde140bc3"
   "#a-server-that-needs-an-app-of-your-own":
-    "7515d10ce012b03e"
+    "6c3a81ca5eb21447"
   "#what-each-action-may-do-without-asking-you":
     "158db82d08ae59c4"
   "#a-crewmate-that-reads-words-anyone-can-write":
@@ -203,7 +203,7 @@ Quitar el servidor olvida el inicio de sesión, y le pone fin en el servicio cua
 
 #### Un servidor que necesita una app propia {#a-server-that-needs-an-app-of-your-own}
 
-Algunos servicios, como Slack, Asana, HubSpot, Box y GitHub, no dejan que Infinitary se registre por sí mismo para iniciar sesión.
+Algunos servicios, como Slack, Asana, HubSpot y GitHub, no dejan que Infinitary se registre por sí mismo para iniciar sesión.
 Para estos, registra una app propia en el sitio para desarrolladores del servicio y luego conéctate con ella:
 
 1. En el formulario de servidor MCP, escribe la dirección https del servidor en **Ejecuta**.
