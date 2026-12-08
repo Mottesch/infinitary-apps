@@ -183,7 +183,9 @@ describe("the outbox's writer", () => {
       },
     );
     writer.append(file, line(1), 1);
+    // The wait ends at the loss, as at a failed write, not at the new writer's write.
     await writer.idle(file);
+    expect(starts).toBe(1);
     await writer.close();
     expect(failures).toEqual(["the outbox writer stopped"]);
     expect(starts).toBe(2);
@@ -209,14 +211,17 @@ describe("the outbox's writer", () => {
     expect(waited).toBe(true);
     expect(seqs(file)).toEqual([]);
 
-    // Asked after the wait began, event 2 does not hold it.
+    // Event 1 is written again; asked after the wait began, event 2 does not hold it.
+    stepped.write();
     let done = false;
     const before = writer.idle(file).then(() => (done = true));
     writer.append(file, line(2), 2);
-    stepped.write();
     stepped.hearAll();
     await before;
     expect(done).toBe(true);
+    expect(seqs(file)).toEqual([1]);
+    stepped.write();
+    stepped.hearAll();
     expect(seqs(file)).toEqual([1, 2]);
 
     // A removal drops what still waits, and nothing more of it is written.

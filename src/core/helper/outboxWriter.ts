@@ -406,6 +406,8 @@ export class OutboxWriter {
         if (this.transport !== transport) return;
         this.transport = undefined;
         this.listener.failed(undefined, why);
+        // As a failed write: nothing waits for the writer started again.
+        this.wake(() => true);
         // Started again a little later, with every order not yet done.
         this.restart ??= setTimeout(() => {
           this.restart = undefined;

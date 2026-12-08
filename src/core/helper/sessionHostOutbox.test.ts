@@ -196,3 +196,42 @@ describe("the outbox through every order of records, syncs, sends, answers, trim
     console.info(`${orders} orders, ${sent} sent events, ${trimmed} trimmed the outbox`);
   }, 600_000);
 });
+
+// Intent: #740 review: the home reads an order's answer with what came before
+// it, so the answer goes once the events recorded before it are synced and
+// asked of the home, as when each was synced on the main thread.
+describe("an order's answer", () => {
+  it("goes after the events recorded before it are synced and asked of the home", async () => {
+    const dir = scratchDir("infinitary-outbox-answer-");
+    const writer = steppedOutbox();
+    const heard: string[] = [];
+    const host = new SessionHost({
+      tasks: new PlacedTasks(dir, undefined, writer.factory),
+      factories: {},
+      bind: async () => {
+        throw new Error("No conversation opens in this check.");
+      },
+      log: () => {},
+      ask: async (channel, args) => {
+        if (channel !== "inf:work:events") throw new Error(`${channel} is not asked here.`);
+        const [{ events }] = args as [{ events: PlacedEventRecord[] }];
+        heard.push(`events ${events.map((record) => record.seq).join(",")}`);
+        return { through: events.at(-1)?.seq ?? 0, kept: 0 };
+      },
+    });
+    const internals = host as unknown as Internals;
+    host.reached();
+    internals.record(internals.hold(TASK), { type: "background_work_changed", count: 1 });
+    await settle();
+    const answered = host
+      .answer("inf:session:close", [{ orderId: "close:1", task: TASK }])
+      .then(() => heard.push("answer"));
+    await settle();
+    expect(heard).toEqual([]);
+    while (writer.waiting()) writer.write();
+    writer.hearAll();
+    await answered;
+    expect(heard).toEqual(["events 1", "answer"]);
+    await host.close();
+  });
+});
