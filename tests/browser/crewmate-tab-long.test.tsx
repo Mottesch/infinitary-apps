@@ -135,6 +135,31 @@ test("a 2,000-line Crewmate tab opens at its newest line, draws a screenful, fin
   await frame();
   find.closeCardFind();
 
+  // On a busy computer the frame after opening can come after a read again for a change to
+  // what is shown, such as a line arriving; that read still brings the first match into sight.
+  await expect.poll(drawn).toBeLessThan(200);
+  for (let n = 0; n < 40 && !inBox(`l${LINES}`); n += 1) {
+    box.scrollTop = box.scrollHeight;
+    await frame();
+  }
+  await expect.poll(() => inBox(`l${LINES}`)).toBe(true);
+  const onTime = window.requestAnimationFrame;
+  window.requestAnimationFrame = (callback) =>
+    window.setTimeout(() => onTime(callback), 1000) as unknown as number;
+  try {
+    find.openCardFind(false);
+    find.refindCard();
+    await expect
+      .poll(() => inBox("l2"), { message: "late frame: first match in sight" })
+      .toBe(true);
+    expect(find.useCardFind.getState().current).toBe(0);
+  } finally {
+    window.requestAnimationFrame = onTime;
+  }
+  await frame();
+  await frame();
+  find.closeCardFind();
+
   // Scrolled to the top, the brief draws in the box, and the newest line is let go.
   const scroller = log();
   if (!scroller) throw new Error("No transcript box");
