@@ -10,6 +10,7 @@ const IPV6 = /^[0-9a-f:.]{2,45}$/i;
  * which is separate from where the connection listens.
  */
 export const dialAddressSchema = z.string().refine((text) => splitDialAddress(text) !== null, {
+  // i18n-exempt: this is a schema diagnostic, not the localized recovery message.
   message: "Expected host:port",
 });
 
