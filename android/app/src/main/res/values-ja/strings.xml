@@ -2100,10 +2100,20 @@
     <string name="integrationsMcpGrantUpdateView">ローカル MCP コマンドを承認する前に、設定を表示しているアプリを更新してください。</string>
     <string name="integrationsMcpNameTooLong">名前は %1$s 文字以内にしてください。</string>
     <string name="integrationsMcpNeedsSignIn">もう一度サインインが必要</string>
+    <string name="integrationsMcpNoRegistration">%1$s は Infinitary の自己登録によるサインインを受け付けません。そこで自分のアプリを登録し、MCP サーバーのフォームの「自分のアプリを使う」でその ID を使って接続してください。</string>
     <string name="integrationsMcpOfferBody">%1$s はサインインを求めます。サインインはブラウザで行います。その後、ツールは「常に許可」を選ぶまでカードで確認します。</string>
     <string name="integrationsMcpOfferButton">連携を開く</string>
     <string name="integrationsMcpOfferNotNow">今はしない</string>
     <string name="integrationsMcpOfferOpen">連携を開いてください。MCP サーバーのフォームは入力済みで、接続するとサインインページが開きます。</string>
+    <string name="integrationsMcpOwnApp">自分のアプリを使う</string>
+    <string name="integrationsMcpOwnAppCopied">コピーしました</string>
+    <string name="integrationsMcpOwnAppCopy">コピー</string>
+    <string name="integrationsMcpOwnAppHint">アプリの自己登録を受け付けないサーバー向けです。そこでこの戻り先アドレスを指定してアプリを登録し、その ID と、あればシークレットを入力します。Infinitary はシークレットをシークレットに保管します。</string>
+    <string name="integrationsMcpOwnAppId">アプリ ID</string>
+    <string name="integrationsMcpOwnAppOtherSite">%1$s のサインインページは %2$s にありますが、そのドキュメントはアプリのコードとシークレットを別のサイトの %3$s に送ります。Infinitary は、複数のサイトにまたがるサインインでは自分のアプリを使いません。</string>
+    <string name="integrationsMcpOwnAppReturn">戻り先アドレス</string>
+    <string name="integrationsMcpOwnAppSecret">アプリのシークレット（ある場合）</string>
+    <string name="integrationsMcpRegistrationRejected">%1$s は Infinitary の自己登録によるサインインを受け付けませんでした（ステータス %2$s）。自分のアプリが必要かもしれません。そこでアプリを登録し、MCP サーバーのフォームの「自分のアプリを使う」でその ID を使って接続してください。</string>
     <string name="integrationsMcpRenewOperation">ツールが動き続けるよう %1$s のサインインを更新する</string>
     <string name="integrationsMcpRenewReason">ツールが動き続けるよう、Infinitary が %1$s のサインインを更新します。</string>
     <string name="integrationsMcpRenewResult">%1$s の新しいアクセスキー。アプリのメモリにだけ保持します</string>
@@ -2111,6 +2121,9 @@
     <string name="integrationsMcpRevokeReason">削除したサインインを忘れるよう、Infinitary が %1$s に伝えます。</string>
     <string name="integrationsMcpRevokeResult">何も保持しません。サインインはそこで終わります</string>
     <string name="integrationsMcpRunsTooLong">実行する内容は %1$s 文字以内にしてください。</string>
+    <string name="integrationsMcpSignInOperation">アプリのシークレットで %1$s のサインインを完了する</string>
+    <string name="integrationsMcpSignInReason">Infinitary がアプリのシークレットで %1$s のサインインを完了します。</string>
+    <string name="integrationsMcpSignInResult">%1$s のサインイン。長期キーはシークレットに保管します</string>
     <string name="integrationsPlaceChanges">%1$s 内の追加や変更すべて</string>
     <string name="integrationsPlaceRemovals">%1$s 内の削除すべて</string>
     <string name="integrationsSignInAgain">ページをもう一度開く</string>
@@ -3077,6 +3090,8 @@
     <string name="phonePairLinkSpent">このリンクはもう使えません。Mac の「デバイス」で新しいリンクを作成してください。</string>
     <string name="phonePairRefused">Mac はこのスマートフォンを追加できませんでした。「デバイス」で新しいリンクを作成して、もう一度お試しください。</string>
     <string name="phonePairUpdateMac">このスマートフォンを接続する前に、Mac の Infinitary をアップデートしてください。</string>
+    <string name="phonePanelFileMismatch">届いたファイルがこのパネルの保存したものと一致しません。もう一度試してください。</string>
+    <string name="phonePanelFileWaiting">コンピューターを待っています</string>
     <string name="phonePanelIntegrity">ファイルの1つがコンピューターの示した内容と一致しなかったため、実行しませんでした。</string>
     <string name="phonePanelNotServed">一等航海士がいるコンピューターからファイルが届きませんでした。</string>
     <string name="phonePanelUnreadable">ファイルを読み込めませんでした。</string>
@@ -4634,10 +4649,13 @@
     <string name="settingsDevicesMapMode">マップ</string>
     <string name="settingsDevicesMapNext">次へ</string>
     <string name="settingsDevicesMapNoNewWork">接続済み・新規作業は不可</string>
+    <string name="settingsDevicesMapNoTailscale">Tailscaleなし</string>
     <string name="settingsDevicesMapPage">%2$s ページ中 %1$s ページ目</string>
     <string name="settingsDevicesMapPrevious">前へ</string>
     <string name="settingsDevicesMapReconnectingSsh">SSHで再接続中</string>
     <string name="settingsDevicesMapRestarting">再起動中</string>
+    <string name="settingsDevicesMapSigningIn">サインイン中</string>
+    <string name="settingsDevicesMapTailscaleCount">%2$s 台中 %1$s 台がTailscale上</string>
     <string name="settingsDevicesMapTrying">接続を試行中</string>
     <string name="settingsDevicesMapUpdating">更新中</string>
     <string name="settingsDevicesMapWaitingForWork">作業からの応答待ち</string>
@@ -4681,7 +4699,9 @@
     <string name="settingsDevicesPanelCopyLink">リンクをコピー</string>
     <string name="settingsDevicesPanelLinkLabel">新しいリンク</string>
     <string name="settingsDevicesPanelPhoneAppScan">スマートフォンのカメラでこのコードを読み取ると、App Store で Infinitary を入手できます。</string>
+    <string name="settingsDevicesPanelPhoneAppScanStores">スマートフォンのカメラでコードを読み取ると Infinitary を入手できます。iPhone・iPad は App Store、Android スマートフォンは Google Play です。</string>
     <string name="settingsDevicesPanelPhoneAppStore">iPhone・iPad 版の Infinitary は App Store で入手できます。</string>
+    <string name="settingsDevicesPanelPhoneGooglePlay">Android スマートフォン版の Infinitary は Google Play で入手できます。</string>
     <string name="settingsDevicesPanelPhoneHaveApp">アプリを入手済み</string>
     <string name="settingsDevicesPanelPhoneLabel">新しいリンク · スマートフォン</string>
     <string name="settingsDevicesPanelPhoneStepApp">アプリを入手</string>
@@ -4693,6 +4713,7 @@
     <string name="settingsDevicesPanelUserCommandSwitchBack">参加したと表示されたら、元のユーザーに戻ってください。</string>
     <string name="settingsDevicesPhoneAppCodeLabel">スマートフォンのカメラでこのコードを読み取ると、App Store の Infinitary が開きます</string>
     <string name="settingsDevicesPhoneCodeLabel">スマートフォンの Infinitary でこのコードを読み取ってください</string>
+    <string name="settingsDevicesPhonePlayCodeLabel">スマートフォンのカメラでこのコードを読み取ると、Google Play の Infinitary が開きます</string>
     <string name="settingsDevicesPreferredAddress">優先アドレス</string>
     <string name="settingsDevicesReachedTailscaleAs">Tailscale 経由で %1$s として接続</string>
     <string name="settingsDevicesRemoveAway">%1$s を削除しますか？現在 %2$s です。</string>
@@ -4793,8 +4814,11 @@
     <string name="settingsDevicesStrandedAsUser">このコンピューターを古いアドレスで探し続けています。%1$s として新しいコマンドを実行すると、再び接続されます。</string>
     <string name="settingsDevicesStrandedThere">このコンピューターを古いアドレスで探し続けています。そちらで新しいコマンドを実行すると、再び接続されます。</string>
     <string name="settingsDevicesTailscaleAccount">アカウント: %1$s</string>
+    <string name="settingsDevicesTailscaleApp">TailscaleアプリでTailscaleに参加しています。そこでは内蔵Tailscaleは不要です。</string>
     <string name="settingsDevicesTailscaleConsoleLink">Tailscale DNS 設定を開く</string>
     <string name="settingsDevicesTailscaleError">Tailscaleに接続できませんでした。オフにしてから再度オンにしてみてください。</string>
+    <string name="settingsDevicesTailscaleGap">Tailscaleに参加していません。別のネットワークからは、%1$sは%2$sに接続できません。</string>
+    <string name="settingsDevicesTailscaleGapHome">Tailscaleに参加していません。別のネットワークからは、ほかのデバイスは%1$sに接続できません。</string>
     <string name="settingsDevicesTailscaleHttpsOff">Tailscale ネットワークで HTTPS 証明書がオフです。</string>
     <string name="settingsDevicesTailscaleKeyExpiry">キーの有効期限: %1$s</string>
     <string name="settingsDevicesTailscaleMagicDnsAndHttpsOff">Tailscale ネットワークで MagicDNS と HTTPS 証明書がオフです。</string>
@@ -4805,6 +4829,9 @@
     <string name="settingsDevicesTailscaleOff">オフ。InfinitaryからこのコンピューターをTailscaleネットワークへ直接参加させます。</string>
     <string name="settingsDevicesTailscaleOffPlace">オフ。Infinitaryから%1$sをTailscaleネットワークへ直接参加させます。</string>
     <string name="settingsDevicesTailscaleOnPlace">%1$sのTailscale</string>
+    <string name="settingsDevicesTailscaleOtherTailnet">別のTailscaleネットワーク（%3$s）に参加しています。別のネットワークからは、%1$sは%2$sに接続できません。</string>
+    <string name="settingsDevicesTailscalePhoneInApp">InfinitaryでTailscaleに参加しています。</string>
+    <string name="settingsDevicesTailscalePhoneTurnOn">%1$sのInfinitaryで、設定のデバイスからオンにしてください。</string>
     <string name="settingsDevicesTailscaleSignIn">Tailscale にサインイン</string>
     <string name="settingsDevicesTailscaleSignOut">サインアウト</string>
     <string name="settingsDevicesTailscaleStarting">Tailscale を起動中…</string>
@@ -4829,8 +4856,6 @@
     <string name="settingsDevicesUpdate">更新</string>
     <string name="settingsDevicesUpdateFailed">そちらの Infinitary を更新できませんでした。</string>
     <string name="settingsDevicesVersionMark">Infinitary %1$s</string>
-    <string name="settingsDevicesTailscalePhoneInApp">InfinitaryでTailscaleに参加しています。</string>
-    <string name="settingsDevicesTailscalePhoneTurnOn">%1$sのInfinitaryで、設定のデバイスからオンにしてください。</string>
     <plurals name="settingsDevicesWayCount">
         <item quantity="other">%1$s台のコンピューター</item>
     </plurals>

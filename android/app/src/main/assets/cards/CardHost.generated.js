@@ -68765,6 +68765,36 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `needs a sign-in again`;
   }
+  function integrationsMcpNoRegistration(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يسمح ${name} لـ Infinitary بتسجيل نفسه لتسجيل الدخول. سجّل تطبيقًا خاصًا بك هناك، ثم اتصل بمعرّفه من خلال «استخدم تطبيقًا خاصًا بك» في نموذج خادم MCP.`;
+      case "de":
+        return `${name} lässt Infinitary sich nicht selbst für die Anmeldung registrieren. Registriere dort eine eigene App und verbinde dich dann mit ihrer ID unter „Eigene App verwenden“ im Formular für MCP-Server.`;
+      case "es":
+        return `${name} no deja que Infinitary se registre solo para iniciar sesión. Registra ahí una app propia y luego conéctate con su ID en «Usar una app propia» del formulario de servidor MCP.`;
+      case "fr":
+        return `${name} ne laisse pas Infinitary s’enregistrer lui-même pour se connecter. Enregistrez-y votre propre app, puis connectez-vous avec son ID sous « Utiliser votre propre app » dans le formulaire de serveur MCP.`;
+      case "ja":
+        return `${name} は Infinitary の自己登録によるサインインを受け付けません。そこで自分のアプリを登録し、MCP サーバーのフォームの「自分のアプリを使う」でその ID を使って接続してください。`;
+      case "ko":
+        return `${name}은(는) Infinitary가 로그인을 위해 스스로 등록하는 것을 허용하지 않아요. 거기서 내 앱을 등록한 뒤, MCP 서버 양식의 ‘내 앱 사용’에서 앱 ID로 연결하세요.`;
+      case "pt-BR":
+        return `${name} não deixa o Infinitary se registrar sozinho para entrar. Registre um app seu lá e conecte com o ID dele em “Usar um app seu” no formulário de servidor MCP.`;
+      case "vi":
+        return `${name} không cho Infinitary tự đăng ký để đăng nhập. Hãy đăng ký một ứng dụng của riêng bạn ở đó, rồi kết nối bằng ID của nó trong “Dùng ứng dụng của riêng bạn” ở biểu mẫu máy chủ MCP.`;
+      case "zh-Hans":
+        return `${name} 不允许 Infinitary 自行注册来登录。请在那里注册你自己的应用，然后在 MCP 服务器表单的“使用你自己的应用”中用它的 ID 连接。`;
+      case "zh-Hant":
+        return `${name} 不允許 Infinitary 自行註冊來登入。請在那裡註冊你自己的 App，然後在 MCP 伺服器表單的「使用你自己的 App」中用它的 ID 連線。`;
+      case "en-XA":
+        return `[${name} ðöéš ñöţ ļéţ Îñƒîñîţáŕý ŕéĝîšţéŕ îţšéļƒ ţö šîĝñ îñ. Ŕéĝîšţéŕ áñ áþþ öƒ ýöûŕ öŵñ ţĥéŕé, ţĥéñ çöññéçţ ŵîţĥ îţš ÎÐ ûñðéŕ “Ûšé áñ áþþ öƒ ýöûŕ öŵñ” îñ ţĥé ṀÇÞ šéŕṽéŕ ƒöŕɱ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${name}‮ does not let Infinitary register itself to sign in. Register an app of your own there, then connect with its ID under “Use an app of your own” in the MCP server form.‬`;
+    }
+    return `${name} does not let Infinitary register itself to sign in. Register an app of your own there, then connect with its ID under “Use an app of your own” in the MCP server form.`;
+  }
   function integrationsMcpOfferBody(input2) {
     const name = input2.name;
     switch (currentLanguage()) {
@@ -68889,6 +68919,272 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Open Integrations: the MCP server form is filled in, and connecting opens the sign-in page.‬`;
     }
     return `Open Integrations: the MCP server form is filled in, and connecting opens the sign-in page.`;
+  }
+  function integrationsMcpOwnApp() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `استخدم تطبيقًا خاصًا بك`;
+      case "de":
+        return `Eigene App verwenden`;
+      case "es":
+        return `Usar una app propia`;
+      case "fr":
+        return `Utiliser votre propre app`;
+      case "ja":
+        return `自分のアプリを使う`;
+      case "ko":
+        return `내 앱 사용`;
+      case "pt-BR":
+        return `Usar um app seu`;
+      case "vi":
+        return `Dùng ứng dụng của riêng bạn`;
+      case "zh-Hans":
+        return `使用你自己的应用`;
+      case "zh-Hant":
+        return `使用你自己的 App`;
+      case "en-XA":
+        return `[Ûšé áñ áþþ öƒ ýöûŕ öŵñ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Use an app of your own‬`;
+    }
+    return `Use an app of your own`;
+  }
+  function integrationsMcpOwnAppCopied() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `نُسخ`;
+      case "de":
+        return `Kopiert`;
+      case "es":
+        return `Copiado`;
+      case "fr":
+        return `Copié`;
+      case "ja":
+        return `コピーしました`;
+      case "ko":
+        return `복사됨`;
+      case "pt-BR":
+        return `Copiado`;
+      case "vi":
+        return `Đã sao chép`;
+      case "zh-Hans":
+        return `已复制`;
+      case "zh-Hant":
+        return `已複製`;
+      case "en-XA":
+        return `[Çöþîéð ~~]`;
+      case "ar-XB":
+        return `‮Copied‬`;
+    }
+    return `Copied`;
+  }
+  function integrationsMcpOwnAppCopy() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `نسخ`;
+      case "de":
+        return `Kopieren`;
+      case "es":
+        return `Copiar`;
+      case "fr":
+        return `Copier`;
+      case "ja":
+        return `コピー`;
+      case "ko":
+        return `복사`;
+      case "pt-BR":
+        return `Copiar`;
+      case "vi":
+        return `Sao chép`;
+      case "zh-Hans":
+        return `拷贝`;
+      case "zh-Hant":
+        return `拷貝`;
+      case "en-XA":
+        return `[Çöþý ~~]`;
+      case "ar-XB":
+        return `‮Copy‬`;
+    }
+    return `Copy`;
+  }
+  function integrationsMcpOwnAppHint() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لخادم لا يسمح لأي تطبيق بتسجيل نفسه. سجّل تطبيقًا هناك بعنوان العودة هذا، ثم أدخل معرّفه، وسرّه إن كان له سر. يحفظ Infinitary السر في الأسرار.`;
+      case "de":
+        return `Für einen Server, bei dem sich keine App selbst registrieren kann. Registriere dort eine App mit dieser Rücksprungadresse und gib dann ihre ID ein, und ihr Geheimnis, wenn sie eines hat. Infinitary bewahrt das Geheimnis in Geheimnisse auf.`;
+      case "es":
+        return `Para un servidor que no deja que ninguna app se registre sola. Registra ahí una app con esta dirección de vuelta y escribe su ID, y su secreto si tiene uno. Infinitary guarda el secreto en Secretos.`;
+      case "fr":
+        return `Pour un serveur qui ne laisse aucune app s’enregistrer elle-même. Enregistrez-y une app avec cette adresse de retour, puis saisissez son ID, et son secret si elle en a un. Infinitary garde le secret dans Secrets.`;
+      case "ja":
+        return `アプリの自己登録を受け付けないサーバー向けです。そこでこの戻り先アドレスを指定してアプリを登録し、その ID と、あればシークレットを入力します。Infinitary はシークレットをシークレットに保管します。`;
+      case "ko":
+        return `앱이 스스로 등록할 수 없는 서버용이에요. 거기서 이 돌아올 주소로 앱을 등록한 뒤, 앱 ID와 비밀 값이 있으면 그것도 입력하세요. Infinitary는 비밀 값을 비밀 정보에 보관해요.`;
+      case "pt-BR":
+        return `Para um servidor que não deixa nenhum app se registrar sozinho. Registre um app lá com este endereço de retorno e informe o ID dele, e o segredo, se tiver um. O Infinitary guarda o segredo em Segredos.`;
+      case "vi":
+        return `Dành cho máy chủ không cho ứng dụng nào tự đăng ký. Hãy đăng ký một ứng dụng ở đó với địa chỉ quay lại này, rồi nhập ID của nó, và mã bí mật nếu có. Infinitary giữ mã bí mật trong Bí mật.`;
+      case "zh-Hans":
+        return `适用于不允许应用自行注册的服务器。在那里用这个返回地址注册一个应用，然后输入它的 ID，有密钥的话也输入密钥。Infinitary 会把密钥保存在机密中。`;
+      case "zh-Hant":
+        return `適用於不允許 App 自行註冊的伺服器。在那裡用這個返回位址註冊一個 App，然後輸入它的 ID，有用戶端密碼的話也一併輸入。Infinitary 會把用戶端密碼保存在機密中。`;
+      case "en-XA":
+        return `[Ƒöŕ á šéŕṽéŕ ţĥáţ ļéţš ñö áþþ ŕéĝîšţéŕ îţšéļƒ. Ŕéĝîšţéŕ áñ áþþ ţĥéŕé ŵîţĥ ţĥîš ŕéţûŕñ áððŕéšš, ţĥéñ éñţéŕ îţš ÎÐ, áñð îţš šéçŕéţ îƒ îţ ĥáš öñé. Îñƒîñîţáŕý ķééþš ţĥé šéçŕéţ îñ Šéçŕéţš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮For a server that lets no app register itself. Register an app there with this return address, then enter its ID, and its secret if it has one. Infinitary keeps the secret in Secrets.‬`;
+    }
+    return `For a server that lets no app register itself. Register an app there with this return address, then enter its ID, and its secret if it has one. Infinitary keeps the secret in Secrets.`;
+  }
+  function integrationsMcpOwnAppId() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `معرّف التطبيق`;
+      case "de":
+        return `App-ID`;
+      case "es":
+        return `ID de la app`;
+      case "fr":
+        return `ID de l’app`;
+      case "ja":
+        return `アプリ ID`;
+      case "ko":
+        return `앱 ID`;
+      case "pt-BR":
+        return `ID do app`;
+      case "vi":
+        return `ID ứng dụng`;
+      case "zh-Hans":
+        return `应用 ID`;
+      case "zh-Hant":
+        return `App ID`;
+      case "en-XA":
+        return `[Åþþ ÎÐ ~~]`;
+      case "ar-XB":
+        return `‮App ID‬`;
+    }
+    return `App ID`;
+  }
+  function integrationsMcpOwnAppOtherSite(input2) {
+    const name = input2.name;
+    const page = input2.page;
+    const token = input2.token;
+    switch (currentLanguage()) {
+      case "ar":
+        return `صفحة تسجيل الدخول لـ ${name} على ${page}، لكن مستنداته ترسل رمز تطبيقك وسرّه إلى ${token}، وهو موقع آخر. لا يستخدم Infinitary تطبيقًا خاصًا بك مع تسجيل دخول موزّع على أكثر من موقع.`;
+      case "de":
+        return `Die Anmeldeseite von ${name} liegt auf ${page}, aber seine Dokumente schicken den Code und das Geheimnis deiner App an ${token}, eine andere Website. Infinitary verwendet keine eigene App mit einer Anmeldung, die über mehrere Websites verteilt ist.`;
+      case "es":
+        return `La página de inicio de sesión de ${name} está en ${page}, pero sus documentos envían el código y el secreto de tu app a ${token}, otro sitio. Infinitary no usa una app propia con un inicio de sesión repartido entre sitios.`;
+      case "fr":
+        return `La page de connexion de ${name} est sur ${page}, mais ses documents envoient le code et le secret de votre app à ${token}, un autre site. Infinitary n’utilise pas votre propre app avec une connexion répartie sur plusieurs sites.`;
+      case "ja":
+        return `${name} のサインインページは ${page} にありますが、そのドキュメントはアプリのコードとシークレットを別のサイトの ${token} に送ります。Infinitary は、複数のサイトにまたがるサインインでは自分のアプリを使いません。`;
+      case "ko":
+        return `${name}의 로그인 페이지는 ${page}에 있지만, 문서에 따르면 내 앱의 코드와 시크릿이 다른 사이트인 ${token}(으)로 전송돼요. Infinitary는 여러 사이트에 걸친 로그인에는 내 앱을 사용하지 않아요.`;
+      case "pt-BR":
+        return `A página de entrada de ${name} fica em ${page}, mas os documentos dele enviam o código e o segredo do seu app para ${token}, outro site. O Infinitary não usa um app seu com uma entrada dividida entre sites.`;
+      case "vi":
+        return `Trang đăng nhập của ${name} ở ${page}, nhưng tài liệu của nó gửi mã và bí mật của ứng dụng bạn tới ${token}, một trang khác. Infinitary không dùng ứng dụng của riêng bạn với một lần đăng nhập trải trên nhiều trang.`;
+      case "zh-Hans":
+        return `${name} 的登录页面在 ${page}，但它的文档会把你应用的代码和密钥发送到另一个站点 ${token}。对于跨站点的登录，Infinitary 不使用你自己的应用。`;
+      case "zh-Hant":
+        return `${name} 的登入頁面在 ${page}，但它的文件會把你 App 的代碼和用戶端密碼傳送到另一個網站 ${token}。對於跨網站的登入，Infinitary 不使用你自己的 App。`;
+      case "en-XA":
+        return `[${name}'š šîĝñ-îñ þáĝé îš áţ ${page}, ƀûţ îţš ðöçûɱéñţš šéñð ýöûŕ áþþ'š çöðé áñð šéçŕéţ ţö ${token}, áñöţĥéŕ šîţé. Îñƒîñîţáŕý ðöéš ñöţ ûšé áñ áþþ öƒ ýöûŕ öŵñ ŵîţĥ á šîĝñ-îñ šþļîţ áçŕöšš šîţéš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${name}‮'s sign-in page is at ‬${page}‮, but its documents send your app's code and secret to ‬${token}‮, another site. Infinitary does not use an app of your own with a sign-in split across sites.‬`;
+    }
+    return `${name}'s sign-in page is at ${page}, but its documents send your app's code and secret to ${token}, another site. Infinitary does not use an app of your own with a sign-in split across sites.`;
+  }
+  function integrationsMcpOwnAppReturn() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عنوان العودة`;
+      case "de":
+        return `Rücksprungadresse`;
+      case "es":
+        return `Dirección de vuelta`;
+      case "fr":
+        return `Adresse de retour`;
+      case "ja":
+        return `戻り先アドレス`;
+      case "ko":
+        return `돌아올 주소`;
+      case "pt-BR":
+        return `Endereço de retorno`;
+      case "vi":
+        return `Địa chỉ quay lại`;
+      case "zh-Hans":
+        return `返回地址`;
+      case "zh-Hant":
+        return `返回位址`;
+      case "en-XA":
+        return `[Ŕéţûŕñ áððŕéšš ~~~~~]`;
+      case "ar-XB":
+        return `‮Return address‬`;
+    }
+    return `Return address`;
+  }
+  function integrationsMcpOwnAppSecret() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `سر التطبيق، إن كان له سر`;
+      case "de":
+        return `App-Geheimnis, falls vorhanden`;
+      case "es":
+        return `Secreto de la app, si tiene`;
+      case "fr":
+        return `Secret de l’app, s’il y en a un`;
+      case "ja":
+        return `アプリのシークレット（ある場合）`;
+      case "ko":
+        return `앱 비밀 값(있는 경우)`;
+      case "pt-BR":
+        return `Segredo do app, se tiver`;
+      case "vi":
+        return `Mã bí mật của ứng dụng, nếu có`;
+      case "zh-Hans":
+        return `应用密钥（如有）`;
+      case "zh-Hant":
+        return `App 的用戶端密碼（如有）`;
+      case "en-XA":
+        return `[Åþþ šéçŕéţ, îƒ îţ ĥáš öñé ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮App secret, if it has one‬`;
+    }
+    return `App secret, if it has one`;
+  }
+  function integrationsMcpRegistrationRejected(input2) {
+    const name = input2.name;
+    const status = input2.status;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يسمح ${name} لـ Infinitary بتسجيل نفسه لتسجيل الدخول (الحالة ${status}). قد يحتاج إلى تطبيق خاص بك: سجّل تطبيقًا هناك، ثم اتصل بمعرّفه من خلال «استخدم تطبيقًا خاصًا بك» في نموذج خادم MCP.`;
+      case "de":
+        return `${name} hat Infinitary nicht erlaubt, sich selbst für die Anmeldung zu registrieren (Status ${status}). Vielleicht braucht es eine eigene App: Registriere dort eine und verbinde dich dann mit ihrer ID unter „Eigene App verwenden“ im Formular für MCP-Server.`;
+      case "es":
+        return `${name} no dejó que Infinitary se registrara solo para iniciar sesión (estado ${status}). Puede que necesite una app propia: registra una ahí y luego conéctate con su ID en «Usar una app propia» del formulario de servidor MCP.`;
+      case "fr":
+        return `${name} n’a pas laissé Infinitary s’enregistrer lui-même pour se connecter (statut ${status}). Il lui faut peut-être votre propre app : enregistrez-en une là-bas, puis connectez-vous avec son ID sous « Utiliser votre propre app » dans le formulaire de serveur MCP.`;
+      case "ja":
+        return `${name} は Infinitary の自己登録によるサインインを受け付けませんでした（ステータス ${status}）。自分のアプリが必要かもしれません。そこでアプリを登録し、MCP サーバーのフォームの「自分のアプリを使う」でその ID を使って接続してください。`;
+      case "ko":
+        return `${name}이(가) Infinitary가 로그인을 위해 스스로 등록하는 것을 허용하지 않았어요(상태 ${status}). 내 앱이 필요할 수 있어요. 거기서 앱을 등록한 뒤, MCP 서버 양식의 ‘내 앱 사용’에서 앱 ID로 연결하세요.`;
+      case "pt-BR":
+        return `${name} não deixou o Infinitary se registrar sozinho para entrar (status ${status}). Talvez precise de um app seu: registre um lá e conecte com o ID dele em “Usar um app seu” no formulário de servidor MCP.`;
+      case "vi":
+        return `${name} đã không cho Infinitary tự đăng ký để đăng nhập (trạng thái ${status}). Có thể nó cần một ứng dụng của riêng bạn: hãy đăng ký một ứng dụng ở đó, rồi kết nối bằng ID của nó trong “Dùng ứng dụng của riêng bạn” ở biểu mẫu máy chủ MCP.`;
+      case "zh-Hans":
+        return `${name} 没有允许 Infinitary 自行注册来登录（状态 ${status}）。它可能需要你自己的应用：请在那里注册一个，然后在 MCP 服务器表单的“使用你自己的应用”中用它的 ID 连接。`;
+      case "zh-Hant":
+        return `${name} 沒有允許 Infinitary 自行註冊來登入（狀態 ${status}）。它可能需要你自己的 App：請在那裡註冊一個，然後在 MCP 伺服器表單的「使用你自己的 App」中用它的 ID 連線。`;
+      case "en-XA":
+        return `[${name} ðîð ñöţ ļéţ Îñƒîñîţáŕý ŕéĝîšţéŕ îţšéļƒ ţö šîĝñ îñ (šţáţûš ${status}). Îţ ɱáý ñééð áñ áþþ öƒ ýöûŕ öŵñ: ŕéĝîšţéŕ öñé ţĥéŕé, ţĥéñ çöññéçţ ŵîţĥ îţš ÎÐ ûñðéŕ “Ûšé áñ áþþ öƒ ýöûŕ öŵñ” îñ ţĥé ṀÇÞ šéŕṽéŕ ƒöŕɱ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${name}‮ did not let Infinitary register itself to sign in (status ‬${status}‮). It may need an app of your own: register one there, then connect with its ID under “Use an app of your own” in the MCP server form.‬`;
+    }
+    return `${name} did not let Infinitary register itself to sign in (status ${status}). It may need an app of your own: register one there, then connect with its ID under “Use an app of your own” in the MCP server form.`;
   }
   function integrationsMcpRenewOperation(input2) {
     const name = input2.name;
@@ -69112,6 +69408,96 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮What it runs can be at most ‬${max}‮ characters long.‬`;
     }
     return `What it runs can be at most ${max} characters long.`;
+  }
+  function integrationsMcpSignInOperation(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `إكمال تسجيل الدخول إلى ${name} بسر تطبيقك`;
+      case "de":
+        return `Die Anmeldung bei ${name} mit dem Geheimnis deiner App abschließen`;
+      case "es":
+        return `Terminar el inicio de sesión en ${name} con el secreto de tu app`;
+      case "fr":
+        return `Terminer la connexion à ${name} avec le secret de votre app`;
+      case "ja":
+        return `アプリのシークレットで ${name} のサインインを完了する`;
+      case "ko":
+        return `내 앱의 비밀 값으로 ${name} 로그인 완료`;
+      case "pt-BR":
+        return `Concluir o login no ${name} com o segredo do seu app`;
+      case "vi":
+        return `Hoàn tất đăng nhập ${name} bằng mã bí mật của ứng dụng bạn`;
+      case "zh-Hans":
+        return `用你的应用密钥完成 ${name} 登录`;
+      case "zh-Hant":
+        return `用你 App 的用戶端密碼完成 ${name} 登入`;
+      case "en-XA":
+        return `[Ƒîñîšĥ ţĥé ${name} šîĝñ-îñ ŵîţĥ ýöûŕ áþþ'š šéçŕéţ ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Finish the ‬${name}‮ sign-in with your app's secret‬`;
+    }
+    return `Finish the ${name} sign-in with your app's secret`;
+  }
+  function integrationsMcpSignInReason(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يكمل Infinitary تسجيل دخولك إلى ${name} بسر تطبيقك.`;
+      case "de":
+        return `Infinitary schließt deine Anmeldung bei ${name} mit dem Geheimnis deiner App ab.`;
+      case "es":
+        return `Infinitary termina tu inicio de sesión en ${name} con el secreto de tu app.`;
+      case "fr":
+        return `Infinitary termine votre connexion à ${name} avec le secret de votre app.`;
+      case "ja":
+        return `Infinitary がアプリのシークレットで ${name} のサインインを完了します。`;
+      case "ko":
+        return `Infinitary가 내 앱의 비밀 값으로 ${name} 로그인을 완료해요.`;
+      case "pt-BR":
+        return `O Infinitary conclui seu login no ${name} com o segredo do seu app.`;
+      case "vi":
+        return `Infinitary hoàn tất đăng nhập ${name} của bạn bằng mã bí mật của ứng dụng bạn.`;
+      case "zh-Hans":
+        return `Infinitary 用你的应用密钥完成你的 ${name} 登录。`;
+      case "zh-Hant":
+        return `Infinitary 用你 App 的用戶端密碼完成你的 ${name} 登入。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý ƒîñîšĥéš ýöûŕ ${name} šîĝñ-îñ ŵîţĥ ýöûŕ áþþ'š šéçŕéţ. ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary finishes your ‬${name}‮ sign-in with your app's secret.‬`;
+    }
+    return `Infinitary finishes your ${name} sign-in with your app's secret.`;
+  }
+  function integrationsMcpSignInResult(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تسجيل دخول إلى ${name}، مفتاحه الدائم محفوظ في الأسرار`;
+      case "de":
+        return `Eine Anmeldung bei ${name}, ihr dauerhafter Schlüssel in Geheimnisse`;
+      case "es":
+        return `Un inicio de sesión en ${name}, con su clave duradera guardada en Secretos`;
+      case "fr":
+        return `Une connexion à ${name}, sa clé durable gardée dans Secrets`;
+      case "ja":
+        return `${name} のサインイン。長期キーはシークレットに保管します`;
+      case "ko":
+        return `${name} 로그인, 오래 쓰는 키는 비밀 정보에 보관`;
+      case "pt-BR":
+        return `Um login no ${name}, com a chave duradoura guardada em Segredos`;
+      case "vi":
+        return `Một đăng nhập ${name}, khóa lâu dài giữ trong Bí mật`;
+      case "zh-Hans":
+        return `一个 ${name} 登录，其长期密钥保存在机密中`;
+      case "zh-Hant":
+        return `一個 ${name} 登入，其長期金鑰保存在機密中`;
+      case "en-XA":
+        return `[Å ${name} šîĝñ-îñ, îţš ļášţîñĝ ķéý ķéþţ îñ Šéçŕéţš ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮A ‬${name}‮ sign-in, its lasting key kept in Secrets‬`;
+    }
+    return `A ${name} sign-in, its lasting key kept in Secrets`;
   }
   function integrationsPlaceChanges(input2) {
     const project = input2.project;
@@ -110152,6 +110538,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Connected · no new work`;
   }
+  function settingsDevicesMapNoTailscale() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بلا Tailscale`;
+      case "de":
+        return `Kein Tailscale`;
+      case "es":
+        return `Sin Tailscale`;
+      case "fr":
+        return `Sans Tailscale`;
+      case "ja":
+        return `Tailscaleなし`;
+      case "ko":
+        return `Tailscale 없음`;
+      case "pt-BR":
+        return `Sem Tailscale`;
+      case "ru":
+        return `Без Tailscale`;
+      case "vi":
+        return `Không có Tailscale`;
+      case "zh-Hans":
+        return `无 Tailscale`;
+      case "zh-Hant":
+        return `無 Tailscale`;
+      case "en-XA":
+        return `[Ñö Ţáîļšçáļé ~~~~]`;
+      case "ar-XB":
+        return `‮No Tailscale‬`;
+    }
+    return `No Tailscale`;
+  }
   function settingsDevicesMapPage(input2) {
     const page = input2.page;
     const total = input2.total;
@@ -110277,6 +110694,70 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Restarting‬`;
     }
     return `Restarting`;
+  }
+  function settingsDevicesMapSigningIn() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `جارٍ تسجيل الدخول`;
+      case "de":
+        return `Anmeldung läuft`;
+      case "es":
+        return `Iniciando sesión`;
+      case "fr":
+        return `Connexion en cours`;
+      case "ja":
+        return `サインイン中`;
+      case "ko":
+        return `로그인 중`;
+      case "pt-BR":
+        return `Entrando`;
+      case "ru":
+        return `Вход`;
+      case "vi":
+        return `Đang đăng nhập`;
+      case "zh-Hans":
+        return `正在登录`;
+      case "zh-Hant":
+        return `正在登入`;
+      case "en-XA":
+        return `[Šîĝñîñĝ îñ ~~~~]`;
+      case "ar-XB":
+        return `‮Signing in‬`;
+    }
+    return `Signing in`;
+  }
+  function settingsDevicesMapTailscaleCount(input2) {
+    const count = input2.count;
+    const total = input2.total;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${count} من أصل ${total} على Tailscale`;
+      case "de":
+        return `${count} von ${total} mit Tailscale`;
+      case "es":
+        return `${count} de ${total} en Tailscale`;
+      case "fr":
+        return `${count} sur ${total} sur Tailscale`;
+      case "ja":
+        return `${total} 台中 ${count} 台がTailscale上`;
+      case "ko":
+        return `${total}대 중 ${count}대 Tailscale 사용`;
+      case "pt-BR":
+        return `${count} de ${total} no Tailscale`;
+      case "ru":
+        return `В Tailscale: ${count} из ${total}`;
+      case "vi":
+        return `${count} trên ${total} dùng Tailscale`;
+      case "zh-Hans":
+        return `${total} 台中有 ${count} 台在 Tailscale 上`;
+      case "zh-Hant":
+        return `${total} 台中有 ${count} 台在 Tailscale 上`;
+      case "en-XA":
+        return `[${count} öƒ ${total} öñ Ţáîļšçáļé ~~~~~~]`;
+      case "ar-XB":
+        return `${count}‮ of ‬${total}‮ on Tailscale‬`;
+    }
+    return `${count} of ${total} on Tailscale`;
   }
   function settingsDevicesMapTrying() {
     switch (currentLanguage()) {
@@ -111628,6 +112109,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Scan this code with your phone’s camera to get Infinitary from the App Store.`;
   }
+  function settingsDevicesPanelPhoneAppScanStores() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `امسح رمزًا بكاميرا هاتفك للحصول على Infinitary: من App Store لـ iPhone أو iPad، ومن Google Play لهاتف Android.`;
+      case "de":
+        return `Scanne einen Code mit der Kamera deines Telefons, um Infinitary zu holen: aus dem App Store für ein iPhone oder iPad, von Google Play für ein Android-Telefon.`;
+      case "es":
+        return `Escanea un código con la cámara de tu teléfono para conseguir Infinitary: en el App Store para un iPhone o iPad, en Google Play para un teléfono Android.`;
+      case "fr":
+        return `Scannez un code avec l’appareil photo de votre téléphone pour obtenir Infinitary : dans l’App Store pour un iPhone ou un iPad, sur Google Play pour un téléphone Android.`;
+      case "ja":
+        return `スマートフォンのカメラでコードを読み取ると Infinitary を入手できます。iPhone・iPad は App Store、Android スマートフォンは Google Play です。`;
+      case "ko":
+        return `휴대폰 카메라로 코드를 스캔해 Infinitary를 받으세요. iPhone이나 iPad는 App Store, Android 휴대폰은 Google Play예요.`;
+      case "pt-BR":
+        return `Escaneie um código com a câmera do celular para baixar o Infinitary: na App Store para iPhone ou iPad, no Google Play para celular Android.`;
+      case "vi":
+        return `Quét một mã bằng camera điện thoại để tải Infinitary: App Store cho iPhone hoặc iPad, Google Play cho điện thoại Android.`;
+      case "zh-Hans":
+        return `用手机相机扫描二维码获取 Infinitary：iPhone 或 iPad 用 App Store，Android 手机用 Google Play。`;
+      case "zh-Hant":
+        return `用手機相機掃描條碼取得 Infinitary：iPhone 或 iPad 用 App Store，Android 手機用 Google Play。`;
+      case "en-XA":
+        return `[Šçáñ á çöðé ŵîţĥ ýöûŕ þĥöñé’š çáɱéŕá ţö ĝéţ Îñƒîñîţáŕý: ţĥé Åþþ Šţöŕé ƒöŕ áñ îÞĥöñé öŕ îÞáð, Ĝööĝļé Þļáý ƒöŕ áñ Åñðŕöîð þĥöñé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Scan a code with your phone’s camera to get Infinitary: the App Store for an iPhone or iPad, Google Play for an Android phone.‬`;
+    }
+    return `Scan a code with your phone’s camera to get Infinitary: the App Store for an iPhone or iPad, Google Play for an Android phone.`;
+  }
   function settingsDevicesPanelPhoneAppStore() {
     switch (currentLanguage()) {
       case "ar":
@@ -111658,6 +112168,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Get Infinitary for iPhone and iPad on the App Store.‬`;
     }
     return `Get Infinitary for iPhone and iPad on the App Store.`;
+  }
+  function settingsDevicesPanelPhoneGooglePlay() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `احصل على Infinitary لهواتف Android من Google Play.`;
+      case "de":
+        return `Hol dir Infinitary für Android-Telefone bei Google Play.`;
+      case "es":
+        return `Consigue Infinitary para teléfonos Android en Google Play.`;
+      case "fr":
+        return `Téléchargez Infinitary pour téléphones Android sur Google Play.`;
+      case "ja":
+        return `Android スマートフォン版の Infinitary は Google Play で入手できます。`;
+      case "ko":
+        return `Android 휴대폰용 Infinitary는 Google Play에서 받을 수 있어요.`;
+      case "pt-BR":
+        return `Baixe o Infinitary para celulares Android no Google Play.`;
+      case "vi":
+        return `Tải Infinitary cho điện thoại Android trên Google Play.`;
+      case "zh-Hans":
+        return `在 Google Play 获取 Android 手机版 Infinitary。`;
+      case "zh-Hant":
+        return `在 Google Play 取得 Android 手機版 Infinitary。`;
+      case "en-XA":
+        return `[Ĝéţ Îñƒîñîţáŕý ƒöŕ Åñðŕöîð þĥöñéš öñ Ĝööĝļé Þļáý. ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Get Infinitary for Android phones on Google Play.‬`;
+    }
+    return `Get Infinitary for Android phones on Google Play.`;
   }
   function settingsDevicesPanelPhoneHaveApp() {
     switch (currentLanguage()) {
@@ -111999,6 +112538,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Scan this code inside Infinitary on your phone‬`;
     }
     return `Scan this code inside Infinitary on your phone`;
+  }
+  function settingsDevicesPhonePlayCodeLabel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `امسح هذا الرمز بكاميرا هاتفك لفتح Infinitary على Google Play`;
+      case "de":
+        return `Scanne diesen Code mit der Kamera deines Telefons, um Infinitary bei Google Play zu öffnen`;
+      case "es":
+        return `Escanea este código con la cámara de tu teléfono para abrir Infinitary en Google Play`;
+      case "fr":
+        return `Scannez ce code avec l’appareil photo de votre téléphone pour ouvrir Infinitary sur Google Play`;
+      case "ja":
+        return `スマートフォンのカメラでこのコードを読み取ると、Google Play の Infinitary が開きます`;
+      case "ko":
+        return `휴대폰 카메라로 이 코드를 스캔해 Google Play의 Infinitary를 여세요`;
+      case "pt-BR":
+        return `Escaneie este código com a câmera do celular para abrir o Infinitary no Google Play`;
+      case "vi":
+        return `Quét mã này bằng camera điện thoại để mở Infinitary trên Google Play`;
+      case "zh-Hans":
+        return `用手机相机扫描此二维码，在 Google Play 打开 Infinitary`;
+      case "zh-Hant":
+        return `用手機相機掃描這個條碼，在 Google Play 開啟 Infinitary`;
+      case "en-XA":
+        return `[Šçáñ ţĥîš çöðé ŵîţĥ ýöûŕ þĥöñé’š çáɱéŕá ţö öþéñ Îñƒîñîţáŕý öñ Ĝööĝļé Þļáý ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Scan this code with your phone’s camera to open Infinitary on Google Play‬`;
+    }
+    return `Scan this code with your phone’s camera to open Infinitary on Google Play`;
   }
   function settingsDevicesPreferredAddress() {
     switch (currentLanguage()) {
@@ -115228,6 +115796,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Account: ${account}`;
   }
+  function settingsDevicesTailscaleApp() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `على Tailscale عبر تطبيق Tailscale. لا حاجة إلى Tailscale المدمج هناك.`;
+      case "de":
+        return `Mit Tailscale verbunden über die Tailscale-App. Integriertes Tailscale ist dort nicht nötig.`;
+      case "es":
+        return `En Tailscale a través de la app de Tailscale. Allí no hace falta Tailscale integrado.`;
+      case "fr":
+        return `Sur Tailscale via l’app Tailscale. Tailscale intégré n’y est pas nécessaire.`;
+      case "ja":
+        return `TailscaleアプリでTailscaleに参加しています。そこでは内蔵Tailscaleは不要です。`;
+      case "ko":
+        return `Tailscale 앱으로 Tailscale에 있습니다. 그곳에는 내장 Tailscale이 필요하지 않습니다.`;
+      case "pt-BR":
+        return `No Tailscale pelo app do Tailscale. O Tailscale integrado não é necessário lá.`;
+      case "ru":
+        return `В Tailscale через приложение Tailscale. Встроенный Tailscale там не нужен.`;
+      case "vi":
+        return `Đang dùng Tailscale qua ứng dụng Tailscale. Không cần Tailscale tích hợp ở đó.`;
+      case "zh-Hans":
+        return `通过 Tailscale 应用在 Tailscale 上。那里不需要内置 Tailscale。`;
+      case "zh-Hant":
+        return `透過 Tailscale App 在 Tailscale 上。那裡不需要內建 Tailscale。`;
+      case "en-XA":
+        return `[Öñ Ţáîļšçáļé ţĥŕöûĝĥ ţĥé Ţáîļšçáļé áþþ. Ɓûîļţ-îñ Ţáîļšçáļé îš ñöţ ñééðéð ţĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮On Tailscale through the Tailscale app. Built-in Tailscale is not needed there.‬`;
+    }
+    return `On Tailscale through the Tailscale app. Built-in Tailscale is not needed there.`;
+  }
   function settingsDevicesTailscaleConsoleLink() {
     switch (currentLanguage()) {
       case "ar":
@@ -115289,6 +115888,71 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Tailscale could not connect. Try turning it off and on again.‬`;
     }
     return `Tailscale could not connect. Try turning it off and on again.`;
+  }
+  function settingsDevicesTailscaleGap(input2) {
+    const device = input2.device;
+    const home = input2.home;
+    switch (currentLanguage()) {
+      case "ar":
+        return `ليس على Tailscale. من شبكة أخرى، لا يصل ${device} إلى ${home}.`;
+      case "de":
+        return `Nicht mit Tailscale verbunden. In einem anderen Netzwerk erreicht ${device} ${home} nicht.`;
+      case "es":
+        return `No está en Tailscale. Desde otra red, ${device} no puede llegar a ${home}.`;
+      case "fr":
+        return `Pas sur Tailscale. Depuis un autre réseau, ${device} ne peut pas joindre ${home}.`;
+      case "ja":
+        return `Tailscaleに参加していません。別のネットワークからは、${device}は${home}に接続できません。`;
+      case "ko":
+        return `Tailscale에 없습니다. 다른 네트워크에서는 ${device}이(가) ${home}에 연결할 수 없습니다.`;
+      case "pt-BR":
+        return `Fora do Tailscale. Em outra rede, ${device} não consegue alcançar ${home}.`;
+      case "ru":
+        return `Не в Tailscale. Из другой сети ${device} не сможет подключиться: ${home} будет недоступен.`;
+      case "vi":
+        return `Chưa dùng Tailscale. Ở mạng khác, ${device} không thể kết nối tới ${home}.`;
+      case "zh-Hans":
+        return `不在 Tailscale 上。在其他网络中，${device} 无法连接 ${home}。`;
+      case "zh-Hant":
+        return `不在 Tailscale 上。在其他網路中，${device} 無法連線到 ${home}。`;
+      case "en-XA":
+        return `[Ñöţ öñ Ţáîļšçáļé. Öñ áñöţĥéŕ ñéţŵöŕķ, ${device} çáññöţ ŕéáçĥ ${home}. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Not on Tailscale. On another network, ‬${device}‮ cannot reach ‬${home}‮.‬`;
+    }
+    return `Not on Tailscale. On another network, ${device} cannot reach ${home}.`;
+  }
+  function settingsDevicesTailscaleGapHome(input2) {
+    const home = input2.home;
+    switch (currentLanguage()) {
+      case "ar":
+        return `ليس على Tailscale. من شبكة أخرى، لا تصل أجهزتك الأخرى إلى ${home}.`;
+      case "de":
+        return `Nicht mit Tailscale verbunden. In einem anderen Netzwerk erreichen deine anderen Geräte ${home} nicht.`;
+      case "es":
+        return `No está en Tailscale. Desde otra red, tus otros dispositivos no pueden llegar a ${home}.`;
+      case "fr":
+        return `Pas sur Tailscale. Depuis un autre réseau, vos autres appareils ne peuvent pas joindre ${home}.`;
+      case "ja":
+        return `Tailscaleに参加していません。別のネットワークからは、ほかのデバイスは${home}に接続できません。`;
+      case "ko":
+        return `Tailscale에 없습니다. 다른 네트워크에서는 다른 기기가 ${home}에 연결할 수 없습니다.`;
+      case "pt-BR":
+        return `Fora do Tailscale. Em outra rede, seus outros dispositivos não conseguem alcançar ${home}.`;
+      case "ru":
+        return `Не в Tailscale. Из другой сети ${home} будет недоступен для других ваших устройств.`;
+      case "vi":
+        return `Chưa dùng Tailscale. Ở mạng khác, các thiết bị khác của bạn không thể kết nối tới ${home}.`;
+      case "zh-Hans":
+        return `不在 Tailscale 上。在其他网络中，你的其他设备无法连接 ${home}。`;
+      case "zh-Hant":
+        return `不在 Tailscale 上。在其他網路中，你的其他裝置無法連線到 ${home}。`;
+      case "en-XA":
+        return `[Ñöţ öñ Ţáîļšçáļé. Öñ áñöţĥéŕ ñéţŵöŕķ, ýöûŕ öţĥéŕ ðéṽîçéš çáññöţ ŕéáçĥ ${home}. ~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Not on Tailscale. On another network, your other devices cannot reach ‬${home}‮.‬`;
+    }
+    return `Not on Tailscale. On another network, your other devices cannot reach ${home}.`;
   }
   function settingsDevicesTailscaleHttpsOff() {
     switch (currentLanguage()) {
@@ -115604,6 +116268,103 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Tailscale on ‬${place}`;
     }
     return `Tailscale on ${place}`;
+  }
+  function settingsDevicesTailscaleOtherTailnet(input2) {
+    const device = input2.device;
+    const home = input2.home;
+    const tailnet = input2.tailnet;
+    switch (currentLanguage()) {
+      case "ar":
+        return `على شبكة Tailscale أخرى، ${tailnet}. من شبكة أخرى، لا يصل ${device} إلى ${home}.`;
+      case "de":
+        return `In einem anderen Tailscale-Netzwerk, ${tailnet}. In einem anderen Netzwerk erreicht ${device} ${home} nicht.`;
+      case "es":
+        return `En otra red de Tailscale, ${tailnet}. Desde otra red, ${device} no puede llegar a ${home}.`;
+      case "fr":
+        return `Sur un autre réseau Tailscale, ${tailnet}. Depuis un autre réseau, ${device} ne peut pas joindre ${home}.`;
+      case "ja":
+        return `別のTailscaleネットワーク（${tailnet}）に参加しています。別のネットワークからは、${device}は${home}に接続できません。`;
+      case "ko":
+        return `다른 Tailscale 네트워크(${tailnet})에 있습니다. 다른 네트워크에서는 ${device}이(가) ${home}에 연결할 수 없습니다.`;
+      case "pt-BR":
+        return `Em outra rede Tailscale, ${tailnet}. Em outra rede, ${device} não consegue alcançar ${home}.`;
+      case "ru":
+        return `В другой сети Tailscale: ${tailnet}. Из другой сети ${device} не сможет подключиться: ${home} будет недоступен.`;
+      case "vi":
+        return `Đang ở mạng Tailscale khác, ${tailnet}. Ở mạng khác, ${device} không thể kết nối tới ${home}.`;
+      case "zh-Hans":
+        return `在另一个 Tailscale 网络 ${tailnet} 上。在其他网络中，${device} 无法连接 ${home}。`;
+      case "zh-Hant":
+        return `在另一個 Tailscale 網路 ${tailnet} 上。在其他網路中，${device} 無法連線到 ${home}。`;
+      case "en-XA":
+        return `[Öñ áñöţĥéŕ Ţáîļšçáļé ñéţŵöŕķ, ${tailnet}. Öñ áñöţĥéŕ ñéţŵöŕķ, ${device} çáññöţ ŕéáçĥ ${home}. ~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮On another Tailscale network, ‬${tailnet}‮. On another network, ‬${device}‮ cannot reach ‬${home}‮.‬`;
+    }
+    return `On another Tailscale network, ${tailnet}. On another network, ${device} cannot reach ${home}.`;
+  }
+  function settingsDevicesTailscalePhoneInApp() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `على Tailscale داخل Infinitary.`;
+      case "de":
+        return `Mit Tailscale verbunden in Infinitary.`;
+      case "es":
+        return `En Tailscale dentro de Infinitary.`;
+      case "fr":
+        return `Sur Tailscale dans Infinitary.`;
+      case "ja":
+        return `InfinitaryでTailscaleに参加しています。`;
+      case "ko":
+        return `Infinitary에서 Tailscale에 있습니다.`;
+      case "pt-BR":
+        return `No Tailscale dentro do Infinitary.`;
+      case "ru":
+        return `В Tailscale в Infinitary.`;
+      case "vi":
+        return `Đang dùng Tailscale trong Infinitary.`;
+      case "zh-Hans":
+        return `在 Infinitary 中使用 Tailscale。`;
+      case "zh-Hant":
+        return `在 Infinitary 中使用 Tailscale。`;
+      case "en-XA":
+        return `[Öñ Ţáîļšçáļé îñ Îñƒîñîţáŕý. ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮On Tailscale in Infinitary.‬`;
+    }
+    return `On Tailscale in Infinitary.`;
+  }
+  function settingsDevicesTailscalePhoneTurnOn(input2) {
+    const device = input2.device;
+    switch (currentLanguage()) {
+      case "ar":
+        return `شغّله في Infinitary على ${device}، ضمن الإعدادات، الأجهزة.`;
+      case "de":
+        return `Schalte es in Infinitary auf ${device} ein, unter Einstellungen, Geräte.`;
+      case "es":
+        return `Actívalo en Infinitary en ${device}, en Configuración, Dispositivos.`;
+      case "fr":
+        return `Activez-le dans Infinitary sur ${device}, dans Réglages, Appareils.`;
+      case "ja":
+        return `${device}のInfinitaryで、設定のデバイスからオンにしてください。`;
+      case "ko":
+        return `${device}의 Infinitary에서 설정, 기기에서 켜세요.`;
+      case "pt-BR":
+        return `Ative no Infinitary em ${device}, em Ajustes, Dispositivos.`;
+      case "ru":
+        return `Включите его в Infinitary на устройстве ${device}: Настройки, Устройства.`;
+      case "vi":
+        return `Hãy bật trong Infinitary trên ${device}, ở Cài đặt, Thiết bị.`;
+      case "zh-Hans":
+        return `请在 ${device} 上的 Infinitary 中打开它：设置，设备。`;
+      case "zh-Hant":
+        return `請在 ${device} 上的 Infinitary 中開啟它：設定，裝置。`;
+      case "en-XA":
+        return `[Ţûŕñ îţ öñ îñ Îñƒîñîţáŕý öñ ${device}, ûñðéŕ Šéţţîñĝš, Ðéṽîçéš. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Turn it on in Infinitary on ‬${device}‮, under Settings, Devices.‬`;
+    }
+    return `Turn it on in Infinitary on ${device}, under Settings, Devices.`;
   }
   function settingsDevicesTailscaleSignIn() {
     switch (currentLanguage()) {
@@ -116269,69 +117030,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Erneut versuchen, ${device} zu erreichen`;
       case "es":
-  function settingsDevicesTailscalePhoneInApp() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `على Tailscale داخل Infinitary.`;
-      case "de":
-        return `Mit Tailscale verbunden in Infinitary.`;
-      case "es":
-        return `En Tailscale dentro de Infinitary.`;
-      case "fr":
-        return `Sur Tailscale dans Infinitary.`;
-      case "ja":
-        return `InfinitaryでTailscaleに参加しています。`;
-      case "ko":
-        return `Infinitary에서 Tailscale에 있습니다.`;
-      case "pt-BR":
-        return `No Tailscale dentro do Infinitary.`;
-      case "ru":
-        return `В Tailscale в Infinitary.`;
-      case "vi":
-        return `Đang dùng Tailscale trong Infinitary.`;
-      case "zh-Hans":
-        return `在 Infinitary 中使用 Tailscale。`;
-      case "zh-Hant":
-        return `在 Infinitary 中使用 Tailscale。`;
-      case "en-XA":
-        return `[Öñ Ţáîļšçáļé îñ Îñƒîñîţáŕý. ~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮On Tailscale in Infinitary.‬`;
-    }
-    return `On Tailscale in Infinitary.`;
-  }
-  function settingsDevicesTailscalePhoneTurnOn(input2) {
-    const device = input2.device;
-    switch (currentLanguage()) {
-      case "ar":
-        return `شغّله في Infinitary على ${device}، ضمن الإعدادات، الأجهزة.`;
-      case "de":
-        return `Schalte es in Infinitary auf ${device} ein, unter Einstellungen, Geräte.`;
-      case "es":
-        return `Actívalo en Infinitary en ${device}, en Configuración, Dispositivos.`;
-      case "fr":
-        return `Activez-le dans Infinitary sur ${device}, dans Réglages, Appareils.`;
-      case "ja":
-        return `${device}のInfinitaryで、設定のデバイスからオンにしてください。`;
-      case "ko":
-        return `${device}의 Infinitary에서 설정, 기기에서 켜세요.`;
-      case "pt-BR":
-        return `Ative no Infinitary em ${device}, em Ajustes, Dispositivos.`;
-      case "ru":
-        return `Включите его в Infinitary на устройстве ${device}: Настройки, Устройства.`;
-      case "vi":
-        return `Hãy bật trong Infinitary trên ${device}, ở Cài đặt, Thiết bị.`;
-      case "zh-Hans":
-        return `请在 ${device} 上的 Infinitary 中打开它：设置，设备。`;
-      case "zh-Hant":
-        return `請在 ${device} 上的 Infinitary 中開啟它：設定，裝置。`;
-      case "en-XA":
-        return `[Ţûŕñ îţ öñ îñ Îñƒîñîţáŕý öñ ${device}, ûñðéŕ Šéţţîñĝš, Ðéṽîçéš. ~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Turn it on in Infinitary on ‬${device}‮, under Settings, Devices.‬`;
-    }
-    return `Turn it on in Infinitary on ${device}, under Settings, Devices.`;
-  }
         return `Volver a intentar conectar con ${device}`;
       case "fr":
         return `Réessayer de joindre ${device}`;
@@ -182354,6 +183052,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     devicesPackageOnlyUpdate,
     devicesPackageOrderCard,
     devicesPackageOrderMatch,
+    devicesPhoneTailscaleOnlyPhone,
     devicesReachAskAgain,
     devicesReachCheck,
     devicesReachCheckNoKey,
@@ -182805,10 +183504,20 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     integrationsMcpGrantUpdateView,
     integrationsMcpNameTooLong,
     integrationsMcpNeedsSignIn,
+    integrationsMcpNoRegistration,
     integrationsMcpOfferBody,
     integrationsMcpOfferButton,
     integrationsMcpOfferNotNow,
     integrationsMcpOfferOpen,
+    integrationsMcpOwnApp,
+    integrationsMcpOwnAppCopied,
+    integrationsMcpOwnAppCopy,
+    integrationsMcpOwnAppHint,
+    integrationsMcpOwnAppId,
+    integrationsMcpOwnAppOtherSite,
+    integrationsMcpOwnAppReturn,
+    integrationsMcpOwnAppSecret,
+    integrationsMcpRegistrationRejected,
     integrationsMcpRenewOperation,
     integrationsMcpRenewReason,
     integrationsMcpRenewResult,
@@ -182816,6 +183525,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     integrationsMcpRevokeReason,
     integrationsMcpRevokeResult,
     integrationsMcpRunsTooLong,
+    integrationsMcpSignInOperation,
+    integrationsMcpSignInReason,
+    integrationsMcpSignInResult,
     integrationsPlaceChanges,
     integrationsPlaceRemovals,
     integrationsSignInAgain,
@@ -183018,7 +183730,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     panelMarkDetails,
     panelMarkFailing,
     panelMarkPaused,
-    devicesPhoneTailscaleOnlyPhone,
     panelMarkStopped,
     panelMountFailed,
     panelMountNoEntry,
@@ -184017,10 +184728,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDevicesMapMode,
     settingsDevicesMapNext,
     settingsDevicesMapNoNewWork,
+    settingsDevicesMapNoTailscale,
     settingsDevicesMapPage,
     settingsDevicesMapPrevious,
     settingsDevicesMapReconnectingSsh,
     settingsDevicesMapRestarting,
+    settingsDevicesMapSigningIn,
+    settingsDevicesMapTailscaleCount,
     settingsDevicesMapTrying,
     settingsDevicesMapUpdating,
     settingsDevicesMapWaitingForWork,
@@ -184064,7 +184778,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDevicesPanelCopyLink,
     settingsDevicesPanelLinkLabel,
     settingsDevicesPanelPhoneAppScan,
+    settingsDevicesPanelPhoneAppScanStores,
     settingsDevicesPanelPhoneAppStore,
+    settingsDevicesPanelPhoneGooglePlay,
     settingsDevicesPanelPhoneHaveApp,
     settingsDevicesPanelPhoneLabel,
     settingsDevicesPanelPhoneStepApp,
@@ -184076,6 +184792,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDevicesPanelUserCommandSwitchBack,
     settingsDevicesPhoneAppCodeLabel,
     settingsDevicesPhoneCodeLabel,
+    settingsDevicesPhonePlayCodeLabel,
     settingsDevicesPreferredAddress,
     settingsDevicesReachedTailscaleAs,
     settingsDevicesRemoveAway,
@@ -184168,8 +184885,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDevicesStrandedAsUser,
     settingsDevicesStrandedThere,
     settingsDevicesTailscaleAccount,
+    settingsDevicesTailscaleApp,
     settingsDevicesTailscaleConsoleLink,
     settingsDevicesTailscaleError,
+    settingsDevicesTailscaleGap,
+    settingsDevicesTailscaleGapHome,
     settingsDevicesTailscaleHttpsOff,
     settingsDevicesTailscaleKeyExpiry,
     settingsDevicesTailscaleMagicDnsAndHttpsOff,
@@ -184180,6 +184900,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDevicesTailscaleOff,
     settingsDevicesTailscaleOffPlace,
     settingsDevicesTailscaleOnPlace,
+    settingsDevicesTailscaleOtherTailnet,
+    settingsDevicesTailscalePhoneInApp,
+    settingsDevicesTailscalePhoneTurnOn,
     settingsDevicesTailscaleSignIn,
     settingsDevicesTailscaleSignOut,
     settingsDevicesTailscaleStarting,
@@ -184866,8 +185589,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsRunbookFromFirstmateName,
     settingsRunbookHeartbeatDescription,
     settingsRunbookHeartbeatName,
-    settingsDevicesTailscalePhoneInApp,
-    settingsDevicesTailscalePhoneTurnOn,
     settingsRunbookLessonsDescription,
     settingsRunbookLessonsName,
     settingsRunbookNamingDescription,
@@ -187516,6 +188237,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "devicesPackageOnlyUpdate": [],
     "devicesPackageOrderCard": [],
     "devicesPackageOrderMatch": [],
+    "devicesPhoneTailscaleOnlyPhone": [],
     "devicesReachAskAgain": [],
     "devicesReachCheck": [],
     "devicesReachCheckNoKey": ["port"],
@@ -187967,10 +188689,20 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "integrationsMcpGrantUpdateView": [],
     "integrationsMcpNameTooLong": ["max"],
     "integrationsMcpNeedsSignIn": [],
+    "integrationsMcpNoRegistration": ["name"],
     "integrationsMcpOfferBody": ["name"],
     "integrationsMcpOfferButton": [],
     "integrationsMcpOfferNotNow": [],
     "integrationsMcpOfferOpen": [],
+    "integrationsMcpOwnApp": [],
+    "integrationsMcpOwnAppCopied": [],
+    "integrationsMcpOwnAppCopy": [],
+    "integrationsMcpOwnAppHint": [],
+    "integrationsMcpOwnAppId": [],
+    "integrationsMcpOwnAppOtherSite": ["name", "page", "token"],
+    "integrationsMcpOwnAppReturn": [],
+    "integrationsMcpOwnAppSecret": [],
+    "integrationsMcpRegistrationRejected": ["name", "status"],
     "integrationsMcpRenewOperation": ["name"],
     "integrationsMcpRenewReason": ["name"],
     "integrationsMcpRenewResult": ["name"],
@@ -187978,6 +188710,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "integrationsMcpRevokeReason": ["name"],
     "integrationsMcpRevokeResult": [],
     "integrationsMcpRunsTooLong": ["max"],
+    "integrationsMcpSignInOperation": ["name"],
+    "integrationsMcpSignInReason": ["name"],
+    "integrationsMcpSignInResult": ["name"],
     "integrationsPlaceChanges": ["project"],
     "integrationsPlaceRemovals": ["project"],
     "integrationsSignInAgain": [],
@@ -188202,7 +188937,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "panelRemoveQuestion": ["title"],
     "panelRemoveQuestionAdded": ["maker", "title"],
     "panelRemoveQuestionAddedShared": ["maker", "title"],
-    "devicesPhoneTailscaleOnlyPhone": [],
     "panelRemoveQuestionShared": ["title"],
     "panelRemoveZone": [],
     "panelRemoving": [],
@@ -189179,10 +189913,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDevicesMapMode": [],
     "settingsDevicesMapNext": [],
     "settingsDevicesMapNoNewWork": [],
+    "settingsDevicesMapNoTailscale": [],
     "settingsDevicesMapPage": ["page", "total"],
     "settingsDevicesMapPrevious": [],
     "settingsDevicesMapReconnectingSsh": [],
     "settingsDevicesMapRestarting": [],
+    "settingsDevicesMapSigningIn": [],
+    "settingsDevicesMapTailscaleCount": ["count", "total"],
     "settingsDevicesMapTrying": [],
     "settingsDevicesMapUpdating": [],
     "settingsDevicesMapWaitingForWork": [],
@@ -189226,7 +189963,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDevicesPanelCopyLink": [],
     "settingsDevicesPanelLinkLabel": [],
     "settingsDevicesPanelPhoneAppScan": [],
+    "settingsDevicesPanelPhoneAppScanStores": [],
     "settingsDevicesPanelPhoneAppStore": [],
+    "settingsDevicesPanelPhoneGooglePlay": [],
     "settingsDevicesPanelPhoneHaveApp": [],
     "settingsDevicesPanelPhoneLabel": [],
     "settingsDevicesPanelPhoneStepApp": [],
@@ -189238,6 +189977,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDevicesPanelUserCommandSwitchBack": [],
     "settingsDevicesPhoneAppCodeLabel": [],
     "settingsDevicesPhoneCodeLabel": [],
+    "settingsDevicesPhonePlayCodeLabel": [],
     "settingsDevicesPreferredAddress": [],
     "settingsDevicesReachedTailscaleAs": ["name"],
     "settingsDevicesRemoveAway": ["device", "state"],
@@ -189330,8 +190070,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDevicesStrandedAsUser": ["user"],
     "settingsDevicesStrandedThere": [],
     "settingsDevicesTailscaleAccount": ["account"],
+    "settingsDevicesTailscaleApp": [],
     "settingsDevicesTailscaleConsoleLink": [],
     "settingsDevicesTailscaleError": [],
+    "settingsDevicesTailscaleGap": ["device", "home"],
+    "settingsDevicesTailscaleGapHome": ["home"],
     "settingsDevicesTailscaleHttpsOff": [],
     "settingsDevicesTailscaleKeyExpiry": ["when"],
     "settingsDevicesTailscaleMagicDnsAndHttpsOff": [],
@@ -189342,6 +190085,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDevicesTailscaleOff": [],
     "settingsDevicesTailscaleOffPlace": ["place"],
     "settingsDevicesTailscaleOnPlace": ["place"],
+    "settingsDevicesTailscaleOtherTailnet": ["device", "home", "tailnet"],
+    "settingsDevicesTailscalePhoneInApp": [],
+    "settingsDevicesTailscalePhoneTurnOn": ["device"],
     "settingsDevicesTailscaleSignIn": [],
     "settingsDevicesTailscaleSignOut": [],
     "settingsDevicesTailscaleStarting": [],
@@ -190050,8 +190796,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsRunbooksExampleSkill": [],
     "settingsRunbooksFolder": [],
     "settingsRunbooksFolderHere": [],
-    "settingsDevicesTailscalePhoneInApp": [],
-    "settingsDevicesTailscalePhoneTurnOn": ["device"],
     "settingsRunbooksFolderRemote": ["computer"],
     "settingsRunbooksMakeYourOwn": [],
     "settingsRunbooksOpenFailed": [],
@@ -204967,6 +205711,55 @@ ${startersHtml()}`;
       strictObject({ kind: literal("never-ran") })
     ]).optional()
   });
+  const tailscaleStateSchema = _enum(["off", "starting", "needs-login", "running", "error"]);
+  strictObject({
+    nodeName: string().max(255).optional(),
+    dnsName: string().max(255).optional(),
+    loginName: string().max(255).optional(),
+    displayName: string().max(255).optional(),
+    tailscaleIP: string().max(64).optional()
+  });
+  const tailscaleStatusSchema = strictObject({
+    enabled: boolean(),
+    state: tailscaleStateSchema,
+    available: boolean(),
+    authUrl: string().max(2048).optional(),
+    account: string().max(255).optional(),
+    tailnet: string().max(255).optional(),
+    deviceName: string().max(255).optional(),
+    dnsName: string().max(255).optional(),
+    ips: array(string().max(64)).max(8),
+    keyExpiry: string().max(64).optional(),
+    magicDnsEnabled: boolean().optional(),
+    httpsEnabled: boolean().optional(),
+    certDomains: array(string().max(255)).max(8).optional(),
+    error: string().max(500).optional()
+  });
+  strictObject({
+    privateNetwork: boolean()
+  });
+  const phoneTailscaleSchema = strictObject({
+    inApp: boolean(),
+    privateNetwork: boolean()
+  });
+  strictObject({
+    deviceId: string().min(1).max(64),
+    status: tailscaleStatusSchema,
+    needsUpdate: literal(true).optional(),
+    /** It holds a private-network address of its own (`computer-private-network`). */
+    privateNetwork: literal(true).optional()
+  });
+  ({
+    "inf:tailscale:status": {
+      request: tuple([])
+    },
+    "inf:tailscale:set": {
+      request: tuple([strictObject({ enabled: boolean() })])
+    },
+    "inf:tailscale:logout": {
+      request: tuple([])
+    }
+  });
   const updateChannelSchema = _enum(["stable", "alpha"]);
   const updateWorkSchema = object({
     state: _enum(["saving", "resuming"]),
@@ -205082,7 +205875,7 @@ ${startersHtml()}`;
   strictObject({ deviceId: string().min(1).max(64) });
   const deviceKindSchema = _enum(["mac", "work", "view"]);
   const deviceRoleSchema = _enum(["view", "work"]);
-  const deviceSystemSchema = _enum(["macos", "linux", "windows", "ios"]);
+  const deviceSystemSchema = _enum(["macos", "linux", "windows", "ios", "android"]);
   const deviceChipSchema = _enum(["arm64", "x64"]);
   const PAIRING_LINK_PREFIX = "infinitary://join?";
   const KEY_TEXT_PATTERN = /^[A-Za-z0-9_-]{43}$/;
@@ -205355,6 +206148,14 @@ ${startersHtml()}`;
      * computer's built-in Tailscale device. Display-only; never decides admission.
      */
     tailscaleCaller: string().min(1).max(255).optional(),
+    /**
+     * A phone's own Tailscale, as it last said it while connected since this
+     * computer started (`phone-tailscale`; docs/devices.md, "Who is on
+     * Tailscale"); absent from a phone that has not said it, such as one on an
+     * older app, and from every other device. A view that does not list
+     * `phone-tailscale` is sent the list without it.
+     */
+    phoneTailscale: phoneTailscaleSchema.optional(),
     /** How many tasks run there now. */
     tasks: number().int().nonnegative().optional(),
     /** The projects whose Runs on names it. */
@@ -205613,6 +206414,12 @@ ${startersHtml()}`;
        * Integrations may cancel or reopen one attempt alone (docs/integrations.md).
        */
       signInAttempts: literal(true).optional(),
+      /**
+       * The first mate's computer takes the person's own app for an MCP
+       * server's sign-in (the `mcp-own-app` contract change), so Settings →
+       * Integrations offers its fields (docs/integrations.md, "An app of your own").
+       */
+      mcpOwnApps: literal(true).optional(),
       homeUsageTaskSort: literal(true).optional(),
       /**
        * What this Mac's cards ask of the first mate there, read from its latest
@@ -205675,55 +206482,6 @@ ${startersHtml()}`;
        * waits for an update there (docs/view.md, "A first mate on an older version").
        */
       devicesNeedUpdateThere: literal(true).optional(),
-  const tailscaleStateSchema = _enum(["off", "starting", "needs-login", "running", "error"]);
-  strictObject({
-    nodeName: string().max(255).optional(),
-    dnsName: string().max(255).optional(),
-    loginName: string().max(255).optional(),
-    displayName: string().max(255).optional(),
-    tailscaleIP: string().max(64).optional()
-  });
-  const tailscaleStatusSchema = strictObject({
-    enabled: boolean(),
-    state: tailscaleStateSchema,
-    available: boolean(),
-    authUrl: string().max(2048).optional(),
-    account: string().max(255).optional(),
-    tailnet: string().max(255).optional(),
-    deviceName: string().max(255).optional(),
-    dnsName: string().max(255).optional(),
-    ips: array(string().max(64)).max(8),
-    keyExpiry: string().max(64).optional(),
-    magicDnsEnabled: boolean().optional(),
-    httpsEnabled: boolean().optional(),
-    certDomains: array(string().max(255)).max(8).optional(),
-    error: string().max(500).optional()
-  });
-  strictObject({
-    privateNetwork: boolean()
-  });
-  const phoneTailscaleSchema = strictObject({
-    inApp: boolean(),
-    privateNetwork: boolean()
-  });
-  strictObject({
-    deviceId: string().min(1).max(64),
-    status: tailscaleStatusSchema,
-    needsUpdate: literal(true).optional(),
-    /** It holds a private-network address of its own (`computer-private-network`). */
-    privateNetwork: literal(true).optional()
-  });
-  ({
-    "inf:tailscale:status": {
-      request: tuple([])
-    },
-    "inf:tailscale:set": {
-      request: tuple([strictObject({ enabled: boolean() })])
-    },
-    "inf:tailscale:logout": {
-      request: tuple([])
-    }
-  });
       /**
        * The first mate there does not answer Settings -> Secrets from a view
        * (the `secrets-from-a-view` contract change), so Secrets says to update
@@ -206112,14 +206870,6 @@ ${startersHtml()}`;
     strictObject({
       asks: literal("leave"),
       address: string().min(1).max(255),
-    /**
-     * A phone's own Tailscale, as it last said it while connected since this
-     * computer started (`phone-tailscale`; docs/devices.md, "Who is on
-     * Tailscale"); absent from a phone that has not said it, such as one on an
-     * older app, and from every other device. A view that does not list
-     * `phone-tailscale` is sent the list without it.
-     */
-    phoneTailscale: phoneTailscaleSchema.optional(),
       name: string().min(1).max(255).optional()
     }),
     remoteLoginConfirmQuestionSchema,
@@ -206276,6 +207026,12 @@ ${startersHtml()}`;
     /** The held members, then the fix, each with its commit at `head`. */
     members: array(batchMemberSchema),
     at: number(),
+    /**
+     * When the app last pushed `head` to the batch's branch, so a reading where no check
+     * ran counts as no checks only a minute later (`batchRunsNoChecks`). Absent on a run
+     * saved before it was kept: `at` stands in.
+     */
+    pushed: number().optional(),
     /** The checks that failed at `head` as last read; gone once they read otherwise. */
     failed: array(string()).optional(),
     /** Whether checks at `head` last read green (including a declared pass); gone when red, pending or replaced. */
@@ -206335,6 +207091,13 @@ ${startersHtml()}`;
     /** Empty once every member was withdrawn: the pull request is then closed. */
     members: array(batchMemberSchema),
     since: number(),
+    /**
+     * When the app last pushed `head` or the host confirmed the batch's pull request, whichever
+     * is later, so a reading where no check ran counts as no checks only a minute later
+     * (`batchRunsNoChecks`). Absent on a batch saved before it was kept: the first pass that
+     * reads no check started there keeps its own time, so that batch too waits its minute.
+     */
+    pushed: number().optional(),
     hold: batchHoldSchema.optional(),
     /**
      * The version the host's own merge queue took (docs/forge.md, "The host's
@@ -211325,7 +212088,7 @@ ${startersHtml()}`;
     window: literal(true).optional(),
     /**
      * The system the device runs (docs/devices.md, "What a device is").
-     * A phone (`ios`) joins as a `view` whichever link it used, so it is never
+     * A phone (`ios` or `android`) joins as a `view` whichever link it used, so it is never
      * a computer that runs work (docs/devices.md, "Joining").
      */
     system: deviceSystemSchema.optional(),
@@ -214663,6 +215426,12 @@ ${startersHtml()}`;
   function phoneReads(ask) {
     const listeners2 = /* @__PURE__ */ new Map();
     const resyncs = /* @__PURE__ */ new Set();
+    function onResync(listener) {
+      resyncs.add(listener);
+      return () => {
+        resyncs.delete(listener);
+      };
+    }
     function listen(channel, listener) {
       let set = listeners2.get(channel);
       if (!set) {
@@ -214734,12 +215503,7 @@ ${startersHtml()}`;
       },
       onEvent: (listener) => listen("inf:event", (payload) => listener(payload)),
       onPush: (channel, listener) => listen(channel, listener),
-      onResync: (listener) => {
-        resyncs.add(listener);
-        return () => {
-          resyncs.delete(listener);
-        };
-      }
+      onResync
     };
     return {
       executor: new ReadExecutor(readApi),
@@ -214749,7 +215513,8 @@ ${startersHtml()}`;
       },
       resync() {
         for (const listener of [...resyncs]) listener();
-      }
+      },
+      onResync
     };
   }
   function phonePressRule() {

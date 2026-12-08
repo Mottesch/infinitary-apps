@@ -2455,10 +2455,20 @@
     <string name="integrationsMcpGrantUpdateView">حدّث التطبيق الذي يعرض الإعدادات قبل منح الموافقة على أمر MCP محلي.</string>
     <string name="integrationsMcpNameTooLong">يمكن أن يصل طول الاسم إلى %1$s حرفًا على الأكثر.</string>
     <string name="integrationsMcpNeedsSignIn">يحتاج إلى تسجيل الدخول مجددًا</string>
+    <string name="integrationsMcpNoRegistration">لا يسمح %1$s لـ Infinitary بتسجيل نفسه لتسجيل الدخول. سجّل تطبيقًا خاصًا بك هناك، ثم اتصل بمعرّفه من خلال «استخدم تطبيقًا خاصًا بك» في نموذج خادم MCP.</string>
     <string name="integrationsMcpOfferBody">يطلب %1$s تسجيل الدخول، وتُجريه في متصفحك. بعدها تسألك أدواته في بطاقة حتى تختار «مسموح دائمًا».</string>
     <string name="integrationsMcpOfferButton">فتح التكاملات</string>
     <string name="integrationsMcpOfferNotNow">ليس الآن</string>
     <string name="integrationsMcpOfferOpen">افتح التكاملات: نموذج خادم MCP معبّأ، والاتصال يفتح صفحة تسجيل الدخول.</string>
+    <string name="integrationsMcpOwnApp">استخدم تطبيقًا خاصًا بك</string>
+    <string name="integrationsMcpOwnAppCopied">نُسخ</string>
+    <string name="integrationsMcpOwnAppCopy">نسخ</string>
+    <string name="integrationsMcpOwnAppHint">لخادم لا يسمح لأي تطبيق بتسجيل نفسه. سجّل تطبيقًا هناك بعنوان العودة هذا، ثم أدخل معرّفه، وسرّه إن كان له سر. يحفظ Infinitary السر في الأسرار.</string>
+    <string name="integrationsMcpOwnAppId">معرّف التطبيق</string>
+    <string name="integrationsMcpOwnAppOtherSite">صفحة تسجيل الدخول لـ %1$s على %2$s، لكن مستنداته ترسل رمز تطبيقك وسرّه إلى %3$s، وهو موقع آخر. لا يستخدم Infinitary تطبيقًا خاصًا بك مع تسجيل دخول موزّع على أكثر من موقع.</string>
+    <string name="integrationsMcpOwnAppReturn">عنوان العودة</string>
+    <string name="integrationsMcpOwnAppSecret">سر التطبيق، إن كان له سر</string>
+    <string name="integrationsMcpRegistrationRejected">لم يسمح %1$s لـ Infinitary بتسجيل نفسه لتسجيل الدخول (الحالة %2$s). قد يحتاج إلى تطبيق خاص بك: سجّل تطبيقًا هناك، ثم اتصل بمعرّفه من خلال «استخدم تطبيقًا خاصًا بك» في نموذج خادم MCP.</string>
     <string name="integrationsMcpRenewOperation">تجديد تسجيل الدخول إلى %1$s لتبقى أدواته تعمل</string>
     <string name="integrationsMcpRenewReason">يجدد Infinitary تسجيل دخولك إلى %1$s لتبقى أدواته تعمل.</string>
     <string name="integrationsMcpRenewResult">مفتاح وصول جديد إلى %1$s، محفوظ في ذاكرة التطبيق فقط</string>
@@ -2466,6 +2476,9 @@
     <string name="integrationsMcpRevokeReason">يطلب Infinitary من %1$s نسيان تسجيل الدخول الذي أزلته.</string>
     <string name="integrationsMcpRevokeResult">لا يُحفظ شيء: ينتهي تسجيل الدخول هناك</string>
     <string name="integrationsMcpRunsTooLong">يمكن أن يصل طول ما يشغّله إلى %1$s حرفًا على الأكثر.</string>
+    <string name="integrationsMcpSignInOperation">إكمال تسجيل الدخول إلى %1$s بسر تطبيقك</string>
+    <string name="integrationsMcpSignInReason">يكمل Infinitary تسجيل دخولك إلى %1$s بسر تطبيقك.</string>
+    <string name="integrationsMcpSignInResult">تسجيل دخول إلى %1$s، مفتاحه الدائم محفوظ في الأسرار</string>
     <string name="integrationsPlaceChanges">أي إضافة أو تغيير في %1$s</string>
     <string name="integrationsPlaceRemovals">أي حذف في %1$s</string>
     <string name="integrationsSignInAgain">فتح الصفحة مرة أخرى</string>
@@ -3607,6 +3620,8 @@
     <string name="phonePairLinkSpent">لم يعد هذا الرابط يعمل. أنشئ رابطًا جديدًا في «الأجهزة» على حاسوب Mac.</string>
     <string name="phonePairRefused">تعذّر على حاسوب Mac إضافة هذا الهاتف. أنشئ رابطًا جديدًا في «الأجهزة» وحاول مجددًا.</string>
     <string name="phonePairUpdateMac">حدّث Infinitary على حاسوب Mac قبل ضم هذا الهاتف.</string>
+    <string name="phonePanelFileMismatch">الملف الذي وصل لا يطابق ما احتفظت به هذه اللوحة. أعد المحاولة.</string>
+    <string name="phonePanelFileWaiting">في انتظار حاسوبك</string>
     <string name="phonePanelIntegrity">لم يطابق أحد ملفاتها ما قال الحاسوب إنه يحويه، لذا لم تُشغَّل.</string>
     <string name="phonePanelNotServed">لم يرسل الحاسوب الذي يقيم عليه نائب القبطان ملفاتها.</string>
     <string name="phonePanelUnreadable">تعذّرت قراءة ملفاتها.</string>
@@ -5474,10 +5489,13 @@
     <string name="settingsDevicesMapMode">الخريطة</string>
     <string name="settingsDevicesMapNext">التالي</string>
     <string name="settingsDevicesMapNoNewWork">متصل · لا يقبل عملاً جديدًا</string>
+    <string name="settingsDevicesMapNoTailscale">بلا Tailscale</string>
     <string name="settingsDevicesMapPage">%1$s من %2$s</string>
     <string name="settingsDevicesMapPrevious">السابق</string>
     <string name="settingsDevicesMapReconnectingSsh">جارٍ إعادة الاتصال عبر SSH</string>
     <string name="settingsDevicesMapRestarting">جارٍ إعادة التشغيل</string>
+    <string name="settingsDevicesMapSigningIn">جارٍ تسجيل الدخول</string>
+    <string name="settingsDevicesMapTailscaleCount">%1$s من أصل %2$s على Tailscale</string>
     <string name="settingsDevicesMapTrying">جارٍ الاتصال</string>
     <string name="settingsDevicesMapUpdating">جارٍ التحديث</string>
     <string name="settingsDevicesMapWaitingForWork">بانتظار رد العمل</string>
@@ -5521,7 +5539,9 @@
     <string name="settingsDevicesPanelCopyLink">نسخ الرابط</string>
     <string name="settingsDevicesPanelLinkLabel">رابط جديد</string>
     <string name="settingsDevicesPanelPhoneAppScan">امسح هذا الرمز بكاميرا هاتفك للحصول على Infinitary من App Store.</string>
+    <string name="settingsDevicesPanelPhoneAppScanStores">امسح رمزًا بكاميرا هاتفك للحصول على Infinitary: من App Store لـ iPhone أو iPad، ومن Google Play لهاتف Android.</string>
     <string name="settingsDevicesPanelPhoneAppStore">احصل على Infinitary لـ iPhone وiPad من App Store.</string>
+    <string name="settingsDevicesPanelPhoneGooglePlay">احصل على Infinitary لهواتف Android من Google Play.</string>
     <string name="settingsDevicesPanelPhoneHaveApp">لدي التطبيق</string>
     <string name="settingsDevicesPanelPhoneLabel">رابط جديد · هاتف</string>
     <string name="settingsDevicesPanelPhoneStepApp">احصل على التطبيق</string>
@@ -5533,6 +5553,7 @@
     <string name="settingsDevicesPanelUserCommandSwitchBack">عُد عندما يظهر أنه انضم.</string>
     <string name="settingsDevicesPhoneAppCodeLabel">امسح هذا الرمز بكاميرا هاتفك لفتح Infinitary على App Store</string>
     <string name="settingsDevicesPhoneCodeLabel">امسح هذا الرمز داخل Infinitary على هاتفك</string>
+    <string name="settingsDevicesPhonePlayCodeLabel">امسح هذا الرمز بكاميرا هاتفك لفتح Infinitary على Google Play</string>
     <string name="settingsDevicesPreferredAddress">العنوان المفضل</string>
     <string name="settingsDevicesReachedTailscaleAs">متصل عبر Tailscale باسم %1$s</string>
     <string name="settingsDevicesRemoveAway">إزالة %1$s؟ حالته: %2$s.</string>
@@ -5653,8 +5674,11 @@
     <string name="settingsDevicesStrandedAsUser">لا يزال يبحث عن هذا الحاسوب في عنوانه القديم. أمر جديد يُشغَّل باسم %1$s يعيده.</string>
     <string name="settingsDevicesStrandedThere">لا يزال يبحث عن هذا الحاسوب في عنوانه القديم. أمر جديد يُشغَّل هناك يعيده.</string>
     <string name="settingsDevicesTailscaleAccount">الحساب: %1$s</string>
+    <string name="settingsDevicesTailscaleApp">على Tailscale عبر تطبيق Tailscale. لا حاجة إلى Tailscale المدمج هناك.</string>
     <string name="settingsDevicesTailscaleConsoleLink">فتح إعدادات DNS في Tailscale</string>
     <string name="settingsDevicesTailscaleError">تعذّر اتصال Tailscale. جرّب إيقافه وتشغيله مجدداً.</string>
+    <string name="settingsDevicesTailscaleGap">ليس على Tailscale. من شبكة أخرى، لا يصل %1$s إلى %2$s.</string>
+    <string name="settingsDevicesTailscaleGapHome">ليس على Tailscale. من شبكة أخرى، لا تصل أجهزتك الأخرى إلى %1$s.</string>
     <string name="settingsDevicesTailscaleHttpsOff">شهادات HTTPS متوقفة في شبكة Tailscale الخاصة بك.</string>
     <string name="settingsDevicesTailscaleKeyExpiry">تنتهي صلاحية المفتاح في %1$s</string>
     <string name="settingsDevicesTailscaleMagicDnsAndHttpsOff">MagicDNS وشهادات HTTPS متوقفة في شبكة Tailscale الخاصة بك.</string>
@@ -5665,6 +5689,9 @@
     <string name="settingsDevicesTailscaleOff">متوقف. اربط هذا الحاسوب مباشرةً بشبكة Tailscale من داخل Infinitary.</string>
     <string name="settingsDevicesTailscaleOffPlace">متوقف. اربط %1$s مباشرةً بشبكة Tailscale من داخل Infinitary.</string>
     <string name="settingsDevicesTailscaleOnPlace">Tailscale على %1$s</string>
+    <string name="settingsDevicesTailscaleOtherTailnet">على شبكة Tailscale أخرى، %3$s. من شبكة أخرى، لا يصل %1$s إلى %2$s.</string>
+    <string name="settingsDevicesTailscalePhoneInApp">على Tailscale داخل Infinitary.</string>
+    <string name="settingsDevicesTailscalePhoneTurnOn">شغّله في Infinitary على %1$s، ضمن الإعدادات، الأجهزة.</string>
     <string name="settingsDevicesTailscaleSignIn">تسجيل الدخول إلى Tailscale</string>
     <string name="settingsDevicesTailscaleSignOut">تسجيل الخروج</string>
     <string name="settingsDevicesTailscaleStarting">جارٍ تشغيل Tailscale…</string>
@@ -5689,8 +5716,6 @@
         <item quantity="two">تنتظر مهمتاه حتى يعود.</item>
         <item quantity="few">تنتظر %1$s مهام حتى يعود.</item>
         <item quantity="many">تنتظر %1$s مهمةً حتى يعود.</item>
-    <string name="settingsDevicesTailscalePhoneInApp">على Tailscale داخل Infinitary.</string>
-    <string name="settingsDevicesTailscalePhoneTurnOn">شغّله في Infinitary على %1$s، ضمن الإعدادات، الأجهزة.</string>
         <item quantity="other">تنتظر %1$s مهمة حتى يعود.</item>
     </plurals>
     <string name="settingsDevicesThisComputerAlone">هذا الحاسوب</string>

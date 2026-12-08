@@ -2100,10 +2100,20 @@
     <string name="integrationsMcpGrantUpdateView">Hãy cập nhật ứng dụng đang hiển thị Cài đặt trước khi phê duyệt một lệnh MCP cục bộ.</string>
     <string name="integrationsMcpNameTooLong">Tên có thể dài tối đa %1$s ký tự.</string>
     <string name="integrationsMcpNeedsSignIn">cần đăng nhập lại</string>
+    <string name="integrationsMcpNoRegistration">%1$s không cho Infinitary tự đăng ký để đăng nhập. Hãy đăng ký một ứng dụng của riêng bạn ở đó, rồi kết nối bằng ID của nó trong “Dùng ứng dụng của riêng bạn” ở biểu mẫu máy chủ MCP.</string>
     <string name="integrationsMcpOfferBody">%1$s yêu cầu đăng nhập, và bạn sẽ thực hiện trong trình duyệt. Các công cụ của kết nối sau đó sẽ hỏi bạn trên thẻ cho đến khi bạn chọn Luôn cho phép.</string>
     <string name="integrationsMcpOfferButton">Mở Tích hợp</string>
     <string name="integrationsMcpOfferNotNow">Để sau</string>
     <string name="integrationsMcpOfferOpen">Mở Tích hợp: biểu mẫu máy chủ MCP đã được điền sẵn, và việc kết nối sẽ mở trang đăng nhập.</string>
+    <string name="integrationsMcpOwnApp">Dùng ứng dụng của riêng bạn</string>
+    <string name="integrationsMcpOwnAppCopied">Đã sao chép</string>
+    <string name="integrationsMcpOwnAppCopy">Sao chép</string>
+    <string name="integrationsMcpOwnAppHint">Dành cho máy chủ không cho ứng dụng nào tự đăng ký. Hãy đăng ký một ứng dụng ở đó với địa chỉ quay lại này, rồi nhập ID của nó, và mã bí mật nếu có. Infinitary giữ mã bí mật trong Bí mật.</string>
+    <string name="integrationsMcpOwnAppId">ID ứng dụng</string>
+    <string name="integrationsMcpOwnAppOtherSite">Trang đăng nhập của %1$s ở %2$s, nhưng tài liệu của nó gửi mã và bí mật của ứng dụng bạn tới %3$s, một trang khác. Infinitary không dùng ứng dụng của riêng bạn với một lần đăng nhập trải trên nhiều trang.</string>
+    <string name="integrationsMcpOwnAppReturn">Địa chỉ quay lại</string>
+    <string name="integrationsMcpOwnAppSecret">Mã bí mật của ứng dụng, nếu có</string>
+    <string name="integrationsMcpRegistrationRejected">%1$s đã không cho Infinitary tự đăng ký để đăng nhập (trạng thái %2$s). Có thể nó cần một ứng dụng của riêng bạn: hãy đăng ký một ứng dụng ở đó, rồi kết nối bằng ID của nó trong “Dùng ứng dụng của riêng bạn” ở biểu mẫu máy chủ MCP.</string>
     <string name="integrationsMcpRenewOperation">Gia hạn đăng nhập %1$s để các công cụ tiếp tục hoạt động</string>
     <string name="integrationsMcpRenewReason">Infinitary gia hạn đăng nhập %1$s của bạn để các công cụ tiếp tục hoạt động.</string>
     <string name="integrationsMcpRenewResult">Một khóa truy cập %1$s mới, chỉ giữ trong bộ nhớ của ứng dụng</string>
@@ -2111,6 +2121,9 @@
     <string name="integrationsMcpRevokeReason">Infinitary báo %1$s quên đăng nhập bạn đã gỡ bỏ.</string>
     <string name="integrationsMcpRevokeResult">Không giữ lại gì: đăng nhập kết thúc tại đó</string>
     <string name="integrationsMcpRunsTooLong">Nội dung lệnh chạy có thể dài tối đa %1$s ký tự.</string>
+    <string name="integrationsMcpSignInOperation">Hoàn tất đăng nhập %1$s bằng mã bí mật của ứng dụng bạn</string>
+    <string name="integrationsMcpSignInReason">Infinitary hoàn tất đăng nhập %1$s của bạn bằng mã bí mật của ứng dụng bạn.</string>
+    <string name="integrationsMcpSignInResult">Một đăng nhập %1$s, khóa lâu dài giữ trong Bí mật</string>
     <string name="integrationsPlaceChanges">Mọi thao tác thêm hoặc thay đổi trong %1$s</string>
     <string name="integrationsPlaceRemovals">Mọi thao tác xóa trong %1$s</string>
     <string name="integrationsSignInAgain">Mở lại trang</string>
@@ -3077,6 +3090,8 @@
     <string name="phonePairLinkSpent">Liên kết này không còn hiệu lực. Hãy tạo liên kết mới trong mục Thiết bị trên máy Mac của bạn.</string>
     <string name="phonePairRefused">Máy Mac của bạn không thể thêm điện thoại này. Hãy tạo liên kết mới trong mục Thiết bị và thử lại.</string>
     <string name="phonePairUpdateMac">Hãy cập nhật Infinitary trên máy Mac trước khi tham gia bằng điện thoại này.</string>
+    <string name="phonePanelFileMismatch">Tệp vừa nhận không khớp với những gì bảng này đã giữ. Hãy thử lại.</string>
+    <string name="phonePanelFileWaiting">Đang chờ máy tính của bạn</string>
     <string name="phonePanelIntegrity">Một tệp của bảng không khớp với thông tin máy tính cung cấp, nên bảng không được chạy.</string>
     <string name="phonePanelNotServed">Máy tính nơi thuyền phó của bạn đang chạy đã không gửi các tệp của bảng.</string>
     <string name="phonePanelUnreadable">Không thể đọc các tệp của bảng.</string>
@@ -4634,10 +4649,13 @@
     <string name="settingsDevicesMapMode">Sơ đồ</string>
     <string name="settingsDevicesMapNext">Tiếp</string>
     <string name="settingsDevicesMapNoNewWork">Đã kết nối · không nhận việc mới</string>
+    <string name="settingsDevicesMapNoTailscale">Không có Tailscale</string>
     <string name="settingsDevicesMapPage">%1$s trên %2$s</string>
     <string name="settingsDevicesMapPrevious">Trước</string>
     <string name="settingsDevicesMapReconnectingSsh">Đang kết nối lại qua SSH</string>
     <string name="settingsDevicesMapRestarting">Đang khởi động lại</string>
+    <string name="settingsDevicesMapSigningIn">Đang đăng nhập</string>
+    <string name="settingsDevicesMapTailscaleCount">%1$s trên %2$s dùng Tailscale</string>
     <string name="settingsDevicesMapTrying">Đang kết nối</string>
     <string name="settingsDevicesMapUpdating">Đang cập nhật</string>
     <string name="settingsDevicesMapWaitingForWork">Đang chờ phần chạy việc phản hồi</string>
@@ -4681,7 +4699,9 @@
     <string name="settingsDevicesPanelCopyLink">Sao chép liên kết</string>
     <string name="settingsDevicesPanelLinkLabel">Liên kết mới</string>
     <string name="settingsDevicesPanelPhoneAppScan">Quét mã này bằng camera điện thoại để tải Infinitary từ App Store.</string>
+    <string name="settingsDevicesPanelPhoneAppScanStores">Quét một mã bằng camera điện thoại để tải Infinitary: App Store cho iPhone hoặc iPad, Google Play cho điện thoại Android.</string>
     <string name="settingsDevicesPanelPhoneAppStore">Tải Infinitary cho iPhone và iPad trên App Store.</string>
+    <string name="settingsDevicesPanelPhoneGooglePlay">Tải Infinitary cho điện thoại Android trên Google Play.</string>
     <string name="settingsDevicesPanelPhoneHaveApp">Tôi đã có ứng dụng</string>
     <string name="settingsDevicesPanelPhoneLabel">Liên kết mới · một điện thoại</string>
     <string name="settingsDevicesPanelPhoneStepApp">Tải ứng dụng</string>
@@ -4693,6 +4713,7 @@
     <string name="settingsDevicesPanelUserCommandSwitchBack">Chuyển lại khi màn hình báo đã tham gia.</string>
     <string name="settingsDevicesPhoneAppCodeLabel">Quét mã này bằng camera điện thoại để mở Infinitary trên App Store</string>
     <string name="settingsDevicesPhoneCodeLabel">Quét mã này bên trong Infinitary trên điện thoại của bạn</string>
+    <string name="settingsDevicesPhonePlayCodeLabel">Quét mã này bằng camera điện thoại để mở Infinitary trên Google Play</string>
     <string name="settingsDevicesPreferredAddress">Địa chỉ ưu tiên</string>
     <string name="settingsDevicesReachedTailscaleAs">đã kết nối qua Tailscale với tên %1$s</string>
     <string name="settingsDevicesRemoveAway">Gỡ bỏ %1$s? Máy hiện %2$s.</string>
@@ -4793,8 +4814,11 @@
     <string name="settingsDevicesStrandedAsUser">Máy vẫn đang tìm máy tính này ở địa chỉ cũ. Chạy một lệnh mới dưới tên người dùng %1$s sẽ đưa nó trở lại.</string>
     <string name="settingsDevicesStrandedThere">Máy vẫn đang tìm máy tính này ở địa chỉ cũ. Chạy một lệnh mới ở đó sẽ đưa nó trở lại.</string>
     <string name="settingsDevicesTailscaleAccount">Tài khoản: %1$s</string>
+    <string name="settingsDevicesTailscaleApp">Đang dùng Tailscale qua ứng dụng Tailscale. Không cần Tailscale tích hợp ở đó.</string>
     <string name="settingsDevicesTailscaleConsoleLink">Mở cài đặt DNS của Tailscale</string>
     <string name="settingsDevicesTailscaleError">Tailscale không thể kết nối. Hãy thử tắt rồi bật lại.</string>
+    <string name="settingsDevicesTailscaleGap">Chưa dùng Tailscale. Ở mạng khác, %1$s không thể kết nối tới %2$s.</string>
+    <string name="settingsDevicesTailscaleGapHome">Chưa dùng Tailscale. Ở mạng khác, các thiết bị khác của bạn không thể kết nối tới %1$s.</string>
     <string name="settingsDevicesTailscaleHttpsOff">Chứng chỉ HTTPS đang tắt trong mạng Tailscale của bạn.</string>
     <string name="settingsDevicesTailscaleKeyExpiry">Khóa hết hạn vào %1$s</string>
     <string name="settingsDevicesTailscaleMagicDnsAndHttpsOff">MagicDNS và chứng chỉ HTTPS đang tắt trong mạng Tailscale của bạn.</string>
@@ -4805,6 +4829,9 @@
     <string name="settingsDevicesTailscaleOff">Đang tắt. Tham gia máy tính này trực tiếp vào mạng Tailscale của bạn từ Infinitary.</string>
     <string name="settingsDevicesTailscaleOffPlace">Đang tắt. Tham gia %1$s trực tiếp vào mạng Tailscale của bạn từ Infinitary.</string>
     <string name="settingsDevicesTailscaleOnPlace">Tailscale trên %1$s</string>
+    <string name="settingsDevicesTailscaleOtherTailnet">Đang ở mạng Tailscale khác, %3$s. Ở mạng khác, %1$s không thể kết nối tới %2$s.</string>
+    <string name="settingsDevicesTailscalePhoneInApp">Đang dùng Tailscale trong Infinitary.</string>
+    <string name="settingsDevicesTailscalePhoneTurnOn">Hãy bật trong Infinitary trên %1$s, ở Cài đặt, Thiết bị.</string>
     <string name="settingsDevicesTailscaleSignIn">Đăng nhập Tailscale</string>
     <string name="settingsDevicesTailscaleSignOut">Đăng xuất</string>
     <string name="settingsDevicesTailscaleStarting">Đang khởi động Tailscale…</string>
@@ -4829,8 +4856,6 @@
     <string name="settingsDevicesUpdate">Cập nhật</string>
     <string name="settingsDevicesUpdateFailed">Không thể cập nhật Infinitary ở đó.</string>
     <string name="settingsDevicesVersionMark">Infinitary %1$s</string>
-    <string name="settingsDevicesTailscalePhoneInApp">Đang dùng Tailscale trong Infinitary.</string>
-    <string name="settingsDevicesTailscalePhoneTurnOn">Hãy bật trong Infinitary trên %1$s, ở Cài đặt, Thiết bị.</string>
     <plurals name="settingsDevicesWayCount">
         <item quantity="other">%1$s máy tính</item>
     </plurals>

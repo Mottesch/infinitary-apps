@@ -1955,10 +1955,20 @@ integrationsMcpGrantStale
 integrationsMcpGrantUpdateView		
 integrationsMcpNameTooLong	max	
 integrationsMcpNeedsSignIn		
+integrationsMcpNoRegistration	name	
 integrationsMcpOfferBody	name	
 integrationsMcpOfferButton		
 integrationsMcpOfferNotNow		
 integrationsMcpOfferOpen		
+integrationsMcpOwnApp		
+integrationsMcpOwnAppCopied		
+integrationsMcpOwnAppCopy		
+integrationsMcpOwnAppHint		
+integrationsMcpOwnAppId		
+integrationsMcpOwnAppOtherSite	name,page,token	
+integrationsMcpOwnAppReturn		
+integrationsMcpOwnAppSecret		
+integrationsMcpRegistrationRejected	name,status	
 integrationsMcpRenewOperation	name	
 integrationsMcpRenewReason	name	
 integrationsMcpRenewResult	name	
@@ -1966,6 +1976,9 @@ integrationsMcpRevokeOperation	name
 integrationsMcpRevokeReason	name	
 integrationsMcpRevokeResult		
 integrationsMcpRunsTooLong	max	
+integrationsMcpSignInOperation	name	
+integrationsMcpSignInReason	name	
+integrationsMcpSignInResult	name	
 integrationsPlaceChanges	project	
 integrationsPlaceRemovals	project	
 integrationsSignInAgain		
@@ -2862,6 +2875,8 @@ phoneNoticeReply
 phonePairLinkSpent		
 phonePairRefused		
 phonePairUpdateMac		
+phonePanelFileMismatch		
+phonePanelFileWaiting		
 phonePanelIntegrity		
 phonePanelNotServed		
 phonePanelUnreadable		
@@ -4295,10 +4310,13 @@ settingsDevicesMapLive
 settingsDevicesMapMode		
 settingsDevicesMapNext		
 settingsDevicesMapNoNewWork		
+settingsDevicesMapNoTailscale		
 settingsDevicesMapPage	page,total	
 settingsDevicesMapPrevious		
 settingsDevicesMapReconnectingSsh		
 settingsDevicesMapRestarting		
+settingsDevicesMapSigningIn		
+settingsDevicesMapTailscaleCount	count,total	
 settingsDevicesMapTrying		
 settingsDevicesMapUpdating		
 settingsDevicesMapWaitingForWork		
@@ -4342,7 +4360,9 @@ settingsDevicesPanelCopyCommand
 settingsDevicesPanelCopyLink		
 settingsDevicesPanelLinkLabel		
 settingsDevicesPanelPhoneAppScan		
+settingsDevicesPanelPhoneAppScanStores		
 settingsDevicesPanelPhoneAppStore		
+settingsDevicesPanelPhoneGooglePlay		
 settingsDevicesPanelPhoneHaveApp		
 settingsDevicesPanelPhoneLabel		
 settingsDevicesPanelPhoneStepApp		
@@ -4354,6 +4374,7 @@ settingsDevicesPanelUserCommandLogInWindows
 settingsDevicesPanelUserCommandSwitchBack		
 settingsDevicesPhoneAppCodeLabel		
 settingsDevicesPhoneCodeLabel		
+settingsDevicesPhonePlayCodeLabel		
 settingsDevicesPreferredAddress		
 settingsDevicesReachedTailscaleAs	name	
 settingsDevicesRemoveAway	device,state	
@@ -4446,8 +4467,11 @@ settingsDevicesStopIt
 settingsDevicesStrandedAsUser	user	
 settingsDevicesStrandedThere		
 settingsDevicesTailscaleAccount	account	
+settingsDevicesTailscaleApp		
 settingsDevicesTailscaleConsoleLink		
 settingsDevicesTailscaleError		
+settingsDevicesTailscaleGap	device,home	
+settingsDevicesTailscaleGapHome	home	
 settingsDevicesTailscaleHttpsOff		
 settingsDevicesTailscaleKeyExpiry	when	
 settingsDevicesTailscaleMagicDnsAndHttpsOff		
@@ -4458,6 +4482,9 @@ settingsDevicesTailscaleNeedsUpdatePlace	place
 settingsDevicesTailscaleOff		
 settingsDevicesTailscaleOffPlace	place	
 settingsDevicesTailscaleOnPlace	place	
+settingsDevicesTailscaleOtherTailnet	device,home,tailnet	
+settingsDevicesTailscalePhoneInApp		
+settingsDevicesTailscalePhoneTurnOn	device	
 settingsDevicesTailscaleSignIn		
 settingsDevicesTailscaleSignOut		
 settingsDevicesTailscaleStarting		
@@ -4482,8 +4509,6 @@ settingsDevicesWayCount	count	count
 settingsDevicesWaysCopyCommand		
 settingsDevicesWaysCopyLink		
 settingsDevicesWaysFoot		
-settingsDevicesTailscalePhoneInApp		
-settingsDevicesTailscalePhoneTurnOn	device	
 settingsDevicesWaysInternet		
 settingsDevicesWaysInternetLine		
 settingsDevicesWaysLabel		
