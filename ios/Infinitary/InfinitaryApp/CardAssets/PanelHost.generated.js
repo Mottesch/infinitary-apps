@@ -106454,6 +106454,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `그 주소를 시도하지 못했어요. 다시 시도해 주세요.`;
       case "pt-BR":
         return `Não foi possível tentar esse endereço. Tente de novo.`;
+      case "ru":
+        return `Не удалось проверить этот адрес. Попробуйте ещё раз.`;
       case "vi":
         return `Không thể thử địa chỉ đó. Vui lòng thử lại.`;
       case "zh-Hans":
@@ -106485,6 +106487,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `호스트만 입력하면 포트 ${port}로 연결해요. ${name}이 그곳에서 자신의 키로 응답할 때만 이 컴퓨터가 주소를 저장해요.`;
       case "pt-BR":
         return `Um host sozinho é discado na porta ${port}. Este computador guarda o endereço só se ${name} responder lá com a própria chave.`;
+      case "ru":
+        return `Если указан только хост, используется порт ${port}. Этот компьютер сохранит адрес, только если ${name} ответит там своим собственным ключом.`;
       case "vi":
         return `Chỉ có máy chủ thì sẽ gọi ở cổng ${port}. Máy tính này chỉ giữ địa chỉ nếu ${name} trả lời ở đó bằng khóa của chính nó.`;
       case "zh-Hans":
@@ -106515,6 +106519,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${name}의 주소`;
       case "pt-BR":
         return `Endereço de ${name}`;
+      case "ru":
+        return `Адрес компьютера ${name}`;
       case "vi":
         return `Địa chỉ của ${name}`;
       case "zh-Hans":
@@ -106545,6 +106551,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${address}에서 아무것도 응답하지 않았어요. 아무것도 저장하지 않았어요.`;
       case "pt-BR":
         return `Nada respondeu em ${address}. Nada foi guardado.`;
+      case "ru":
+        return `По адресу ${address} никто не ответил. Ничего не сохранено.`;
       case "vi":
         return `Không có gì trả lời ở ${address}. Không giữ lại gì.`;
       case "zh-Hans":
@@ -106575,6 +106583,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `이 컴퓨터는 ${name}의 SSH로만 연결하므로 다른 주소는 도움이 되지 않아요.`;
       case "pt-BR":
         return `Este computador alcança ${name} só pelo SSH dele, então outro endereço não ajuda.`;
+      case "ru":
+        return `Этот компьютер связывается с ${name} только через его SSH, поэтому другой адрес не поможет.`;
       case "vi":
         return `Máy tính này chỉ kết nối ${name} qua SSH của nó, nên một địa chỉ khác không giúp được.`;
       case "zh-Hans":
@@ -106604,6 +106614,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `주소가 아니에요. 192.168.1.20 같은 호스트나 호스트:포트를 입력하세요.`;
       case "pt-BR":
         return `Isso não é um endereço. Digite um host, como 192.168.1.20, ou host:porta.`;
+      case "ru":
+        return `Это не адрес. Введите хост, например 192.168.1.20, или хост:порт.`;
       case "vi":
         return `Đó không phải là địa chỉ. Hãy nhập một máy chủ, chẳng hạn 192.168.1.20, hoặc máy chủ:cổng.`;
       case "zh-Hans":
@@ -106634,6 +106646,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `다른 주소로 ${name}에 연결`;
       case "pt-BR":
         return `Alcançar ${name} em outro endereço`;
+      case "ru":
+        return `Связаться с ${name} по другому адресу`;
       case "vi":
         return `Kết nối ${name} ở địa chỉ khác`;
       case "zh-Hans":
@@ -106665,6 +106679,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${address}에서 ${name}이 아닌 다른 컴퓨터가 응답했어요. 아무것도 저장하지 않았어요.`;
       case "pt-BR":
         return `Outro computador respondeu em ${address}, não ${name}. Nada foi guardado.`;
+      case "ru":
+        return `По адресу ${address} ответил другой компьютер, а не ${name}. Ничего не сохранено.`;
       case "vi":
         return `Một máy tính khác đã trả lời ở ${address}, không phải ${name}. Không giữ lại gì.`;
       case "zh-Hans":
@@ -106694,6 +106710,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `호스트 또는 호스트:포트`;
       case "pt-BR":
         return `host ou host:porta`;
+      case "ru":
+        return `хост или хост:порт`;
       case "vi":
         return `máy chủ hoặc máy chủ:cổng`;
       case "zh-Hans":
@@ -106725,6 +106743,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${name}이 ${address}에서 자신의 키로 응답했어요. 이제 이 컴퓨터는 그곳으로 연결해요.`;
       case "pt-BR":
         return `${name} respondeu em ${address} com a própria chave. Este computador o alcança lá agora.`;
+      case "ru":
+        return `${name} ответил по адресу ${address} своим собственным ключом. Теперь этот компьютер связывается с ним там.`;
       case "vi":
         return `${name} đã trả lời ở ${address} bằng khóa của chính nó. Giờ máy tính này kết nối với nó ở đó.`;
       case "zh-Hans":
@@ -106754,6 +106774,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `시도`;
       case "pt-BR":
         return `Tentar`;
+      case "ru":
+        return `Проверить`;
       case "vi":
         return `Thử`;
       case "zh-Hans":
@@ -106783,6 +106805,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `시도하는 중...`;
       case "pt-BR":
         return `Tentando...`;
+      case "ru":
+        return `Проверка…`;
       case "vi":
         return `Đang thử…`;
       case "zh-Hans":
@@ -110462,6 +110486,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${device}이 추가 ${when}`;
       case "pt-BR":
         return `adicionado por ${device} ${when}`;
+      case "ru":
+        return `добавил ${device} ${when}`;
       case "vi":
         return `do ${device} thêm ${when}`;
       case "zh-Hans":
@@ -110491,6 +110517,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `기기가 알려 준 주소`;
       case "pt-BR":
         return `Endereços que seus dispositivos deram`;
+      case "ru":
+        return `Адреса от ваших устройств`;
       case "vi":
         return `Địa chỉ thiết bị của bạn đã đưa`;
       case "zh-Hans":
@@ -110520,6 +110548,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `그 주소를 제거하지 못했어요. 다시 시도해 주세요.`;
       case "pt-BR":
         return `Não foi possível remover esse endereço. Tente de novo.`;
+      case "ru":
+        return `Не удалось удалить этот адрес. Попробуйте ещё раз.`;
       case "vi":
         return `Không thể gỡ bỏ địa chỉ đó. Vui lòng thử lại.`;
       case "zh-Hans":
@@ -110550,6 +110580,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${address} 제거`;
       case "pt-BR":
         return `Remover ${address}`;
+      case "ru":
+        return `Удалить ${address}`;
       case "vi":
         return `Gỡ bỏ ${address}`;
       case "zh-Hans":
@@ -110580,6 +110612,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `기기는 ${home}의 주소 다음에 이 주소들을 시도해요. ${home}은 이 주소들에서 수신하지 않아요. 각 주소는 전달된 포트처럼 중간에 있는 무언가를 거쳐 닿아요.`;
       case "pt-BR":
         return `Seus dispositivos tentam estes depois dos endereços de ${home}, que não escuta neles: cada um o alcança por algo no meio, como uma porta encaminhada.`;
+      case "ru":
+        return `Ваши устройства пробуют эти адреса после адресов компьютера ${home}, который их не прослушивает: каждый ведёт к нему через что-то посередине, например через перенаправленный порт.`;
       case "vi":
         return `Thiết bị của bạn thử các địa chỉ này sau các địa chỉ của ${home}, máy không lắng nghe trên chúng: mỗi địa chỉ đến máy qua một thứ ở giữa, chẳng hạn một cổng được chuyển tiếp.`;
       case "zh-Hans":
