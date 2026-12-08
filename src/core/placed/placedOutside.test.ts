@@ -1168,7 +1168,9 @@ describe("Google content on a computer that runs work", () => {
     expect(existsSync(outside)).toBe(false);
 
     asked.mockRestore();
-    expect(await outsideData.deleteNow()).toEqual({ conversations: 1, waiting: 0 });
+    // The next pass: one that comes while the first pass's reopen there is
+    // still unanswered waits for it, and does nothing until then.
+    await expect.poll(() => outsideData.deleteNow()).toEqual({ conversations: 1, waiting: 0 });
     expect(filesHolding(dirname(here), LENA.subject)).toEqual([]);
     expect(filesHolding(here, NOTE)).not.toEqual([]);
     expect(existsSync(outside)).toBe(false);

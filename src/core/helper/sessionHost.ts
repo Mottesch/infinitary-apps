@@ -635,9 +635,27 @@ export class SessionHost {
     const held = this.hold(fields.task);
     // A new order is news from the home: what it refused before goes again.
     held.refused = false;
-    const run = held.chain.then(() => this.act(held, channel, request));
+    const run = held.chain.then(async () => {
+      try {
+        return await this.act(held, channel, request);
+      } finally {
+        await this.eventsBeforeAnswer(held);
+      }
+    });
     held.chain = run.catch(() => undefined);
     return run as Promise<WorkOrderResponse<C>>;
+  }
+
+  /**
+   * An order's answer goes after the events it recorded, on disk and asked
+   * of the home: the home reads an answer with what came before it, such as
+   * the conversation an outside-data deletion opened again. A write that
+   * fails does not hold the answer (`OutboxWriter.idle`).
+   */
+  private async eventsBeforeAnswer(held: Held): Promise<void> {
+    if (held.removed) return;
+    this.writeEvents(held);
+    await this.options.tasks.outboxWritten(held.task);
   }
 
   private async act(held: Held, channel: WorkOrderChannel, request: unknown): Promise<unknown> {
@@ -1400,12 +1418,14 @@ export class SessionHost {
     held.removed = true;
     held.outbox = [];
     held.unwritten = [];
-    this.held.delete(held.task);
     // Nobody waits on events that are no longer anywhere.
     for (const flush of held.flushes.splice(0)) flush.resolve();
-    // A write the outbox's thread still runs ends before the folder goes, so none makes it again.
-    await tasks.outboxWritten(held.task);
+    // A write the outbox's thread still runs ends before the folder goes, so
+    // none makes it again; the held stays until then, so an order meanwhile
+    // finds it removed instead of loading the folder again.
+    await tasks.forgetOutbox(held.task);
     tasks.remove(held.task);
+    this.held.delete(held.task);
   }
 
   private conversation(held: Held): ModelSession {

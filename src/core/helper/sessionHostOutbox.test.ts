@@ -1,3 +1,4 @@
+import * as fs from "node:fs";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { PlacedEventRecord } from "@shared/work";
@@ -18,15 +19,20 @@ import { SessionHost } from "./sessionHost";
 // A bounded check: every order of these steps up to BOUND steps, on the real
 // SessionHost, PlacedTasks and outbox writer code, with the writer stepped
 // on this thread (`steppedOutbox`) and the home a stand-in whose answers the
-// check releases.
+// check releases. Bounded rather than a spec check: the hard cases are the
+// orders of the main thread's steps, the writer's and the home's, and at
+// this bound every one of them runs on the shipped code itself, where a spec
+// would check a copy of the design. Not reached here: more than one task, a
+// writer thread that stops on its own (`outboxWriter.test.ts`), a refusal
+// and a removal.
 
 const TASK = "task-outbox";
 /** Steps in each order, before its stop. */
-const BOUND = 10;
+const BOUND = 7;
 /** Events recorded in any one order. */
 const RECORDS = 3;
 
-type Step = "record" | "write" | "hear" | "answer" | "answer-unkept";
+type Step = "record" | "write" | "fail" | "hear" | "answer" | "answer-unkept" | "welcome";
 
 type Internals = {
   hold(task: string): unknown;
@@ -57,7 +63,21 @@ async function run(
 ): Promise<{ next: Step[]; broke?: string; sent: boolean; trimmed: boolean }> {
   const dir = scratchDir("infinitary-outbox-order-");
   const file = join(dir, "tasks", TASK, "outbox.jsonl");
-  const writer = steppedOutbox();
+  // A write that fails once it has written its bytes, as a full disk can.
+  const failing = { armed: false, used: false };
+  const io = {
+    ...fs,
+    writeFileSync: (...args: Parameters<typeof fs.writeFileSync>) => {
+      fs.writeFileSync(...args);
+      if (failing.armed && typeof args[0] === "number") {
+        failing.armed = false;
+        throw Object.assign(new Error("ENOSPC: no space left on device, write"), {
+          code: "ENOSPC",
+        });
+      }
+    },
+  } as typeof fs;
+  const writer = steppedOutbox(io);
   const tasks = new PlacedTasks(dir, undefined, writer.factory);
   const home = { received: new Map<number, PlacedEventRecord>(), kept: 0 };
   const asks: ((kept: boolean) => void)[] = [];
@@ -91,6 +111,7 @@ async function run(
   host.reached();
   const held = internals.hold(TASK);
   let recorded = 0;
+  let welcomed = false;
   const crashCheck = () => {
     // A power loss now: state.json is written unsynced and may come back
     // older or empty, so a start numbers its next event from the outbox's
@@ -109,7 +130,14 @@ async function run(
       if (step === "record")
         internals.record(held, { type: "background_work_changed", count: ++recorded });
       else if (step === "write") writer.write();
-      else if (step === "hear") writer.hear();
+      else if (step === "fail") {
+        failing.armed = failing.used = true;
+        writer.write();
+        failing.armed = false;
+      } else if (step === "welcome") {
+        welcomed = true;
+        host.reached();
+      } else if (step === "hear") writer.hear();
       else asks.shift()?.(step === "answer");
       await settle();
       crashCheck();
@@ -117,8 +145,11 @@ async function run(
     const next: Step[] = [];
     if (recorded < RECORDS) next.push("record");
     if (writer.waiting()) next.push("write");
+    // At most one failed write and one welcome in any one order.
+    if (writer.waiting() && !failing.used) next.push("fail");
     if (writer.unheard() > 0) next.push("hear");
     if (asks.length > 0) next.push("answer", "answer-unkept");
+    if (!welcomed) next.push("welcome");
     await host.close();
     // Rule 2: after the stop, every event after the home's kept, in order, once each.
     const found = lines(file);

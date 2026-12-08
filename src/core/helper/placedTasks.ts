@@ -434,12 +434,24 @@ export class PlacedTasks {
     this.outboxes.trim(this.outboxFile(task), kept, keepNewest);
   }
 
-  /** Resolves once everything asked of the task's outbox, or of every outbox, is written or tried. */
+  /**
+   * Resolves once everything asked of the task's outbox, or of every outbox,
+   * so far is written, or a write of it failed and waits to be tried again.
+   */
   outboxWritten(task?: string): Promise<void> {
     // Never makes the folder: a removal asks after a folder that may be gone.
     return this.outboxes.idle(
       task === undefined ? undefined : join(this.folders(task).root, "outbox.jsonl"),
     );
+  }
+
+  /**
+   * Drops what waits to be written to the task's outbox, after any write of
+   * it already running, for a removal: resolves once nothing more of it is
+   * written, so its folder can go and none makes it again.
+   */
+  forgetOutbox(task: string): Promise<void> {
+    return this.outboxes.forget(join(this.folders(task).root, "outbox.jsonl"));
   }
 
   /** Tries every outbox write still asked once more, then lets the outbox's thread go. */

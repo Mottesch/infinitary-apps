@@ -26,14 +26,16 @@ export type OutboxOrder =
   | { kind: "append"; id: number; file: string; lines: string; through: number }
   | { kind: "trim"; id: number; file: string; kept: number; keepNewest: boolean }
   /** The task's state, written whole to `to` and moved into place, unsynced as before. */
-  | { kind: "state"; id: number; file: string; to: string; text: string };
+  | { kind: "state"; id: number; file: string; to: string; text: string }
+  /** Its task goes: what waits for the file is dropped, after any write of it already running. */
+  | { kind: "forget"; id: number; file: string };
 
 /** What the writer tells the main thread. */
 export type OutboxNews =
   /** Every line asked up to event `through` is on disk. */
   | { kind: "synced"; file: string; through: number }
-  /** Every order up to `id` is done, or its folder is gone (`gone`). */
-  | { kind: "done"; file: string; id: number; gone?: true }
+  /** Every order up to `id` is done, forgotten, or its folder is gone. */
+  | { kind: "done"; file: string; id: number }
   /** A write failed and is tried again later. */
   | { kind: "failed"; file: string; message: string };
 
@@ -70,6 +72,13 @@ function outboxWriter(fs, post, now, retryMs) {
     return entry;
   }
   function receive(order) {
+    if (order.kind === "forget") {
+      files.delete(order.file);
+      const at = turn.indexOf(order.file);
+      if (at !== -1) turn.splice(at, 1);
+      post({ kind: "done", file: order.file, id: order.id });
+      return;
+    }
     const entry = entryOf(order.file);
     if (!waiting(entry)) turn.push(order.file);
     entry.id = Math.max(entry.id, order.id);
@@ -176,7 +185,7 @@ function outboxWriter(fs, post, now, retryMs) {
       if (error && error.code === "ENOENT") {
         // Its folder is gone with its task: nothing of it is written again.
         files.delete(file);
-        post({ kind: "done", file, id, gone: true });
+        post({ kind: "done", file, id });
         return;
       }
       if (!appended) entry.lines = lines + entry.lines;
@@ -322,7 +331,8 @@ export class OutboxWriter {
   private id = 0;
   /** Each file's orders sent and not yet done, oldest first. */
   private readonly open = new Map<string, OutboxOrder[]>();
-  private idles: { file: string | undefined; resolve: () => void }[] = [];
+  /** Each wait for the orders asked of a file, or of every file, up to the order `upTo`. */
+  private idles: { file: string | undefined; upTo: number; resolve: () => void }[] = [];
   private restart: NodeJS.Timeout | undefined;
 
   constructor(
@@ -348,10 +358,23 @@ export class OutboxWriter {
     this.send({ kind: "trim", id: ++this.id, file, kept, keepNewest });
   }
 
-  /** Resolves once every order asked of `file`, or of every file, is done. */
+  /**
+   * Resolves once every order asked of `file`, or of every file, so far is
+   * done, or a write of it failed: a failed write is tried again later, and
+   * nothing waits on a full disk for it. Orders asked later are not waited
+   * for, so a task streaming events never holds the wait.
+   */
   idle(file?: string): Promise<void> {
-    if (file === undefined ? this.open.size === 0 : !this.open.has(file)) return Promise.resolve();
-    return new Promise((resolve) => this.idles.push({ file, resolve }));
+    const idle = { file, upTo: this.id, resolve: () => {} };
+    if (this.settled(idle)) return Promise.resolve();
+    return new Promise((resolve) => this.idles.push({ ...idle, resolve }));
+  }
+
+  /** What waits for the file is dropped, after any write of it already running; resolves once it is. */
+  forget(file: string): Promise<void> {
+    this.open.delete(file);
+    this.send({ kind: "forget", id: ++this.id, file });
+    return this.idle(file);
   }
 
   /** Every order asked is tried once more, then the writer lets go; a later order starts another. */
@@ -401,6 +424,7 @@ export class OutboxWriter {
     }
     if (news.kind === "failed") {
       this.listener.failed(news.file, news.message);
+      this.wake((idle) => idle.file === news.file || this.settled(idle));
       return;
     }
     const open = this.open.get(news.file)?.filter((order) => order.id > news.id);
@@ -409,11 +433,20 @@ export class OutboxWriter {
       this.open.delete(news.file);
       this.listener.written(news.file);
     }
+    this.wake((idle) => this.settled(idle));
+  }
+
+  private settled(idle: { file: string | undefined; upTo: number }): boolean {
+    const files =
+      idle.file === undefined ? [...this.open.values()] : [this.open.get(idle.file) ?? []];
+    return files.every((orders) => orders.every((order) => order.id > idle.upTo));
+  }
+
+  private wake(done: (idle: { file: string | undefined; upTo: number }) => boolean): void {
     const idles = this.idles;
     this.idles = [];
     for (const idle of idles) {
-      if (idle.file === undefined ? this.open.size === 0 : !this.open.has(idle.file))
-        idle.resolve();
+      if (done(idle)) idle.resolve();
       else this.idles.push(idle);
     }
   }

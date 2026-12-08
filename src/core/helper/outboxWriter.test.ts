@@ -2,6 +2,7 @@ import * as fs from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { steppedOutbox } from "../../../tests/helpers/steppedOutbox";
 import {
   type OutboxNews,
   type OutboxOrder,
@@ -187,5 +188,44 @@ describe("the outbox's writer", () => {
     expect(failures).toEqual(["the outbox writer stopped"]);
     expect(starts).toBe(2);
     expect(seqs(file)).toEqual([1]);
+  });
+  // Intent: #740 review: a removal or an order's answer that waits for the
+  // outbox never waits on a full disk, nor on events asked after it.
+  it("ends a wait at a failed write or at the orders asked before it, and forgets a removed task's writes", async () => {
+    const dir = scratchDir("infinitary-outbox-wait-");
+    const file = join(dir, "outbox.jsonl");
+    const fail = { armed: true };
+    const stepped = steppedOutbox(countingFs(fail).io);
+    const writer = new OutboxWriter(
+      { synced: () => {}, failed: () => {}, written: () => {} },
+      stepped.factory,
+    );
+    let waited = false;
+    writer.append(file, line(1), 1);
+    const failing = writer.idle(file).then(() => (waited = true));
+    stepped.write();
+    stepped.hearAll();
+    await failing;
+    expect(waited).toBe(true);
+    expect(seqs(file)).toEqual([]);
+
+    // Asked after the wait began, event 2 does not hold it.
+    let done = false;
+    const before = writer.idle(file).then(() => (done = true));
+    writer.append(file, line(2), 2);
+    stepped.write();
+    stepped.hearAll();
+    await before;
+    expect(done).toBe(true);
+    expect(seqs(file)).toEqual([1, 2]);
+
+    // A removal drops what still waits, and nothing more of it is written.
+    writer.append(file, line(3), 3);
+    const forgotten = writer.forget(file);
+    stepped.hearAll();
+    await forgotten;
+    expect(stepped.waiting()).toBe(false);
+    await writer.close();
+    expect(seqs(file)).toEqual([1, 2]);
   });
 });
