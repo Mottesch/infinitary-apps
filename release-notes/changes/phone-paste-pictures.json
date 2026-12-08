@@ -14,6 +14,17 @@
       "provenance": {
         "origin": "change"
       }
+    },
+    {
+      "id": "large-picture-message-read",
+      "kind": "fix",
+      "area": "firstmate",
+      "title": "A message with a large picture is read like any other",
+      "body": "On every subscription but Claude and Antigravity, a message carrying a picture over 2000 pixels a side, such as a phone screenshot, was answered but never counted as read, so it stayed open and was not filed with the card that answered it. Now it is read and filed like any other message.",
+      "noPicture": "Nothing on screen changes; the computer now counts the message as read.",
+      "provenance": {
+        "origin": "change"
+      }
     }
   ],
   "exclusions": []
