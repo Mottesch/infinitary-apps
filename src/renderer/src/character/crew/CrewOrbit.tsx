@@ -158,6 +158,8 @@ const NO_FOCUS: FocusLightInput = { project: null, projectOf: () => undefined };
 
 /** Clear air between a summary and the edge of where it may sit, px. */
 const SUMMARY_MARGIN_PX = 8;
+/** The class a crewmate's name button takes while it stands in for its glyph. */
+const GLYPH_TARGET_CLASS = "fm-computer-crew-target";
 
 function writeStyle(element: HTMLElement, property: string, value: string): void {
   if (element.style.getPropertyValue(property) !== value)
@@ -870,12 +872,18 @@ export function CrewOrbit({
       pointerRef.current = { x, y, movedAt: real };
       const view = viewRef.current;
       // A name is part of its crewmate: pointing at it points at the crewmate.
+      // A glyph target is only the keyboard's way to a crewmate: it keeps at
+      // least 24 px where a crowded galaxy draws crew closer than that, so
+      // the pointer takes the nearest painted crewmate under it instead.
       const named = e.target.closest("[data-crew-model-name], [data-crew-mark]");
-      let id = named
+      const glyphTarget = named?.classList.contains(GLYPH_TARGET_CLASS) ?? false;
+      const own = named
         ? (named.getAttribute("data-crew-model-name") ?? named.getAttribute("data-crew-mark"))
-        : view
-          ? crewHit(stageMarks(view.frame), x, y, view.scale, hoveredRef.current)
-          : null;
+        : null;
+      let id =
+        (named && !glyphTarget) || !view
+          ? own
+          : (crewHit(stageMarks(view.frame), x, y, view.scale, hoveredRef.current) ?? own);
       if (dismissedRef.current) {
         if (id === dismissedRef.current) id = null;
         else dismissedRef.current = null;
@@ -903,28 +911,33 @@ export function CrewOrbit({
       landed = null;
       const wrap = wrapRef.current;
       const view = viewRef.current;
-      if (
-        !wrap ||
-        !view ||
-        !onBareStage(e.target) ||
-        e.target.closest("[data-crew-model-name], [data-crew-mark]")
-      )
-        return;
+      if (!wrap || !view || !onBareStage(e.target)) return;
+      const named = e.target.closest("[data-crew-model-name], [data-crew-mark]");
+      if (named && !named.classList.contains(GLYPH_TARGET_CLASS)) return;
       const box = wrap.getBoundingClientRect();
-      landed = crewHit(
-        stageMarks(view.frame),
-        e.clientX - (box.left + box.width / 2),
-        e.clientY - (box.top + box.height / 2),
-        view.scale,
-        null,
-      );
+      // Measured from where the stage is painted, as a pointer's move is.
+      const center = camera.current ? paintedCenter.current : null;
+      landed =
+        crewHit(
+          stageMarks(view.frame),
+          e.clientX - (center?.x ?? box.left + box.width / 2),
+          e.clientY - (center?.y ?? box.top + box.height / 2),
+          view.scale,
+          null,
+        ) ??
+        named?.getAttribute("data-crew-model-name") ??
+        null;
       if (landed) e.stopPropagation();
     };
+    // A press on a glyph target opens the crewmate it landed on, never the
+    // target's own task, which can be a neighbour's covering it.
     const onClick = (e: MouseEvent) => {
       if (e.detail === 0) return;
       const id = landed;
       landed = null;
-      if (id && onBareStage(e.target)) onOpenRef.current?.(id);
+      if (!id || !onBareStage(e.target)) return;
+      if (e.target.closest(`.${GLYPH_TARGET_CLASS}`)) e.stopPropagation();
+      onOpenRef.current?.(id);
     };
     window.addEventListener("pointermove", onMove, { passive: true });
     window.addEventListener("pointerover", onOver, { passive: true });
@@ -1205,8 +1218,8 @@ export function CrewOrbit({
         if (element.style.width !== width) element.style.width = width;
         const height = glyphTarget ? `${Math.max(24, cm.size)}px` : "";
         if (element.style.height !== height) element.style.height = height;
-        if (element.classList.contains("fm-computer-crew-target") !== glyphTarget)
-          element.classList.toggle("fm-computer-crew-target", glyphTarget);
+        if (element.classList.contains(GLYPH_TARGET_CLASS) !== glyphTarget)
+          element.classList.toggle(GLYPH_TARGET_CLASS, glyphTarget);
         if (cm.computerId && element.dataset.crewComputer !== cm.computerId)
           element.dataset.crewComputer = cm.computerId;
         else if (!cm.computerId && element.dataset.crewComputer)
