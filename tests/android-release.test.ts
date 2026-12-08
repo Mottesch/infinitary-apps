@@ -13,11 +13,13 @@ import {
   playToken,
   resolveRequest,
 } from "../scripts/android-release.ts";
+import { isPseudoLanguage } from "../src/shared/i18n/languages";
+import { CATALOG_LANGUAGES } from "../src/shared/i18n/messages.generated";
 import { loadYamlFile } from "./helpers/releaseWorkflows";
 
 // Part android-release of the approved Android plan (docs/android.md, "Releases on Google Play"): only a dispatch on
 // main uploads, a rerun never uploads the same version code again, a move needs the build it moves, the bundle Play
-// gets is signed, shrunk and carries its Baseline Profile, and a move to testers or people needs the captain's yes.
+// gets is signed and carries its R8 mapping and Baseline Profile, and a move to testers or people needs the captain's yes.
 const dispatch = {
   GITHUB_EVENT_NAME: "workflow_dispatch",
   GITHUB_REF: "refs/heads/main",
@@ -154,7 +156,7 @@ describe("the bundle Play gets", () => {
     expect(bundleFindings(entries, signed)).toEqual([]);
   });
 
-  it("refuses an unsigned bundle, one R8 did not shrink and one without a Baseline Profile", () => {
+  it("refuses an unsigned bundle, one without the R8 mapping and one without a Baseline Profile", () => {
     expect(bundleFindings(entries, unsigned)).toEqual([
       "The bundle is not signed with an upload key that jarsigner verifies.",
     ]);
@@ -163,7 +165,7 @@ describe("the bundle Play gets", () => {
         entries.filter((entry) => !entry.endsWith("proguard.map")),
         signed,
       ),
-    ).toEqual(["The bundle carries no R8 mapping, so R8 did not shrink it."]);
+    ).toEqual(["The bundle carries no R8 mapping, which Play needs to read its crash reports."]);
     expect(
       bundleFindings(
         entries.filter((entry) => !entry.endsWith("baseline.prof")),
@@ -176,7 +178,27 @@ describe("the bundle Play gets", () => {
 describe("the Play listing under packaging/play-store", () => {
   it("has every catalog language within Play's limits and its pictures at Play's sizes", () => {
     expect(listingFindings("packaging/play-store", { forMove: false })).toEqual([]);
-    expect(LISTING_LOCALES).toHaveLength(12);
+    // Play's locale codes (support.google.com/googleplay/android-developer/answer/9844778): a catalog
+    // language missing here fails until the listing gains its folder.
+    const playCode: Record<string, string> = {
+      en: "en-US",
+      ar: "ar",
+      de: "de-DE",
+      es: "es-ES",
+      fr: "fr-FR",
+      ja: "ja-JP",
+      ko: "ko-KR",
+      "pt-BR": "pt-BR",
+      ru: "ru-RU",
+      vi: "vi",
+      "zh-Hans": "zh-CN",
+      "zh-Hant": "zh-TW",
+    };
+    expect([...LISTING_LOCALES].sort()).toEqual(
+      CATALOG_LANGUAGES.filter((tag) => !isPseudoLanguage(tag))
+        .map((tag) => playCode[tag] ?? `no Play code for ${tag}`)
+        .sort(),
+    );
   });
 
   it("refuses a move while the listing has fewer than two phone screenshots", () => {
@@ -288,16 +310,16 @@ describe("Play's tracks", () => {
     await expect(playToken(credentials, request, () => 1_796_700_000_000)).resolves.toBe(
       "ya29.token",
     );
-    const [header, claims, signature] = assertion.split(".");
+    const [header = "", claims = "", signature = ""] = assertion.split(".");
     expect(
       verify(
         "RSA-SHA256",
         Buffer.from(`${header}.${claims}`),
         publicKey,
-        Buffer.from(signature!, "base64url"),
+        Buffer.from(signature, "base64url"),
       ),
     ).toBe(true);
-    expect(JSON.parse(Buffer.from(claims!, "base64url").toString())).toEqual({
+    expect(JSON.parse(Buffer.from(claims, "base64url").toString())).toEqual({
       iss: "play-release@infinitary.iam.gserviceaccount.com",
       scope: "https://www.googleapis.com/auth/androidpublisher",
       aud: "https://oauth2.googleapis.com/token",
@@ -311,7 +333,11 @@ describe("Play's tracks", () => {
 });
 
 describe("android-release.yml", () => {
-  type Job = { environment?: string; permissions?: Record<string, string> };
+  type Job = {
+    environment?: string;
+    permissions?: Record<string, string>;
+    steps?: { name?: string; run?: string }[];
+  };
   const { jobs } = loadYamlFile(".github/workflows/android-release.yml") as {
     jobs: Record<string, Job>;
   };
@@ -325,6 +351,18 @@ describe("android-release.yml", () => {
       ["internal", "android-release"],
       ["move", "android-release"],
     ]);
+  });
+
+  // Re-run failed jobs keeps the resolve job's outputs and never runs it again, so the bundle job must refuse
+  // a rerun itself before the upload key exists.
+  it("refuses an upload rerun inside the bundle job before the upload key is laid out", () => {
+    const steps = jobs.bundle.steps ?? [];
+    const refusal = steps.findIndex((step) => /android-release\.ts resolve\b/.test(step.run ?? ""));
+    const key = steps.findIndex((step) =>
+      /secrets\.ANDROID_UPLOAD_KEYSTORE/.test(JSON.stringify(step)),
+    );
+    expect(refusal).toBeGreaterThanOrEqual(0);
+    expect(key).toBeGreaterThan(refusal);
   });
 
   it("lets only the tag job's token write", () => {

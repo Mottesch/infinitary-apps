@@ -42,8 +42,8 @@ export function resolveRequest(env: Environment) {
   const version = releaseVersion(env.ANDROID_VERSION ?? "");
   const move = env.MOVE ?? "none";
   if (move === "none") {
-    // Rerunning failed jobs keeps resolve's outputs, so a rerun would upload the same version code
-    // again after an upload whose outcome is unknown: read the track with a new request instead.
+    // A rerun would upload the same version code again after an upload whose outcome is unknown.
+    // The bundle job runs this again itself, because rerunning failed jobs keeps resolve's outputs.
     if (env.GITHUB_RUN_ATTEMPT !== "1") {
       throw new Error("An Android release cannot be rerun. Start a new request; Play keeps whatever the earlier one uploaded.");
     }
@@ -73,8 +73,9 @@ export function bundleFindings(entries: readonly string[], jarsigner: string): s
   if (!entries.includes("BUNDLE-METADATA/com.android.tools.build.profiles/baseline.prof")) {
     findings.push("The bundle carries no Baseline Profile.");
   }
+  // AGP writes this mapping whether or not R8 minifies, so it proves only that Play can read crash reports.
   if (!entries.includes("BUNDLE-METADATA/com.android.tools.build.obfuscation/proguard.map")) {
-    findings.push("The bundle carries no R8 mapping, so R8 did not shrink it.");
+    findings.push("The bundle carries no R8 mapping, which Play needs to read its crash reports.");
   }
   if (!entries.includes("base/manifest/AndroidManifest.xml")) findings.push("The bundle has no base module.");
   return findings;
@@ -90,7 +91,7 @@ function checkBundle(path: string): string {
   }
   const findings = bundleFindings(entries, jarsigner);
   if (findings.length > 0) throw new Error(findings.join(" "));
-  return `The bundle is signed, shrunk by R8 and carries its Baseline Profile (${entries.length} entries).`;
+  return `The bundle is signed and carries its R8 mapping and Baseline Profile (${entries.length} entries).`;
 }
 
 /** Play's listing limits (support.google.com/googleplay/android-developer/answer/9859152). */

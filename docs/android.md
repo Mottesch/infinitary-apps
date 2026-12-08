@@ -111,7 +111,8 @@ How a task requests it and how its journeys are chosen is `docs/testing.md`'s, "
 `.github/workflows/android-release.yml` is dispatched from merged `main` with a numeric Android `version`, such as `0.1.0`; a dispatch from a branch is refused before anything is built.
 Every job runs on GitHub's free `ubuntu-24.04` runners and checks out the commit the dispatch recorded; none takes a Mac.
 The version code is the workflow's run number, so every upload has a new one, and Play refuses a version code it already holds.
-A rerun of an upload is refused, as `ios-release.yml` refuses one: an upload whose outcome is unknown is read back by a new request, never sent again.
+A rerun of an upload is refused, as `ios-release.yml` refuses one, by the bundle job itself before it lays out the upload key, since rerunning failed jobs keeps the first attempt's request checks.
+An upload whose outcome is unknown is never sent again: Play Console's internal track shows what it holds, and a new request uploads under a new version code.
 `scripts/android-release.ts` runs each step.
 
 An upload runs four jobs in order, each only after the one before passed:
@@ -120,7 +121,7 @@ An upload runs four jobs in order, each only after the one before passed:
    The whole Android lane, `android.yml`, at the recorded commit, with every emulator journey part.
 2. **The bundle.**
    `:app:bundleRelease` builds the release app bundle with R8 in full mode and resource shrinking, and with the Baseline Profiles the libraries ship, such as Compose's, and the app's own once it writes one.
-   The build signs it with the upload key, and a check refuses a bundle that `jarsigner` does not verify, or one without R8's mapping or a Baseline Profile.
+   The build signs it with the upload key, and a check refuses a bundle that `jarsigner` does not verify, or one without a Baseline Profile or the R8 mapping Play needs to read its crash reports.
    Gradle Play Publisher then uploads it to Play's internal track through the service account.
    The signed bundle is kept as the run's artifact for 14 days; it holds no secret.
 3. **The internal track.**
@@ -139,13 +140,16 @@ The closed test's testers are the people from issue #201, as a Google Group the 
 
 A view-breaking desktop release waits for the Android build as well as the iPhone's (`docs/alpha.md`, "The phone goes first").
 
-### The captain's one-time Play setup
+### The one-time Play setup
 
-1. In Play Console, create the app **Infinitary** with the package `com.getinfinitary.app`, and accept Play App Signing.
-2. Make an upload key: a PKCS #12 keystore whose one key has the alias `upload` and the same password as the store, kept in Infinitary's Secrets.
-3. In Google Cloud, make a service account with a JSON key, kept in Infinitary's Secrets, and invite it in Play Console's Users and permissions with release permission for this app only.
-4. On the repository, create the `android-release` environment, allow deployments only from `main`, and add `ANDROID_UPLOAD_KEYSTORE` (the keystore in base64), `ANDROID_UPLOAD_KEY_PASSWORD` and `PLAY_SERVICE_ACCOUNT_JSON`.
-5. Play takes a new app's first bundle only from Play Console: dispatch with `hand_upload`, which builds, checks and keeps the signed bundle without sending it, and upload that bundle to the internal track by hand.
+The crew does the setup after merge; the captain gives only the sign-ins and the consents each step names.
+
+1. The captain signs in to Play Console and Google Cloud in the task's browser.
+2. In Play Console, the crew creates the app **Infinitary** with the package `com.getinfinitary.app`, and accepts Play App Signing on the captain's yes.
+3. The crew makes the upload key, a PKCS #12 keystore whose one key has the alias `upload` and the same password as the store, inside an `infinitary-secrets-axi bring` run, which keeps the keystore and its password in Infinitary's Secrets without any agent seeing them.
+4. In Google Cloud, the crew makes a service account and keeps its JSON key in Secrets the same way, then invites it in Play Console's Users and permissions with release permission for this app only.
+5. On the repository, the crew creates the `android-release` environment through GitHub's API, allows deployments only from `main`, and sets `ANDROID_UPLOAD_KEYSTORE` (the keystore in base64), `ANDROID_UPLOAD_KEY_PASSWORD` and `PLAY_SERVICE_ACCOUNT_JSON` from Secrets with `infinitary-secrets-axi inject`.
+6. Play takes a new app's first bundle only from Play Console: the crew dispatches with `hand_upload`, which builds, checks and keeps the signed bundle without sending it, and uploads that bundle to the internal track in the task's browser.
    Every later upload goes through the workflow.
 
 ### The listing

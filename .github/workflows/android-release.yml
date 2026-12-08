@@ -5,7 +5,7 @@ run-name: Infinitary for Android ${{ inputs.version }}${{ inputs.move != 'none' 
 # Only a deliberate dispatch on main releases. Every job runs on GitHub's free hosted Ubuntu; none takes a Mac.
 # The upload key and Play's service account live in the android-release environment, which only main may use.
 # An upload asks nothing more; a move to the closed test or production is dispatched only after the captain's yes,
-# as TestFlight's external groups and the App Store are. No automatic retries: a rerun of an upload is refused.
+# as TestFlight's external groups and the App Store are. No automatic retries: the bundle job refuses a rerun of an upload.
 on:
   workflow_dispatch:
     inputs:
@@ -96,6 +96,14 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: 24
+      # Re-run failed jobs keeps resolve's outputs from the first attempt and never runs it again,
+      # so this job refuses a rerun itself, before the key exists, as ios-release.yml's testflight job does.
+      - name: Refuse an upload rerun before laying out the key
+        env:
+          MOVE: ${{ inputs.move }}
+          BUILD: ${{ inputs.build }}
+          HAND_UPLOAD: ${{ inputs.hand_upload }}
+        run: node scripts/android-release.ts resolve
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
         with:
           distribution: temurin
