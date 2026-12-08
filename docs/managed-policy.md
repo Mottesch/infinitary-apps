@@ -19,8 +19,9 @@ This page covers reading, reporting and showing the policy; a part that a key tu
 
 ## Sources
 
-Each source is a place only an administrator can write.
-Nothing under the person's home folder or the app's data is ever a source, so no person, repository or agent can add one.
+Each source is a place an administrator controls.
+Nothing under the person's home folder or the app's data is ever a source, and no place is found through the person's own environment alone, since they can change it without an administrator.
+A source that is added can only turn more off, because the strictest value wins, so the one way to loosen the policy is to delete a source; the administrator keeps each policy folder read-only for standard users so no one else can.
 
 | Computer | Source | Kind in the report |
 | --- | --- | --- |
@@ -28,23 +29,25 @@ Nothing under the person's home folder or the app's data is ever a source, so no
 | Mac | The same profile installed for this account, read from `/Library/Managed Preferences/<account>/com.getinfinitary.infinitary.plist` | `mac-profile-user` |
 | Windows | Values under `HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Infinitary`, as `REG_DWORD` 0 or 1 | `windows-machine` |
 | Windows | Values under `HKEY_CURRENT_USER\SOFTWARE\Policies\Infinitary`, as `REG_DWORD` 0 or 1 | `windows-user` |
-| Every system | `managed-policy.json` in `/Library/Application Support/Infinitary`, `%ProgramData%\Infinitary` or `/etc/infinitary` | `file` |
+| Every system | `managed-policy.json` in `/Library/Application Support/Infinitary`, `C:\ProgramData\Infinitary` or `/etc/infinitary` | `file` |
 | Every system | Each `.json` file of `managed-policy.d` beside it, read in name order | `drop-in` |
 
 A Mac profile is read as a file with `plutil -convert json`, never through the person's own preferences domain, which they can write.
 A profile value of a type JSON cannot hold, such as a date or data, makes that profile unreadable.
-The registry is read with `reg query` in its 64-bit view.
-`reg` answers a missing key and a refused one with the same exit code, in the system's language, so a key it could not read is told from a missing one by whether its parent `SOFTWARE\Policies` lists it.
-Every program runs with the environment `hostEnv()` gives.
+The registry is read with Windows' own `reg.exe` in `C:\Windows\System32` in its 64-bit view; only on a PC with Windows installed elsewhere is it found through `SystemRoot`.
+`reg` answers a missing key and a refused one with the same exit code, in the system's language, so it first lists the key's parent `SOFTWARE\Policies`: a hive whose Policies does not list the key has no source, at the cost of one `reg` a hive on a PC with no policy.
+Where `reg` cannot list Policies or read a listed key - an organization can block registry tools, `reg` among them, for every account - Windows PowerShell from `C:\Windows\System32` reads the key through .NET's registry instead, which that block leaves open; a key neither can read is unreadable.
+Every program runs with the environment `hostEnv()` gives, and every source is read side by side.
 
-On Windows, `%ProgramData%` can be writable by every account; the file there is still safe to read, because the strictest value wins and a file added there can only turn more off.
+On Windows, `C:\ProgramData\Infinitary` is always read; when `ProgramData` names another folder, that folder's `Infinitary` is read beside it, so a changed environment can only add a source.
+`C:\ProgramData` lets every account make a folder in it, and the account that makes a folder owns it and can delete what is put there, so the administrator creates `Infinitary` and its `managed-policy.d` themselves, with standard users allowed only to read.
 
 ## The strictest value wins
 
 A key is on - its part turned off - when any source sets it `true` or any source is unreadable.
 No source and no order of sources can turn a key back on that another source turned off.
 
-A source is unreadable when it is present but could not be read whole: a file that is not JSON or not an object, a known key whose value is not a boolean (a registry value other than `REG_DWORD` 0 or 1), a profile `plutil` cannot convert, a file or folder the app may not open, or a registry key it may not read.
+A source is unreadable when it is present but could not be read whole: a file that is not JSON or not an object, a known key whose value is not a boolean (a registry value other than `REG_DWORD` 0 or 1), a profile `plutil` cannot convert, a file or folder the app may not open, or a registry key neither `reg` nor PowerShell may read.
 An unreadable source turns every key on and is named in Settings, so the administrator sees which source to fix.
 A source that is not there is not a source; a computer with no source at all is unmanaged.
 
@@ -74,3 +77,4 @@ The window reads the policy over `inf:policy:get` and follows the `inf:policy` p
 
 An unpackaged run with `INFINITARY_MANAGED_POLICY_DIR` set reads every source from that folder instead of the system's places: its `Managed Preferences/` folder stands in for the Mac profiles, and the folder itself holds `managed-policy.json` and `managed-policy.d/` (`src/core/standIns.ts`).
 A packaged app never reads it.
+Every journey's launch (`tests/e2e/launch.ts`) and every Vitest run (`tests/helpers/vitestGlobalSetup.ts`) set it to a folder no source is in unless the test names its own, so no test reads the computer it runs on.

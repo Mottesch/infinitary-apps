@@ -3,7 +3,9 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import {
+  POLICY_REGISTRY_KEY,
   type PolicyIo,
+  type PolicyPlaces,
   policyPlacesFor,
   readPolicySources,
   registryObject,
@@ -18,6 +20,11 @@ import {
 
 const MACHINE = "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Infinitary";
 const USER = "HKEY_CURRENT_USER\\SOFTWARE\\Policies\\Infinitary";
+const MACHINE_POLICIES = "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies";
+const USER_POLICIES = "HKEY_CURRENT_USER\\SOFTWARE\\Policies";
+const REGISTRY: PolicyPlaces = {
+  registry: { key: POLICY_REGISTRY_KEY, hives: ["HKLM", "HKCU"] },
+};
 
 /**
  * `reg query` as Windows answers it, by the key asked: its output lines and
@@ -38,23 +45,35 @@ function policies(hive: "HKEY_LOCAL_MACHINE" | "HKEY_CURRENT_USER", ...subkeys: 
   };
 }
 
-function registryIo(answers: RegAnswers): PolicyIo & { asked: string[][] } {
+/** Where reg is blocked, what Windows PowerShell prints for the key, or how it fails. */
+type PowerShellAnswer = { code: number; stdout: string };
+
+function registryIo(
+  answers: RegAnswers,
+  powershell: PowerShellAnswer = { code: 1, stdout: "" },
+): PolicyIo & { asked: string[][] } {
   const asked: string[][] = [];
-  return {
+  const io = {
     ...systemPolicyIo(),
     reg: "C:\\Windows\\System32\\reg.exe",
+    powershell: "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
     asked,
-    run: async (file, args) => {
+    run: async (file: string, args: readonly string[]) => {
       asked.push([file, ...args]);
+      if (file === io.powershell) return powershell;
       return answers[args[1] ?? ""] ?? NOT_FOUND;
     },
   };
+  return io;
 }
+
+/** What reg prints, in the system's language, where an organization blocked it. */
+const BLOCKED = { code: 1, stdout: "" };
 
 describe("the policy file and its drop-in folder", () => {
   it("reads nothing where no file is", async () => {
     const folder = scratchDir("policy-none-");
-    expect(await readPolicySources({ folder }, systemPolicyIo())).toEqual([]);
+    expect(await readPolicySources({ folders: [folder] }, systemPolicyIo())).toEqual([]);
   });
 
   it("reads the file, then the drop-in's .json files by name, listing unknown keys", async () => {
@@ -68,7 +87,7 @@ describe("the policy file and its drop-in folder", () => {
       '{"disableRemoteAccess": true, "allowTelemetry": false, "proxy": "http://example"}',
     );
     writeFileSync(join(dropIn, "README.txt"), "not a source");
-    expect(await readPolicySources({ folder }, systemPolicyIo())).toEqual([
+    expect(await readPolicySources({ folders: [folder] }, systemPolicyIo())).toEqual([
       {
         kind: "file",
         location: join(folder, "managed-policy.json"),
@@ -101,7 +120,7 @@ describe("the policy file and its drop-in folder", () => {
   ])("reads a file that is %s as unreadable, with nothing taken from it", async (_, text) => {
     const folder = scratchDir("policy-broken-");
     writeFileSync(join(folder, "managed-policy.json"), text);
-    expect(await readPolicySources({ folder }, systemPolicyIo())).toEqual([
+    expect(await readPolicySources({ folders: [folder] }, systemPolicyIo())).toEqual([
       {
         kind: "file",
         location: join(folder, "managed-policy.json"),
@@ -116,7 +135,7 @@ describe("the policy file and its drop-in folder", () => {
     const folder = scratchDir("policy-folder-");
     // A folder where the file should be: present, and no read gives its text.
     mkdirSync(join(folder, "managed-policy.json"));
-    expect(await readPolicySources({ folder }, systemPolicyIo())).toEqual([
+    expect(await readPolicySources({ folders: [folder] }, systemPolicyIo())).toEqual([
       {
         kind: "file",
         location: join(folder, "managed-policy.json"),
@@ -131,6 +150,8 @@ describe("the policy file and its drop-in folder", () => {
 describe("the Windows policy keys", () => {
   it("reads both keys' REG_DWORD values in the 64-bit view", async () => {
     const io = registryIo({
+      [MACHINE_POLICIES]: policies("HKEY_LOCAL_MACHINE", "Microsoft", "Infinitary"),
+      [USER_POLICIES]: policies("HKEY_CURRENT_USER", "Infinitary"),
       [MACHINE]: {
         code: 0,
         stdout: [
@@ -149,7 +170,7 @@ describe("the Windows policy keys", () => {
         stdout: ["", USER, "    disableRemoteAccess    REG_DWORD    0x1", ""].join("\r\n"),
       },
     });
-    expect(await readPolicySources({ registry: true }, io)).toEqual([
+    expect(await readPolicySources(REGISTRY, io)).toEqual([
       {
         kind: "windows-machine",
         location: MACHINE,
@@ -165,13 +186,15 @@ describe("the Windows policy keys", () => {
         unknownKeys: [],
       },
     ]);
-    expect(io.asked.slice(0, 2)).toEqual([
-      ["C:\\Windows\\System32\\reg.exe", "query", MACHINE, "/reg:64"],
-      ["C:\\Windows\\System32\\reg.exe", "query", USER, "/reg:64"],
-    ]);
+    expect(io.asked).toEqual(
+      expect.arrayContaining([
+        ["C:\\Windows\\System32\\reg.exe", "query", MACHINE, "/reg:64"],
+        ["C:\\Windows\\System32\\reg.exe", "query", USER, "/reg:64"],
+      ]),
+    );
   });
 
-  it("reads a key missing from Policies as no source", async () => {
+  it("asks only Policies of each hive on a PC with no policy key", async () => {
     const io = registryIo({
       "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies": policies(
         "HKEY_LOCAL_MACHINE",
@@ -180,19 +203,15 @@ describe("the Windows policy keys", () => {
       ),
       "HKEY_CURRENT_USER\\SOFTWARE\\Policies": policies("HKEY_CURRENT_USER", "Microsoft"),
     });
-    expect(await readPolicySources({ registry: true }, io)).toEqual([]);
+    expect(await readPolicySources(REGISTRY, io)).toEqual([]);
+    expect(io.asked.map((asked) => asked[2])).toEqual([MACHINE_POLICIES, USER_POLICIES]);
   });
 
-  it("reads a key Policies lists but reg could not read as unreadable", async () => {
+  it("reads a hive whose Policies neither reg nor PowerShell can list as unreadable", async () => {
     const io = registryIo({
-      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies": policies(
-        "HKEY_LOCAL_MACHINE",
-        "Microsoft",
-        "Infinitary",
-      ),
-      "HKEY_CURRENT_USER\\SOFTWARE\\Policies": policies("HKEY_CURRENT_USER"),
+      [USER_POLICIES]: policies("HKEY_CURRENT_USER"),
     });
-    expect(await readPolicySources({ registry: true }, io)).toEqual([
+    expect(await readPolicySources(REGISTRY, io)).toEqual([
       {
         kind: "windows-machine",
         location: MACHINE,
@@ -203,8 +222,88 @@ describe("the Windows policy keys", () => {
     ]);
   });
 
+  it("reads a key Policies lists but neither reg nor PowerShell could read as unreadable", async () => {
+    const io = registryIo({
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies": policies(
+        "HKEY_LOCAL_MACHINE",
+        "Microsoft",
+        "Infinitary",
+      ),
+      "HKEY_CURRENT_USER\\SOFTWARE\\Policies": policies("HKEY_CURRENT_USER"),
+    });
+    expect(await readPolicySources(REGISTRY, io)).toEqual([
+      {
+        kind: "windows-machine",
+        location: MACHINE,
+        state: "unreadable",
+        values: {},
+        unknownKeys: [],
+      },
+    ]);
+  });
+
+  it("reads the key through PowerShell where reg is blocked", async () => {
+    const io = registryIo(
+      { [MACHINE_POLICIES]: BLOCKED, [USER_POLICIES]: BLOCKED },
+      {
+        code: 0,
+        stdout:
+          '{"state":"read","values":{"disableBrowser":{"kind":"DWord","value":"1"},"Proxy Server":{"kind":"String","value":"http://proxy.example:8080"}}}\r\n',
+      },
+    );
+    const sources = await readPolicySources(REGISTRY, io);
+    expect(sources).toEqual([
+      {
+        kind: "windows-machine",
+        location: MACHINE,
+        state: "read",
+        values: { disableBrowser: true },
+        unknownKeys: ["Proxy Server"],
+      },
+      {
+        kind: "windows-user",
+        location: USER,
+        state: "read",
+        values: { disableBrowser: true },
+        unknownKeys: ["Proxy Server"],
+      },
+    ]);
+    expect(io.asked.filter(([file]) => file === io.powershell)).toHaveLength(2);
+  });
+
+  it("reads no source where reg is blocked and PowerShell finds no key", async () => {
+    const io = registryIo(
+      { [MACHINE_POLICIES]: BLOCKED, [USER_POLICIES]: BLOCKED },
+      { code: 0, stdout: '{"state":"absent"}\r\n' },
+    );
+    expect(await readPolicySources(REGISTRY, io)).toEqual([]);
+  });
+
+  it.each([
+    ["refused", { code: 0, stdout: '{"state":"refused"}\r\n' }],
+    [
+      "a known value of another kind",
+      {
+        code: 0,
+        stdout: '{"state":"read","values":{"disableRemoteAccess":{"kind":"String","value":"1"}}}',
+      },
+    ],
+    ["output that is not its answer", { code: 0, stdout: "Access is denied." }],
+  ])(
+    "reads the key as unreadable where reg is blocked and PowerShell answers %s",
+    async (_, answer) => {
+      const io = registryIo({ [MACHINE_POLICIES]: BLOCKED, [USER_POLICIES]: BLOCKED }, answer);
+      expect((await readPolicySources(REGISTRY, io)).map((source) => source.state)).toEqual([
+        "unreadable",
+        "unreadable",
+      ]);
+    },
+  );
+
   it("reads a value that is not a REG_DWORD of 0 or 1 as unreadable", async () => {
     const io = registryIo({
+      [MACHINE_POLICIES]: policies("HKEY_LOCAL_MACHINE", "Infinitary"),
+      [USER_POLICIES]: policies("HKEY_CURRENT_USER", "Infinitary"),
       [MACHINE]: {
         code: 0,
         stdout: ["", MACHINE, "    disableBrowser    REG_SZ    1", ""].join("\r\n"),
@@ -214,9 +313,10 @@ describe("the Windows policy keys", () => {
         stdout: ["", USER, "    disableBrowser    REG_DWORD    0x2", ""].join("\r\n"),
       },
     });
-    expect((await readPolicySources({ registry: true }, io)).map((source) => source.state)).toEqual(
-      ["unreadable", "unreadable"],
-    );
+    expect((await readPolicySources(REGISTRY, io)).map((source) => source.state)).toEqual([
+      "unreadable",
+      "unreadable",
+    ]);
   });
 
   it("takes only the key's own values, never a subkey's", () => {
@@ -234,23 +334,33 @@ describe("the Windows policy keys", () => {
 });
 
 describe("where each system reads", () => {
-  it("names only places an administrator writes", () => {
+  it("names only places an administrator controls", () => {
     const mac = policyPlacesFor("darwin", {});
     expect(mac.profiles?.folder).toBe("/Library/Managed Preferences");
-    expect(mac.folder).toBe("/Library/Application Support/Infinitary");
+    expect(mac.folders).toEqual(["/Library/Application Support/Infinitary"]);
     expect(mac.registry).toBeUndefined();
-    expect(policyPlacesFor("win32", { ProgramData: "D:\\ProgramData" })).toEqual({
-      folder: "D:\\ProgramData\\Infinitary",
-      registry: true,
+    expect(policyPlacesFor("win32", {})).toEqual({
+      folders: ["C:\\ProgramData\\Infinitary"],
+      registry: { key: "SOFTWARE\\Policies\\Infinitary", hives: ["HKLM", "HKCU"] },
     });
     expect(policyPlacesFor("linux", { HOME: "/home/someone" })).toEqual({
-      folder: "/etc/infinitary",
+      folders: ["/etc/infinitary"],
     });
+  });
+
+  it("reads Windows' own shared folder whatever the environment names", () => {
+    expect(policyPlacesFor("win32", { ProgramData: "C:\\Users\\someone\\own" }).folders).toEqual([
+      "C:\\ProgramData\\Infinitary",
+      "C:\\Users\\someone\\own\\Infinitary",
+    ]);
+    expect(policyPlacesFor("win32", { ProgramData: "c:\\programdata" }).folders).toEqual([
+      "C:\\ProgramData\\Infinitary",
+    ]);
   });
 
   it("reads a journey's stand-in folder instead of every system place", () => {
     const places = policyPlacesFor("win32", {}, "/scratch/policy");
-    expect(places.folder).toBe("/scratch/policy");
+    expect(places.folders).toEqual(["/scratch/policy"]);
     expect(places.profiles?.folder).toBe(join("/scratch/policy", "Managed Preferences"));
     expect(places.registry).toBeUndefined();
   });
