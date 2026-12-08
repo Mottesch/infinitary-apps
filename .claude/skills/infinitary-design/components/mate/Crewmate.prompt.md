@@ -96,6 +96,8 @@ Prefer CrewStrip for overviews.
 Approved growing ring (INF-1179, captain, 2026-10-24): one orbit on the 42° plane widens from 150 px a notch with every arrival to 256 px at 24 crew.
 The 25th opens a second orbit inside it, tilted 65°, spinning the other way at −14 against +8 degrees per second, growing from 150 px to 210 px over its own 24; the first holds at its cap.
 Never open a third orbit: past 48, an arrival joins the orbit with fewer crew and both pack tighter.
+Past 48 crew a formation draws as the large fleet's galaxy (captain's INF-10492 pick C), a reward for a large fleet: its two orbits glide in 1.5 s, with a soft shimmer, into the two arms of one spiral on a 40° plane, from 92 px to 272 px and each sweeping 0.725 of a turn, turning together at 8°/s over faint star dust in the accent mixed toward the quiet foreground.
+Each orbit's crew sit evenly along its own arm and shrink only once the arms fill, never under 44% of the glyph, a waiting or reviewing circle and a program's rings shrinking with them; at 48 or fewer they glide back in 0.6 s with no light, and reduced motion paints the settled look; home and each cluster switch on their own count, the same on the phone (`docs/crew-orbits.md`, "The large fleet").
 When a member of the first orbit leaves, the oldest member of the second glides out to refill it with only necessary moves; the second shrinks and closes once empty, and a fast boundary bounce never undoes the move.
 Exact radii, orientations, phases and lifecycle rules are in `docs/crew-orbits.md`; `orbitalPlanes.ts` owns the constants.
 Draw far-to-near and never add permanent orbit paths or plane-specific colors.
