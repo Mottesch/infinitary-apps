@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { HERE } from "@shared/deviceNames";
-import { ADDED_ADDRESSES_MAX } from "@shared/devices";
+import { ADDED_ADDRESSES_MAX, type DeviceAddresses } from "@shared/devices";
 import {
   ADDED_ADDRESSES_FILE,
   type AddedAddressesFile,
@@ -79,6 +79,19 @@ export class PairingAdded {
   /** Each address kept, newest first. */
   list(): readonly AddedEntry[] {
     return this.file.added;
+  }
+
+  named<T>(
+    addresses: DeviceAddresses,
+    entryFor: (id: string) => T | undefined,
+    nameOf: (entry: T) => string,
+  ): DeviceAddresses {
+    const added = this.list().map((entry) => {
+      const giver = entryFor(entry.by);
+      const byName = giver ? nameOf(giver).slice(0, 128) : "";
+      return { ...entry, ...(byName ? { byName } : {}) };
+    });
+    return added.length > 0 ? { ...addresses, added } : addresses;
   }
 
   /** The addresses links and welcomes offer after this computer's own. */

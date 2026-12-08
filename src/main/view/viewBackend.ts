@@ -801,7 +801,9 @@ export class ViewBackend {
       ...(this.linkBack > 0 ? { linkBack: this.linkBack } : {}),
       ...(this.replaying ? { replaying: true as const } : {}),
       ...(this.record.grant.kind === "mac" ? { runsWork: true } : {}),
-      ...(this.record.grant.via === "ssh" ? {} : { reachesAnother: true as const }),
+      ...(state.controlOff || this.record.grant.via === "ssh"
+        ? {}
+        : { reachesAnother: true as const }),
       ...(this.options.carriedOn !== undefined
         ? { carriedOn: { at: this.options.carriedOn } }
         : {}),
