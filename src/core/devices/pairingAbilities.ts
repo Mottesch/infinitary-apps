@@ -2,8 +2,11 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
   type AbilityChoice,
+  type AbilityRefusal,
   abilitiesOf,
+  abilityChange,
   type DeviceAbilities,
+  type DeviceAbility,
   kindWithin,
   narrowedKind,
   readChoice,
@@ -127,6 +130,20 @@ export class PairingAbilities {
       { ...device, ...(record?.ownFirstMate ? { ownFirstMate: true } : {}) },
       this.choice(id, device.kind),
     );
+  }
+
+  change(
+    id: string,
+    kind: DeviceKind,
+    ability: DeviceAbility,
+    on: boolean,
+  ): "changed" | "unchanged" | AbilityRefusal {
+    const choice = this.choice(id, kind);
+    const refused = abilityChange(kind, choice, ability, on);
+    if (refused) return refused;
+    if (choice[ability] === on) return "unchanged";
+    this.keep(id, kind, { ...choice, [ability]: on });
+    return "changed";
   }
 
   /**

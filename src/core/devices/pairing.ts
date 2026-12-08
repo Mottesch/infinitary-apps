@@ -12,7 +12,6 @@ import {
   pairRequestSchema,
 } from "@shared/connection";
 import type { AbilityAnswer, DeviceAbility } from "@shared/deviceAbilities";
-import { abilityChange, kindHasControl, kindHasWork } from "@shared/deviceAbilities";
 import { COMPUTER, HERE } from "@shared/deviceNames";
 import {
   buildPairingLink,
@@ -1251,9 +1250,7 @@ export class DevicePairing implements PairedDevices {
    */
   controls(deviceId: string): boolean {
     const entry = this.unreadable ? undefined : this.entries.find((each) => each.id === deviceId);
-    return (
-      !!entry && kindHasControl(entry.kind) && this.abilities.choice(entry.id, entry.kind).control
-    );
+    return !!entry && this.abilities.choice(entry.id, entry.kind).control;
   }
 
   /** Whether `abilities.json` could not be read, so each device reads as its saved, narrower kind. */
@@ -1264,7 +1261,7 @@ export class DevicePairing implements PairedDevices {
   /** Whether the first mate may place a new task on a device on the list: its Can take work is on. */
   takesWork(deviceId: string): boolean {
     const entry = this.unreadable ? undefined : this.entries.find((each) => each.id === deviceId);
-    return !!entry && kindHasWork(entry.kind) && this.abilities.choice(entry.id, entry.kind).work;
+    return !!entry && this.abilities.choice(entry.id, entry.kind).work;
   }
 
   /**
@@ -1278,11 +1275,9 @@ export class DevicePairing implements PairedDevices {
     if (this.unreadable || this.abilities.unreadable()) return { ok: false, refused: "unreadable" };
     const entry = this.entries.find((each) => each.id === deviceId);
     if (!entry) return { ok: false, refused: "unknown" };
-    const choice = this.abilities.choice(entry.id, entry.kind);
-    const refused = abilityChange(entry.kind, choice, ability, on);
-    if (refused) return { ok: false, refused };
-    if (choice[ability] === on) return { ok: true };
-    this.abilities.keep(entry.id, entry.kind, { ...choice, [ability]: on });
+    const change = this.abilities.change(entry.id, entry.kind, ability, on);
+    if (change === "unchanged") return { ok: true };
+    if (change !== "changed") return { ok: false, refused: change };
     this.save(this.entries);
     this.changed();
     return { ok: true };
