@@ -259,9 +259,10 @@ Programs that never declare a run stay visible through measured resource use; th
 The app finds the hold only among the asking task's runs: a hold of another task answers exactly as one that does not exist, so a task can never stop, or learn of, another task's run.
 It reads the process table first and never signals a group whose leader carries another birth stamp than the saved one, a reused process number; a group whose leader has ended but whose other processes live on still takes the signals, since its number cannot have been reused while the group exists, and a group that already ended just leaves the line.
 The whole group takes a termination signal, and a kill if it is still there after `CANCEL_GRACE_MS` (5 seconds).
-Windows has no signals: the termination ends every program in the run's job with status 143 except its leader, the wrapper, which then exits with that status itself, and the kill ends the whole job.
+Windows has no signals: the termination ends every program in the run's job with status 143 except its leader, the wrapper, and the kill ends the whole job.
+A running run's wrapper then exits with its program's status 143 itself, and its outer wrapper prints the ended line.
 Git Bash starts that wrapper from a stand-in program outside the job, which reports a wrapper ended from outside as exiting 0, so ending the leader at once would leave the outer wrapper unable to say the run was cancelled.
-A waiting wrapper that outlives the termination asks the line again and reads that its task cancelled the run and its program never started.
+A waiting wrapper has no program: one the termination catches between requests asks the line again, prints the refusal saying its task cancelled the run and its program never started, and exits with that refusal's status, so its outer wrapper prints no ended line; one caught during a request exits with that request's status 143, and its outer wrapper prints the ended line for a run that waited.
 The cancelled run leaves the line and keeps no place in it, and the answer says whether its program had started and which signal ended it.
 While its task is open this is the only path by which the app stops a run: the line itself never kills, pauses or slows running work.
 

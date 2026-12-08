@@ -198,7 +198,9 @@ export type LoadJobs = {
 /**
  * A cancel's signal to a run's whole group. Windows has no signals: a
  * termination ends every program in the run's job but its leader, the
- * wrapper, which then exits with the status its program ended with. Git Bash
+ * wrapper. A running run's wrapper then exits with the status its program
+ * ended with; a waiting one asks the line again and ends on the cancel's
+ * refusal, or with the status of the request it was making. Git Bash
  * started that wrapper from a stand-in program outside the job, which reports
  * a wrapper ended from outside as exiting 0, so the outer wrapper could not
  * say the run was cancelled. A kill ends the whole job, wrapper included.
@@ -901,7 +903,7 @@ export class LoadLine {
     this.cancelling.add(hold);
     // A held claim from the ended wrapper may wake on a table read before the
     // signal and would join the line again, as a caller-ended group's would;
-    // on Windows the wrapper outlives the cancel and reads this refusal.
+    // on Windows a waiting wrapper outlives the termination and reads this refusal.
     this.left.set(`${held.pid}:${held.started}`, CANCELLED_GONE[state]);
     try {
       if (same) {
