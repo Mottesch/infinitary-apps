@@ -3870,6 +3870,7 @@ secretsBringNote
 secretsBringPicks		
 secretsBringReplaces	version	
 secretsDeny		
+secretsDevicesNeedsWindowsHello	name	
 secretsHistoryExportTitle		
 secretsKeyOpenTitle		
 secretsKeySaveMessage		
@@ -3881,6 +3882,11 @@ secretsMoveReplaceReason
 secretsMoveWaitingBody		
 secretsMoveWaitingRetry		
 secretsMoveWaitingTitle		
+secretsPcCode	code	
+secretsPcNoHello	home	
+secretsPcNotConfirmed		
+secretsPcNotSetUp	home	
+secretsPcSaveOnHome	home	
 secretsWindowAdded	computer,secret	
 secretsWindowCancelled	computer,secret	
 secretsWindowEnded	computer,secret	
