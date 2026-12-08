@@ -136,7 +136,7 @@ The upload key and the service account's key are kept in Infinitary's Secrets an
 A move sends a build the internal track already holds to the closed test (Play's `alpha` track) or to production: dispatch with `move` and `build`, the upload run's number.
 Each move asks the captain first, as TestFlight's external groups and the App Store do.
 The move job checks the listing, publishes it from `packaging/play-store/` and moves the build in one committed edit; Play reviews the build before testers or people get it.
-The closed test's testers are the people from issue #201, as a Google Group the captain adds to the closed track in Play Console.
+The closed test's testers are the people from issue #201, as a Google Group the crew makes and adds to the closed track in Play Console in the task's browser, after the captain signs in and on their yes.
 
 A view-breaking desktop release waits for the Android build as well as the iPhone's (`docs/alpha.md`, "The phone goes first").
 

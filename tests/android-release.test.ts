@@ -356,7 +356,7 @@ describe("android-release.yml", () => {
   // Re-run failed jobs keeps the resolve job's outputs and never runs it again, so the bundle job must refuse
   // a rerun itself before the upload key exists.
   it("refuses an upload rerun inside the bundle job before the upload key is laid out", () => {
-    const steps = jobs.bundle.steps ?? [];
+    const steps = jobs.bundle?.steps ?? [];
     const refusal = steps.findIndex((step) => /android-release\.ts resolve\b/.test(step.run ?? ""));
     const key = steps.findIndex((step) =>
       /secrets\.ANDROID_UPLOAD_KEYSTORE/.test(JSON.stringify(step)),
