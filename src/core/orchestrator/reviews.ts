@@ -1092,8 +1092,10 @@ export class Reviews {
    * while that verdict holds an ask-user finding (from the verdict on, so
    * a report landing before the reviewer's card turn is not read early),
    * the reviewer's own Review finding card is up, or the builder's merge
-   * card is: the captain's answer or click decides, and a reread then
-   * would re-review a version the captain holds.
+   * card is; and once the captain decided after the verdict, by an
+   * override at that version or a merge click, or the builder closed: the
+   * captain's answer or click decides, and a reread then would re-review
+   * a version the captain holds.
    */
   answerReturn(builder: TaskRecord, answer: boolean): "due" | "spent" | "captain" | undefined {
     const review = this.openReviewOf(builder.id);
@@ -1105,12 +1107,25 @@ export class Reviews {
   }
 
   private captainDecides(review: TaskRecord, builder: TaskRecord): boolean {
-    const verdict = builder.delivery?.liveValidation?.reviews.findLast(
+    const delivery = builder.delivery;
+    const verdict = delivery?.liveValidation?.reviews.findLast(
       (entry) => entry.reviewer === review.id,
     );
     if (verdict?.findings?.some((finding) => finding.action === "ask-user")) return true;
+    if (this.reviewCardOpen(review.id) || this.host.cards.openMergeAction(builder.id) !== undefined)
+      return true;
+    // The captain already decided once their override or merge click came
+    // after the verdict, or the builder closed: the merge card is down by
+    // then, so its being up alone left a window (batch #805 sent back a
+    // same-version re-review recorded after the merge click).
+    if (builder.status === "done" || builder.status === "dropped") return true;
+    const since = delivery?.reviewedAt ?? 0;
+    if ((standingOverride(delivery, delivery?.reviewSha)?.at ?? 0) > since) return true;
+    const merge = delivery?.mergeAuthorization;
     return (
-      this.reviewCardOpen(review.id) || this.host.cards.openMergeAction(builder.id) !== undefined
+      merge !== undefined &&
+      merge.at > since &&
+      (merge.status === "standing" || merge.status === "consumed")
     );
   }
 
