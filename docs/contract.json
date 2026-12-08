@@ -75535,6 +75535,17 @@
                       "where"
                     ]
                   },
+                  "toldApp": {
+                    "type": "object",
+                    "properties": {
+                      "site": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "site"
+                    ]
+                  },
                   "unanswered": {
                     "type": "boolean",
                     "const": true
@@ -135155,6 +135166,17 @@
                               "where"
                             ]
                           },
+                          "toldApp": {
+                            "type": "object",
+                            "properties": {
+                              "site": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "site"
+                            ]
+                          },
                           "unanswered": {
                             "type": "boolean",
                             "const": true
@@ -167051,6 +167073,17 @@
                               "kind",
                               "site",
                               "where"
+                            ]
+                          },
+                          "toldApp": {
+                            "type": "object",
+                            "properties": {
+                              "site": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "site"
                             ]
                           },
                           "unanswered": {

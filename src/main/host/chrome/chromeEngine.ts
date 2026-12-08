@@ -154,6 +154,12 @@ export type ChromeEngineOptions = {
   clipboard: PageClipboard;
   log: (line: string) => void;
   /**
+   * Whether an app on this computer claims an address only another app
+   * could open (`ChromePageInput.claims`); with none, Chrome asks nothing
+   * about it.
+   */
+  claims?: (url: string) => boolean;
+  /**
    * The kept profile's Chrome (docs/task-browser.md, "Signed-in sites"): its
    * browsers open in the profile's own default context, which outlives
    * them, rather than each in an empty one.
@@ -561,6 +567,7 @@ export function createChromeEngine(options: ChromeEngineOptions): ChromeEngine {
         grants: context.grants,
         pictureFromStream: options.platform === "linux",
         showWindow: (shown) => showWindow(state, info.targetId, sessionId, shown),
+        claims: options.claims ?? (() => false),
         close: () => release(state, context),
       }).catch(() => undefined);
       if (!page) {
@@ -597,6 +604,7 @@ export function createChromeEngine(options: ChromeEngineOptions): ChromeEngine {
       grants: context.grants,
       pictureFromStream: options.platform === "linux",
       showWindow: (shown) => showWindow(state, info.targetId, sessionId, shown),
+      claims: options.claims ?? (() => false),
       close: () => {
         void state.pipe
           .send("Target.closeTarget", { targetId: info.targetId })
