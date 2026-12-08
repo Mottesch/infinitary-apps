@@ -847,16 +847,24 @@ describe.skipIf(!chrome)(
       page.close();
     });
 
-    it("never goes to a blank page when no app on the computer claims the address", {
+    it("keeps taking input when no app on the computer claims the address, going to a blank page and back only on Linux", {
       timeout: 30_000,
     }, async () => {
       const { open, recorded } = await opening();
       const page = await engine(undefined, undefined, () => false).open(open);
       await page.load(local("/unclaimed-frame"));
       await until(() => recorded.blocked.includes(UNCLAIMED) || undefined);
-      await new Promise((resolve) => setTimeout(resolve, 2_000));
-      expect(recorded.navigated).not.toContain("about:blank");
-      // Chrome asks nothing about an address no app claims, so the page takes input.
+      // Chrome on macOS and Windows asks nothing about it; Chrome on Linux
+      // asks all the same, and the blank page and back closes its question.
+      if (process.platform === "linux") {
+        await until(() => recorded.navigated.includes("about:blank") || undefined);
+        await until(() => page.url() === local("/unclaimed-frame") || undefined);
+        await page.settle();
+      } else {
+        await new Promise((resolve) => setTimeout(resolve, 2_000));
+        expect(recorded.navigated).not.toContain("about:blank");
+      }
+      expect(page.url()).toBe(local("/unclaimed-frame"));
       expect(await probed(page)).toBe("presses 1");
       page.close();
     });

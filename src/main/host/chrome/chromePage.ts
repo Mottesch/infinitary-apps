@@ -105,9 +105,9 @@ export type ChromePageInput = {
   /** Bring the page's own window forward, or put it back out of sight. */
   showWindow: (shown: boolean) => Promise<void>;
   /**
-   * Whether an app on the browser's computer claims an address only another
-   * app could open: only then does Chrome ask about it, in a question that
-   * stops the page taking input.
+   * Whether Chrome asks about an address only another app could open, in a
+   * question that stops the page taking input: on macOS and Windows only when
+   * an app on the browser's computer claims it, and on Linux always.
    */
   claims: (url: string) => boolean;
   /** How the page goes: its whole browser for the first page, its tab for a second one. */

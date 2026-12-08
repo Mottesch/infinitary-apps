@@ -156,7 +156,8 @@ export type ChromeEngineOptions = {
   /**
    * Whether an app on this computer claims an address only another app
    * could open (`ChromePageInput.claims`); with none, Chrome asks nothing
-   * about it.
+   * about it on macOS and Windows. Linux reads no answer from it: Chrome
+   * there asks about every such address, since it hands each to xdg-open.
    */
   claims?: (url: string) => boolean;
   /**
@@ -255,6 +256,9 @@ const CLEARING_PAGE = "about:blank#infinitary-clearing-";
 export function createChromeEngine(options: ChromeEngineOptions): ChromeEngine {
   const browser = options.browser ?? "chrome";
   const name = browserNames[browser];
+  // Chrome on Linux hands an address no app claims to xdg-open too, and asks
+  // about it all the same, so every such move is one its question holds.
+  const claims = options.platform === "linux" ? () => true : (options.claims ?? (() => false));
   /** A context as Chrome names it: the kept profile's is its default, which goes unnamed. */
   const contextOf = (context: Context): { browserContextId?: string } =>
     options.kept ? {} : { browserContextId: context.id };
@@ -567,7 +571,7 @@ export function createChromeEngine(options: ChromeEngineOptions): ChromeEngine {
         grants: context.grants,
         pictureFromStream: options.platform === "linux",
         showWindow: (shown) => showWindow(state, info.targetId, sessionId, shown),
-        claims: options.claims ?? (() => false),
+        claims,
         close: () => release(state, context),
       }).catch(() => undefined);
       if (!page) {
@@ -604,7 +608,7 @@ export function createChromeEngine(options: ChromeEngineOptions): ChromeEngine {
       grants: context.grants,
       pictureFromStream: options.platform === "linux",
       showWindow: (shown) => showWindow(state, info.targetId, sessionId, shown),
-      claims: options.claims ?? (() => false),
+      claims,
       close: () => {
         void state.pipe
           .send("Target.closeTarget", { targetId: info.targetId })
