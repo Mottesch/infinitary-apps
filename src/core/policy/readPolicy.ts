@@ -140,6 +140,7 @@ export function powershellEnv(env: NodeJS.ProcessEnv, powershell: string): NodeJ
       continue;
     kept[name] = value;
   }
+  // i18n-exempt: a folder name Windows gives, never words shown to a person
   kept.PSModulePath = win32.join(win32.dirname(powershell), "Modules");
   return kept;
 }
@@ -398,6 +399,7 @@ function powershellRead(hives: readonly PolicyHive[], key: string): string {
   ];
   for (const hive of hives) {
     const parent = `Registry::${hiveName(hive)}\\${key.slice(0, cut)}`;
+    // i18n-exempt: a PowerShell script for the computer, never shown to a person
     lines.push(
       "try {",
       `$names = @(Microsoft.PowerShell.Management\\Get-ChildItem -LiteralPath ${quoted(parent)} -Name)`,
@@ -413,6 +415,7 @@ function powershellRead(hives: readonly PolicyHive[], key: string): string {
       `} catch { $answer[${quoted(hive)}] = @{ state = 'refused' } }`,
     );
   }
+  // i18n-exempt: a PowerShell script for the computer, never shown to a person
   lines.push("$answer | Microsoft.PowerShell.Utility\\ConvertTo-Json -Compress -Depth 5");
   return lines.join("\n");
 }
