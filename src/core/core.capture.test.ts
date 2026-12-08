@@ -281,20 +281,29 @@ describe("capture: every captain ask lands in a task", () => {
           if (channel === "inf:event") events.push(payload as FmEvent);
         });
         try {
+          // The fold starts from a board read that matches the newest push: a
+          // change still inside the push window when the board is read goes out
+          // as a delta on the board pushed before it, which no fold of that
+          // read can take. The nudge makes sure one push has gone out.
+          const newestPushed = () =>
+            (pushes.at(-1)?.payload as { seq: number } | undefined)?.seq ?? -1;
+          core.services.tasks.noteProgress(taskId, "protocol nudge", "host");
+          let before = await core.dispatch("inf:tasks:board", []);
+          while (newestPushed() !== before.seq) {
+            const seen = before.seq;
+            await waitFor(() => newestPushed() >= seen);
+            before = await core.dispatch("inf:tasks:board", []);
+          }
+          pushes.length = 0;
+          events.length = 0;
           // A mutation the Firstmate would make: the push that follows is what
           // changed after the commit, and a client folding it onto the board it
           // read holds the board rebuilt after the commit.
-          const before = await core.dispatch("inf:tasks:board", []);
           core.services.tasks.noteProgress(taskId, "protocol probe", "host");
-          await waitFor(() =>
-            pushes.some((push) => (push.payload as { seq: number }).seq > before.seq),
-          );
+          await waitFor(() => newestPushed() > before.seq);
           let pushed: TaskBoard | null = before;
           for (const push of pushes) {
             if (!pushed) break;
-            // A push already queued before the board read can land after it;
-            // a client keeps the newer board it holds, as this fold does.
-            if ((push.payload as { seq: number }).seq <= pushed.seq) continue;
             pushed =
               push.channel === "inf:tasks"
                 ? (push.payload as TaskBoard)
@@ -345,8 +354,13 @@ describe("capture: every captain ask lands in a task", () => {
         // A project with no remote starts its task from the default branch,
         // whatever the folder has checked out (INF-7250's finding 4).
         expect(detail.events[3]?.text).toBe("a new working copy was made, starting from main");
-        // The landing close, then its clean worktree retiring (WI-7), then the probe.
-        expect(kinds.slice(-3)).toEqual(["landed", "note", "progress"]);
+        // The landing close, then its clean worktree retiring (WI-7), then the
+        // nudge and the probe.
+        expect(kinds.slice(-4)).toEqual(["landed", "note", "progress", "progress"]);
+        expect(detail.events.slice(-2).map((event) => event.text)).toEqual([
+          "protocol nudge",
+          "protocol probe",
+        ]);
         expect(detail.asks.map((ask) => ask.attachedVia)).toEqual([
           "tool:spawn_crewmate",
           "tool:steer_crewmate",
