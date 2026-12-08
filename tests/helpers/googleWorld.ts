@@ -58,6 +58,8 @@ export type GoogleWorld = {
   firstmateAsks: IntegrationAsk[];
   /** Tasks the host runs as unsafe data readers (docs/agents-reach.md, "An unsafe data reader"). */
   readers: Set<string>;
+  /** A panel's held asks, as the host keeps them for its approval card. */
+  panelAsks: IntegrationAsk[];
 };
 
 /**
@@ -124,6 +126,7 @@ export async function googleWorld(
   // The first mate's asks the host would put on its own row and card.
   const firstmateAsks: IntegrationAsk[] = [];
   const readers = new Set<string>();
+  const panelAsks: IntegrationAsk[] = [];
   const binding = googleIntegration({
     root: dir,
     keys: keys.keys,
@@ -176,6 +179,10 @@ export async function googleWorld(
         firstmateAsks.push(ask);
         return `integration-ask-${ask.id}`;
       },
+      keepForPanel: (ask) => {
+        panelAsks.push(ask);
+        return { card: `integration-ask-${ask.id}` };
+      },
       take: (taskId, askId) => tasks.delivery.takeWriteAsk(taskId, askId),
       record: (taskId, askId, outcome) =>
         tasks.delivery.recordWriteAskOutcome(taskId, askId, outcome),
@@ -217,6 +224,7 @@ export async function googleWorld(
     seat,
     firstmateAsks,
     readers,
+    panelAsks,
   };
 }
 
