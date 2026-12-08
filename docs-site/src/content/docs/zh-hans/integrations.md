@@ -13,7 +13,7 @@ source:
   "#a-server-that-asks-you-to-sign-in":
     "1a7eba7bde140bc3"
   "#a-server-that-needs-an-app-of-your-own":
-    "ecbfa91c9c4af884"
+    "7515d10ce012b03e"
   "#what-each-action-may-do-without-asking-you":
     "158db82d08ae59c4"
   "#a-crewmate-that-reads-words-anyone-can-write":
@@ -215,6 +215,7 @@ Infinitary 把这个登录保存在[机密](/zh-hans/secrets/)中，并自行为
 Infinitary 把应用的密钥保存在[机密](/zh-hans/secrets/)中，“**重新登录**”也会使用同一个应用。
 移除服务器也会忘记这个密钥。
 如果这台电脑上有别的程序在使用 47613 端口，表单会说明这一点；关闭那个程序后再连接一次。
+只有当服务的登录页面和接收应用代码与密钥的地址在同一个站点上时，Infinitary 才会使用你自己的应用；否则表单会列出两者，并且不会连接。
 
 大副无法打开你的浏览器。
 对于要求登录的服务器，它会给你送来一张带有“**打开集成**”的卡片，点击后会打开已经填好的表单。

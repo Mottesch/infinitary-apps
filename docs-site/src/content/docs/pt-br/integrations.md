@@ -13,7 +13,7 @@ source:
   "#a-server-that-asks-you-to-sign-in":
     "1a7eba7bde140bc3"
   "#a-server-that-needs-an-app-of-your-own":
-    "ecbfa91c9c4af884"
+    "7515d10ce012b03e"
   "#what-each-action-may-do-without-asking-you":
     "158db82d08ae59c4"
   "#a-crewmate-that-reads-words-anyone-can-write":
@@ -215,6 +215,7 @@ Para esses, registre um app seu no site para desenvolvedores do serviço e depoi
 O Infinitary guarda o segredo do app em [Segredos](/pt-br/secrets/), e **Fazer login de novo** usa o mesmo app.
 Remover o servidor também esquece o segredo.
 Se outro programa usar a porta 47613 neste computador, o formulário avisa isso; feche esse programa e conecte de novo.
+O Infinitary só usa um app seu quando a página de entrada do serviço e o endereço que recebe o código e o segredo do app estão no mesmo site; senão, o formulário mostra os dois e não conecta.
 
 Seu imediato não pode abrir seu navegador.
 Para um servidor que pede login, ele traz um cartão com **Abrir Integrações**, que abre o formulário já preenchido.

@@ -13,7 +13,7 @@ source:
   "#a-server-that-asks-you-to-sign-in":
     "1a7eba7bde140bc3"
   "#a-server-that-needs-an-app-of-your-own":
-    "ecbfa91c9c4af884"
+    "7515d10ce012b03e"
   "#what-each-action-may-do-without-asking-you":
     "158db82d08ae59c4"
   "#a-crewmate-that-reads-words-anyone-can-write":
@@ -215,6 +215,7 @@ Para estos, registra una app propia en el sitio para desarrolladores del servici
 Infinitary guarda el secreto de la app en [Secretos](/es/secrets/), y **Volver a iniciar sesión** usa la misma app.
 Quitar el servidor también olvida el secreto.
 Si otro programa usa el puerto 47613 en esta computadora, el formulario lo dice; ciérralo y vuelve a conectar.
+Infinitary usa una app propia solo si la página de inicio de sesión del servicio y la dirección que recibe el código y el secreto de la app están en el mismo sitio; si no, el formulario nombra ambas y no conecta.
 
 Tu primer oficial no puede abrir tu navegador.
 Para un servidor que pide un inicio de sesión, te trae una tarjeta con **Abrir Integraciones**, que abre el formulario ya completo.

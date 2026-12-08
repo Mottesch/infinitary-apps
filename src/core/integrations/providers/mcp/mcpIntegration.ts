@@ -401,6 +401,13 @@ export function mcpIntegration(
     return undefined;
   };
 
+  /** Two servers sending to one sign-in address under different classes: the strictest. */
+  const sendsUnder = (url: string, network: NonNullable<McpSavedServer["network"]>) => {
+    const href = new URL(url).href;
+    const sent = brokerNetworks.get(href);
+    brokerNetworks.set(href, sent && sent !== network ? "public" : network);
+  };
+
   let signInRegistered = false;
   /**
    * The sign-in broker: a server's lasting key, in the renewal's
@@ -446,10 +453,7 @@ export function mcpIntegration(
           };
           addClient(signIn, form, credentials);
           const network = op === "renew" ? networkOf(id) : (held?.network ?? "public");
-          const href = new URL(url).href;
-          // Two servers sending to one sign-in address under different classes: the strictest.
-          const sent = brokerNetworks.get(href);
-          brokerNetworks.set(href, sent && sent !== network ? "public" : network);
+          sendsUnder(url, network);
           return {
             url,
             method: "POST",
@@ -478,19 +482,19 @@ export function mcpIntegration(
 
   /**
    * The code a sign-in again with the person's own app brought back, traded
-   * for keys at the token address its documents name now, with the app's
-   * secret from Secrets: only for a sign-in again this binding is making,
-   * only the fields such a trade sends, and only to its own return address.
+   * for keys with the app's secret from Secrets: only for a sign-in again
+   * this binding is making, only the fields such a trade sends, only back to
+   * its own return address, and only at the token address saved with the
+   * sign-in it replaces, whatever the server's documents name now.
    */
   const exchangeRequest = (id: string, sent: unknown) => {
     const held = exchanging.get(id);
-    const form = held && exchangeForm(sent, held.signIn, mcpOwnAppReturn(ownAppPort));
+    const form = held && exchangeForm(sent, held.signIn, mcpOwnAppReturn(ownAppPort), held.token);
     if (!held || !form) return undefined;
     const credentials: Record<string, HttpCredential> = {};
     addClient(held.signIn, form, credentials);
     const name = nameOf(id);
-    const href = new URL(held.token).href;
-    brokerNetworks.set(href, networkOf(id));
+    sendsUnder(held.token, networkOf(id));
     return {
       url: held.token,
       method: "POST",
@@ -515,7 +519,7 @@ export function mcpIntegration(
   ): Promise<Response> => {
     const keys = options.keys;
     if (!keys?.shown())
-      throw new McpConnectError(
+      throw new McpSignInError(
         `${name} keeps its app's secret in Secrets, which this computer does not offer.`,
       );
     registerSignIn(keys);
@@ -528,7 +532,7 @@ export function mcpIntegration(
         input: { server: id, op: "exchange", form: Object.fromEntries(form) },
       });
       if (used.state === "completed" && used.result instanceof Response) return used.result;
-      throw new McpConnectError(
+      throw new McpSignInError(
         used.state === "unavailable"
           ? `${name} could not finish its sign-in: Secrets is locked. Unlock it in Settings → Secrets.`
           : `${name} could not finish its sign-in with your app's secret.`,

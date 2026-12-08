@@ -1968,8 +1968,10 @@ public enum PhoneMessages {
     public static func `integrationsMcpOwnAppCopy`() -> String { PhoneWords.format("integrationsMcpOwnAppCopy", []) }
     public static func `integrationsMcpOwnAppHint`() -> String { PhoneWords.format("integrationsMcpOwnAppHint", []) }
     public static func `integrationsMcpOwnAppId`() -> String { PhoneWords.format("integrationsMcpOwnAppId", []) }
+    public static func `integrationsMcpOwnAppOtherSite`(`name`: String, `page`: String, `token`: String) -> String { PhoneWords.format("integrationsMcpOwnAppOtherSite", [`name`, `page`, `token`]) }
     public static func `integrationsMcpOwnAppReturn`() -> String { PhoneWords.format("integrationsMcpOwnAppReturn", []) }
     public static func `integrationsMcpOwnAppSecret`() -> String { PhoneWords.format("integrationsMcpOwnAppSecret", []) }
+    public static func `integrationsMcpRegistrationRejected`(`name`: String, `status`: String) -> String { PhoneWords.format("integrationsMcpRegistrationRejected", [`name`, `status`]) }
     public static func `integrationsMcpRenewOperation`(`name`: String) -> String { PhoneWords.format("integrationsMcpRenewOperation", [`name`]) }
     public static func `integrationsMcpRenewReason`(`name`: String) -> String { PhoneWords.format("integrationsMcpRenewReason", [`name`]) }
     public static func `integrationsMcpRenewResult`(`name`: String) -> String { PhoneWords.format("integrationsMcpRenewResult", [`name`]) }
@@ -8360,8 +8362,10 @@ extension PhoneWords {
         "integrationsMcpOwnAppCopy": [],
         "integrationsMcpOwnAppHint": [],
         "integrationsMcpOwnAppId": [],
+        "integrationsMcpOwnAppOtherSite": ["name", "page", "token"],
         "integrationsMcpOwnAppReturn": [],
         "integrationsMcpOwnAppSecret": [],
+        "integrationsMcpRegistrationRejected": ["name", "status"],
         "integrationsMcpRenewOperation": ["name"],
         "integrationsMcpRenewReason": ["name"],
         "integrationsMcpRenewResult": ["name"],

@@ -64514,6 +64514,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `App ID`;
   }
+  function integrationsMcpOwnAppOtherSite(input2) {
+    const name = input2.name;
+    const page = input2.page;
+    const token = input2.token;
+    switch (currentLanguage()) {
+      case "ar":
+        return `صفحة تسجيل الدخول لـ ${name} على ${page}، لكن مستنداته ترسل رمز تطبيقك وسرّه إلى ${token}، وهو موقع آخر. لا يستخدم Infinitary تطبيقًا خاصًا بك مع تسجيل دخول موزّع على أكثر من موقع.`;
+      case "de":
+        return `Die Anmeldeseite von ${name} liegt auf ${page}, aber seine Dokumente schicken den Code und das Geheimnis deiner App an ${token}, eine andere Website. Infinitary verwendet keine eigene App mit einer Anmeldung, die über mehrere Websites verteilt ist.`;
+      case "es":
+        return `La página de inicio de sesión de ${name} está en ${page}, pero sus documentos envían el código y el secreto de tu app a ${token}, otro sitio. Infinitary no usa una app propia con un inicio de sesión repartido entre sitios.`;
+      case "fr":
+        return `La page de connexion de ${name} est sur ${page}, mais ses documents envoient le code et le secret de votre app à ${token}, un autre site. Infinitary n’utilise pas votre propre app avec une connexion répartie sur plusieurs sites.`;
+      case "ja":
+        return `${name} のサインインページは ${page} にありますが、そのドキュメントはアプリのコードとシークレットを別のサイトの ${token} に送ります。Infinitary は、複数のサイトにまたがるサインインでは自分のアプリを使いません。`;
+      case "ko":
+        return `${name}의 로그인 페이지는 ${page}에 있지만, 문서에 따르면 내 앱의 코드와 시크릿이 다른 사이트인 ${token}(으)로 전송돼요. Infinitary는 여러 사이트에 걸친 로그인에는 내 앱을 사용하지 않아요.`;
+      case "pt-BR":
+        return `A página de entrada de ${name} fica em ${page}, mas os documentos dele enviam o código e o segredo do seu app para ${token}, outro site. O Infinitary não usa um app seu com uma entrada dividida entre sites.`;
+      case "vi":
+        return `Trang đăng nhập của ${name} ở ${page}, nhưng tài liệu của nó gửi mã và bí mật của ứng dụng bạn tới ${token}, một trang khác. Infinitary không dùng ứng dụng của riêng bạn với một lần đăng nhập trải trên nhiều trang.`;
+      case "zh-Hans":
+        return `${name} 的登录页面在 ${page}，但它的文档会把你应用的代码和密钥发送到另一个站点 ${token}。对于跨站点的登录，Infinitary 不使用你自己的应用。`;
+      case "zh-Hant":
+        return `${name} 的登入頁面在 ${page}，但它的文件會把你 App 的代碼和用戶端密碼傳送到另一個網站 ${token}。對於跨網站的登入，Infinitary 不使用你自己的 App。`;
+      case "en-XA":
+        return `[${name}'š šîĝñ-îñ þáĝé îš áţ ${page}, ƀûţ îţš ðöçûɱéñţš šéñð ýöûŕ áþþ'š çöðé áñð šéçŕéţ ţö ${token}, áñöţĥéŕ šîţé. Îñƒîñîţáŕý ðöéš ñöţ ûšé áñ áþþ öƒ ýöûŕ öŵñ ŵîţĥ á šîĝñ-îñ šþļîţ áçŕöšš šîţéš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${name}‮'s sign-in page is at ‬${page}‮, but its documents send your app's code and secret to ‬${token}‮, another site. Infinitary does not use an app of your own with a sign-in split across sites.‬`;
+    }
+    return `${name}'s sign-in page is at ${page}, but its documents send your app's code and secret to ${token}, another site. Infinitary does not use an app of your own with a sign-in split across sites.`;
+  }
   function integrationsMcpOwnAppReturn() {
     switch (currentLanguage()) {
       case "ar":
@@ -64571,6 +64603,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮App secret, if it has one‬`;
     }
     return `App secret, if it has one`;
+  }
+  function integrationsMcpRegistrationRejected(input2) {
+    const name = input2.name;
+    const status = input2.status;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يسمح ${name} لـ Infinitary بتسجيل نفسه لتسجيل الدخول (الحالة ${status}). قد يحتاج إلى تطبيق خاص بك: سجّل تطبيقًا هناك، ثم اتصل بمعرّفه من خلال «استخدم تطبيقًا خاصًا بك» في نموذج خادم MCP.`;
+      case "de":
+        return `${name} hat Infinitary nicht erlaubt, sich selbst für die Anmeldung zu registrieren (Status ${status}). Vielleicht braucht es eine eigene App: Registriere dort eine und verbinde dich dann mit ihrer ID unter „Eigene App verwenden“ im Formular für MCP-Server.`;
+      case "es":
+        return `${name} no dejó que Infinitary se registrara solo para iniciar sesión (estado ${status}). Puede que necesite una app propia: registra una ahí y luego conéctate con su ID en «Usar una app propia» del formulario de servidor MCP.`;
+      case "fr":
+        return `${name} n’a pas laissé Infinitary s’enregistrer lui-même pour se connecter (statut ${status}). Il lui faut peut-être votre propre app : enregistrez-en une là-bas, puis connectez-vous avec son ID sous « Utiliser votre propre app » dans le formulaire de serveur MCP.`;
+      case "ja":
+        return `${name} は Infinitary の自己登録によるサインインを受け付けませんでした（ステータス ${status}）。自分のアプリが必要かもしれません。そこでアプリを登録し、MCP サーバーのフォームの「自分のアプリを使う」でその ID を使って接続してください。`;
+      case "ko":
+        return `${name}이(가) Infinitary가 로그인을 위해 스스로 등록하는 것을 허용하지 않았어요(상태 ${status}). 내 앱이 필요할 수 있어요. 거기서 앱을 등록한 뒤, MCP 서버 양식의 ‘내 앱 사용’에서 앱 ID로 연결하세요.`;
+      case "pt-BR":
+        return `${name} não deixou o Infinitary se registrar sozinho para entrar (status ${status}). Talvez precise de um app seu: registre um lá e conecte com o ID dele em “Usar um app seu” no formulário de servidor MCP.`;
+      case "vi":
+        return `${name} đã không cho Infinitary tự đăng ký để đăng nhập (trạng thái ${status}). Có thể nó cần một ứng dụng của riêng bạn: hãy đăng ký một ứng dụng ở đó, rồi kết nối bằng ID của nó trong “Dùng ứng dụng của riêng bạn” ở biểu mẫu máy chủ MCP.`;
+      case "zh-Hans":
+        return `${name} 没有允许 Infinitary 自行注册来登录（状态 ${status}）。它可能需要你自己的应用：请在那里注册一个，然后在 MCP 服务器表单的“使用你自己的应用”中用它的 ID 连接。`;
+      case "zh-Hant":
+        return `${name} 沒有允許 Infinitary 自行註冊來登入（狀態 ${status}）。它可能需要你自己的 App：請在那裡註冊一個，然後在 MCP 伺服器表單的「使用你自己的 App」中用它的 ID 連線。`;
+      case "en-XA":
+        return `[${name} ðîð ñöţ ļéţ Îñƒîñîţáŕý ŕéĝîšţéŕ îţšéļƒ ţö šîĝñ îñ (šţáţûš ${status}). Îţ ɱáý ñééð áñ áþþ öƒ ýöûŕ öŵñ: ŕéĝîšţéŕ öñé ţĥéŕé, ţĥéñ çöññéçţ ŵîţĥ îţš ÎÐ ûñðéŕ “Ûšé áñ áþþ öƒ ýöûŕ öŵñ” îñ ţĥé ṀÇÞ šéŕṽéŕ ƒöŕɱ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${name}‮ did not let Infinitary register itself to sign in (status ‬${status}‮). It may need an app of your own: register one there, then connect with its ID under “Use an app of your own” in the MCP server form.‬`;
+    }
+    return `${name} did not let Infinitary register itself to sign in (status ${status}). It may need an app of your own: register one there, then connect with its ID under “Use an app of your own” in the MCP server form.`;
   }
   function integrationsMcpRenewOperation(input2) {
     const name = input2.name;
@@ -170183,8 +170246,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     integrationsMcpOwnAppCopy,
     integrationsMcpOwnAppHint,
     integrationsMcpOwnAppId,
+    integrationsMcpOwnAppOtherSite,
     integrationsMcpOwnAppReturn,
     integrationsMcpOwnAppSecret,
+    integrationsMcpRegistrationRejected,
     integrationsMcpRenewOperation,
     integrationsMcpRenewReason,
     integrationsMcpRenewResult,
@@ -175318,8 +175383,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "integrationsMcpOwnAppCopy": [],
     "integrationsMcpOwnAppHint": [],
     "integrationsMcpOwnAppId": [],
+    "integrationsMcpOwnAppOtherSite": ["name", "page", "token"],
     "integrationsMcpOwnAppReturn": [],
     "integrationsMcpOwnAppSecret": [],
+    "integrationsMcpRegistrationRejected": ["name", "status"],
     "integrationsMcpRenewOperation": ["name"],
     "integrationsMcpRenewReason": ["name"],
     "integrationsMcpRenewResult": ["name"],

@@ -1889,8 +1889,10 @@
 "integrationsMcpOwnAppCopy" = "Sao chép";
 "integrationsMcpOwnAppHint" = "Dành cho máy chủ không cho ứng dụng nào tự đăng ký. Hãy đăng ký một ứng dụng ở đó với địa chỉ quay lại này, rồi nhập ID của nó, và mã bí mật nếu có. Infinitary giữ mã bí mật trong Bí mật.";
 "integrationsMcpOwnAppId" = "ID ứng dụng";
+"integrationsMcpOwnAppOtherSite" = "Trang đăng nhập của %1$@ ở %2$@, nhưng tài liệu của nó gửi mã và bí mật của ứng dụng bạn tới %3$@, một trang khác. Infinitary không dùng ứng dụng của riêng bạn với một lần đăng nhập trải trên nhiều trang.";
 "integrationsMcpOwnAppReturn" = "Địa chỉ quay lại";
 "integrationsMcpOwnAppSecret" = "Mã bí mật của ứng dụng, nếu có";
+"integrationsMcpRegistrationRejected" = "%1$@ đã không cho Infinitary tự đăng ký để đăng nhập (trạng thái %2$@). Có thể nó cần một ứng dụng của riêng bạn: hãy đăng ký một ứng dụng ở đó, rồi kết nối bằng ID của nó trong “Dùng ứng dụng của riêng bạn” ở biểu mẫu máy chủ MCP.";
 "integrationsMcpRenewOperation" = "Gia hạn đăng nhập %1$@ để các công cụ tiếp tục hoạt động";
 "integrationsMcpRenewReason" = "Infinitary gia hạn đăng nhập %1$@ của bạn để các công cụ tiếp tục hoạt động.";
 "integrationsMcpRenewResult" = "Một khóa truy cập %1$@ mới, chỉ giữ trong bộ nhớ của ứng dụng";

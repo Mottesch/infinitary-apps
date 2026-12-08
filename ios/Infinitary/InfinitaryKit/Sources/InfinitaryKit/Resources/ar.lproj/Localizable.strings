@@ -1889,8 +1889,10 @@
 "integrationsMcpOwnAppCopy" = "نسخ";
 "integrationsMcpOwnAppHint" = "لخادم لا يسمح لأي تطبيق بتسجيل نفسه. سجّل تطبيقًا هناك بعنوان العودة هذا، ثم أدخل معرّفه، وسرّه إن كان له سر. يحفظ Infinitary السر في الأسرار.";
 "integrationsMcpOwnAppId" = "معرّف التطبيق";
+"integrationsMcpOwnAppOtherSite" = "صفحة تسجيل الدخول لـ %1$@ على %2$@، لكن مستنداته ترسل رمز تطبيقك وسرّه إلى %3$@، وهو موقع آخر. لا يستخدم Infinitary تطبيقًا خاصًا بك مع تسجيل دخول موزّع على أكثر من موقع.";
 "integrationsMcpOwnAppReturn" = "عنوان العودة";
 "integrationsMcpOwnAppSecret" = "سر التطبيق، إن كان له سر";
+"integrationsMcpRegistrationRejected" = "لم يسمح %1$@ لـ Infinitary بتسجيل نفسه لتسجيل الدخول (الحالة %2$@). قد يحتاج إلى تطبيق خاص بك: سجّل تطبيقًا هناك، ثم اتصل بمعرّفه من خلال «استخدم تطبيقًا خاصًا بك» في نموذج خادم MCP.";
 "integrationsMcpRenewOperation" = "تجديد تسجيل الدخول إلى %1$@ لتبقى أدواته تعمل";
 "integrationsMcpRenewReason" = "يجدد Infinitary تسجيل دخولك إلى %1$@ لتبقى أدواته تعمل.";
 "integrationsMcpRenewResult" = "مفتاح وصول جديد إلى %1$@، محفوظ في ذاكرة التطبيق فقط";

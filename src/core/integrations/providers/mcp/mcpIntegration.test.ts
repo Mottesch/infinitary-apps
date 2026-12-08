@@ -1605,7 +1605,9 @@ describe("an MCP server that asks for a sign-in", () => {
 
   it("refuses a sign-in that will not register Infinitary, before the browser opens", async () => {
     const world = await signInWorld("modern", { register: false });
-    await expect(world.add()).rejects.toThrow(m.integrationsMcpNoRegistration({ name: "Notes" }));
+    await expect(world.add()).rejects.toMatchObject({
+      message: m.integrationsMcpNoRegistration({ name: "Notes" }),
+    });
     expect(world.pages).toEqual([]);
     expect(world.service.view().integrations).toEqual([]);
     expect(await world.secrets.entries()).toEqual([]);

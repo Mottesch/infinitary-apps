@@ -13,7 +13,7 @@ source:
   "#a-server-that-asks-you-to-sign-in":
     "1a7eba7bde140bc3"
   "#a-server-that-needs-an-app-of-your-own":
-    "ecbfa91c9c4af884"
+    "7515d10ce012b03e"
   "#what-each-action-may-do-without-asking-you":
     "158db82d08ae59c4"
   "#a-crewmate-that-reads-words-anyone-can-write":
@@ -215,6 +215,7 @@ Pour ceux-là, enregistrez votre propre app sur le site pour développeurs du se
 Infinitary garde le secret de l’app dans [Secrets](/fr/secrets/), et **Se reconnecter** utilise la même app.
 Retirer le serveur oublie aussi le secret.
 Si un autre programme utilise le port 47613 sur cet ordinateur, le formulaire le dit ; fermez-le et connectez-vous à nouveau.
+Infinitary n’utilise votre propre app que si la page de connexion du service et l’adresse qui reçoit le code et le secret de l’app sont sur le même site ; sinon, le formulaire nomme les deux et ne se connecte pas.
 
 Votre second ne peut pas ouvrir votre navigateur.
 Pour un serveur qui demande une connexion, il vous apporte une carte avec **Ouvrir Intégrations**, qui ouvre le formulaire déjà rempli.

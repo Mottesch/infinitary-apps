@@ -13,7 +13,7 @@ source:
   "#a-server-that-asks-you-to-sign-in":
     "1a7eba7bde140bc3"
   "#a-server-that-needs-an-app-of-your-own":
-    "ecbfa91c9c4af884"
+    "7515d10ce012b03e"
   "#what-each-action-may-do-without-asking-you":
     "158db82d08ae59c4"
   "#a-crewmate-that-reads-words-anyone-can-write":
@@ -215,6 +215,7 @@ Slack、Asana、HubSpot、Box、GitHub などの一部のサービスでは、In
 Infinitary はアプリのシークレットを[シークレット](/ja/secrets/)に保管し、**もう一度サインイン** でも同じアプリを使います。
 サーバーを削除すると、シークレットも消去されます。
 このコンピューターで別のプログラムがポート 47613 を使っている場合は、フォームにそう表示されます。そのプログラムを閉じて、もう一度接続してください。
+Infinitary が自分のアプリを使うのは、サービスのサインインページと、アプリのコードとシークレットを受け取るアドレスが同じサイトにある場合だけです。そうでない場合、フォームは両方を示し、接続しません。
 
 一等航海士は、あなたのブラウザを開けません。
 サインインを求めるサーバーの場合、一等航海士は **連携を開く** のあるカードを届けます。これを押すと、入力済みのフォームが開きます。

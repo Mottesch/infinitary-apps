@@ -1889,8 +1889,10 @@
 "integrationsMcpOwnAppCopy" = "복사";
 "integrationsMcpOwnAppHint" = "앱이 스스로 등록할 수 없는 서버용이에요. 거기서 이 돌아올 주소로 앱을 등록한 뒤, 앱 ID와 비밀 값이 있으면 그것도 입력하세요. Infinitary는 비밀 값을 비밀 정보에 보관해요.";
 "integrationsMcpOwnAppId" = "앱 ID";
+"integrationsMcpOwnAppOtherSite" = "%1$@의 로그인 페이지는 %2$@에 있지만, 문서에 따르면 내 앱의 코드와 시크릿이 다른 사이트인 %3$@(으)로 전송돼요. Infinitary는 여러 사이트에 걸친 로그인에는 내 앱을 사용하지 않아요.";
 "integrationsMcpOwnAppReturn" = "돌아올 주소";
 "integrationsMcpOwnAppSecret" = "앱 비밀 값(있는 경우)";
+"integrationsMcpRegistrationRejected" = "%1$@이(가) Infinitary가 로그인을 위해 스스로 등록하는 것을 허용하지 않았어요(상태 %2$@). 내 앱이 필요할 수 있어요. 거기서 앱을 등록한 뒤, MCP 서버 양식의 ‘내 앱 사용’에서 앱 ID로 연결하세요.";
 "integrationsMcpRenewOperation" = "도구가 계속 작동하도록 %1$@ 로그인을 갱신";
 "integrationsMcpRenewReason" = "도구가 계속 작동하도록 Infinitary가 %1$@ 로그인을 갱신해요.";
 "integrationsMcpRenewResult" = "새 %1$@ 접근 키, 앱 메모리에만 보관";

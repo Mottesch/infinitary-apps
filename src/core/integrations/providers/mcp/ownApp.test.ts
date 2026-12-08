@@ -1,10 +1,10 @@
 import { existsSync, readFileSync } from "node:fs";
 import { createServer, type Server } from "node:http";
-import type { AddressInfo } from "node:net";
 import { join } from "node:path";
 import * as m from "@shared/i18n/messages.generated";
 import { mcpOwnAppReturn } from "@shared/integrations";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { claimedPort } from "../../../../../tests/helpers/claimedPort";
 import { allowIntegrationReads } from "../../../../../tests/helpers/integrationApprovals";
 import { integrationKeys } from "../../../../../tests/helpers/integrationKeys";
 import { serveSignInNotes } from "../../../../../tests/helpers/mcpSignInStandIn";
@@ -43,24 +43,20 @@ afterEach(async () => {
   for (const close of closing.splice(0).reverse()) await close();
 });
 
-/** A port nothing on this computer listens on now, as the fixed return port stands in for. */
-async function freePort(): Promise<number> {
-  const server = createServer();
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  const { port } = server.address() as AddressInfo;
-  await new Promise<void>((resolve) => server.close(() => resolve()));
-  return port;
-}
-
 async function ownAppWorld(
-  app: { secret?: string; clientAuth?: "client_secret_basic" | "client_secret_post" } = {},
+  app: {
+    secret?: string;
+    clientAuth?: "client_secret_basic" | "client_secret_post";
+    token?: string;
+  } = {},
 ) {
-  const port = await freePort();
+  const port = await claimedPort();
   const root = scratchDir("mcp-own-app-");
   const secrets = integrationKeys();
   const standIn = await serveSignInNotes("modern", {
     register: false,
     ...(app.clientAuth ? { clientAuth: app.clientAuth } : {}),
+    ...(app.token ? { endpoints: { token: app.token } } : {}),
     ownApp: {
       id: APP_ID,
       redirect: mcpOwnAppReturn(port),
@@ -216,7 +212,20 @@ describe("an MCP server that signs in only with the person's own app", () => {
     },
   );
 
-  it("names the port and its program when the fixed return port is taken", async () => {
+  // The captain's choice on this change's review: refuse an app of your own
+  // when the token address is on another site than the sign-in page.
+  it("refuses an app of your own whose code and secret would go to another site, before the browser opens", async () => {
+    const world = await ownAppWorld({ secret: APP_SECRET, token: "http://localhost:9/token" });
+    const page = new URL(world.standIn.issuer).host;
+    await expect(world.add({ clientId: APP_ID, clientSecret: APP_SECRET })).rejects.toMatchObject({
+      message: m.integrationsMcpOwnAppOtherSite({ name: "Notes", page, token: "localhost:9" }),
+    });
+    expect(world.pages).toEqual([]);
+    expect(world.service.view().integrations).toEqual([]);
+    expect(await world.secrets.entries()).toEqual([]);
+  });
+
+  it("names the port when the fixed return port is taken", async () => {
     const world = await ownAppWorld();
     const taken: Server = createServer();
     await new Promise<void>((resolve) => taken.listen(world.port, "127.0.0.1", resolve));
@@ -234,9 +243,12 @@ describe("an MCP server that signs in only with the person's own app", () => {
  * The rule the Secrets broker's `exchange` keeps (docs/integrations.md, "An
  * app of the person's own"): the kept app secret is added only to a trade of
  * a code for keys for that app and its resource, back to the fixed return
- * address, carrying no field such a trade does not send. Every case below:
- * each of the trade's six fields absent, right or wrong, with and without
- * one foreign field, for a sign-in with and without a kept secret.
+ * address, carrying no field such a trade does not send, and sent only to
+ * the token address saved with the sign-in. Every case below: each of the
+ * trade's six fields absent, right or wrong, with no, one or another
+ * foreign field, for a sign-in with and without a kept secret, sent to the
+ * saved token address, the same written another way, or one the server's
+ * documents name in its place.
  */
 describe("the trade a kept app secret is added to", () => {
   const returnTo = mcpOwnAppReturn(47613);
@@ -262,44 +274,55 @@ describe("the trade a kept app secret is added to", () => {
   // Fields that may be left out of a trade; the others must be there and right.
   const optional = new Set(["code_verifier", "client_id", "resource"]);
 
-  it("is added only to a whole trade back to the fixed return address, for every case", () => {
+  // Where the trade is sent: the saved token address, the same written another way, or another.
+  const destinations: [to: string, saved: boolean][] = [
+    ["https://sign-in.example/token", true],
+    ["HTTPS://SIGN-IN.EXAMPLE:443/token", true],
+    ["https://elsewhere.example/token", false],
+  ];
+
+  it("is added only to a whole trade back to the fixed return address, at the saved token address, for every case", () => {
     let cases = 0;
     let accepted = 0;
     for (let combo = 0; combo < 3 ** fields.length; combo++) {
       for (const foreign of [undefined, ["client_secret", "x"], ["scope", "chat:write"]] as const) {
         for (const kept of [true, false]) {
-          const sent: Record<string, unknown> = {};
-          let whole = kept && foreign === undefined;
-          let state = combo;
-          for (const [name, right, wrong] of fields) {
-            const pick = state % 3;
-            state = Math.floor(state / 3);
-            if (pick === 1) sent[name] = right;
-            if (pick === 2) {
-              sent[name] = wrong;
-              whole = false;
+          for (const [to, saved] of destinations) {
+            const sent: Record<string, unknown> = {};
+            let whole = kept && foreign === undefined && saved;
+            let state = combo;
+            for (const [name, right, wrong] of fields) {
+              const pick = state % 3;
+              state = Math.floor(state / 3);
+              if (pick === 1) sent[name] = right;
+              if (pick === 2) {
+                sent[name] = wrong;
+                whole = false;
+              }
+              if (pick === 0 && !optional.has(name)) whole = false;
             }
-            if (pick === 0 && !optional.has(name)) whole = false;
+            if (foreign) sent[foreign[0]] = foreign[1];
+            const form = exchangeForm(
+              sent,
+              kept ? signIn : { ...signIn, clientKey: undefined },
+              returnTo,
+              to,
+            );
+            cases++;
+            if (!whole) {
+              expect(form, JSON.stringify({ sent, kept, to })).toBeUndefined();
+              continue;
+            }
+            accepted++;
+            const { client_id: _id, ...rest } = sent;
+            expect(form, JSON.stringify({ sent, to })).toEqual(rest);
           }
-          if (foreign) sent[foreign[0]] = foreign[1];
-          const form = exchangeForm(
-            sent,
-            kept ? signIn : { ...signIn, clientKey: undefined },
-            returnTo,
-          );
-          cases++;
-          if (!whole) {
-            expect(form, JSON.stringify({ sent, kept })).toBeUndefined();
-            continue;
-          }
-          accepted++;
-          const { client_id: _id, ...rest } = sent;
-          expect(form, JSON.stringify(sent)).toEqual(rest);
         }
       }
     }
-    // 3^6 field cases, three foreign-field cases, kept or not; 2^3 of them are whole trades.
-    expect(cases).toBe(729 * 3 * 2);
-    expect(accepted).toBe(8);
+    // 3^6 field cases, three foreign-field cases, kept or not, three destinations;
+    // 2^3 field cases are whole trades, each at two ways of writing the saved address.
+    expect(cases).toBe(729 * 3 * 2 * 3);
+    expect(accepted).toBe(16);
   });
 });

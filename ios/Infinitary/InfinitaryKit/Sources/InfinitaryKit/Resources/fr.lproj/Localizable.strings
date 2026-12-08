@@ -1889,8 +1889,10 @@
 "integrationsMcpOwnAppCopy" = "Copier";
 "integrationsMcpOwnAppHint" = "Pour un serveur qui ne laisse aucune app s’enregistrer elle-même. Enregistrez-y une app avec cette adresse de retour, puis saisissez son ID, et son secret si elle en a un. Infinitary garde le secret dans Secrets.";
 "integrationsMcpOwnAppId" = "ID de l’app";
+"integrationsMcpOwnAppOtherSite" = "La page de connexion de %1$@ est sur %2$@, mais ses documents envoient le code et le secret de votre app à %3$@, un autre site. Infinitary n’utilise pas votre propre app avec une connexion répartie sur plusieurs sites.";
 "integrationsMcpOwnAppReturn" = "Adresse de retour";
 "integrationsMcpOwnAppSecret" = "Secret de l’app, s’il y en a un";
+"integrationsMcpRegistrationRejected" = "%1$@ n’a pas laissé Infinitary s’enregistrer lui-même pour se connecter (statut %2$@). Il lui faut peut-être votre propre app : enregistrez-en une là-bas, puis connectez-vous avec son ID sous « Utiliser votre propre app » dans le formulaire de serveur MCP.";
 "integrationsMcpRenewOperation" = "Renouveler la connexion à %1$@ pour que ses outils continuent de fonctionner";
 "integrationsMcpRenewReason" = "Infinitary renouvelle votre connexion à %1$@ pour que ses outils continuent de fonctionner.";
 "integrationsMcpRenewResult" = "Une nouvelle clé d’accès %1$@, gardée seulement dans la mémoire de l’app";

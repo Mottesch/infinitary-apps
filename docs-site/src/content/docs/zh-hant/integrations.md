@@ -13,7 +13,7 @@ source:
   "#a-server-that-asks-you-to-sign-in":
     "1a7eba7bde140bc3"
   "#a-server-that-needs-an-app-of-your-own":
-    "ecbfa91c9c4af884"
+    "7515d10ce012b03e"
   "#what-each-action-may-do-without-asking-you":
     "158db82d08ae59c4"
   "#a-crewmate-that-reads-words-anyone-can-write":
@@ -215,6 +215,7 @@ Infinitary 會把這個登入保存在 [機密](/zh-hant/secrets/) 裡，並自�
 Infinitary 會把 App 的用戶端密碼保存在 [機密](/zh-hant/secrets/) 裡，**重新登入** 也會使用同一個 App。
 移除伺服器時，這個用戶端密碼也會一併忘記。
 如果這台電腦上有別的程式在使用 47613 連接埠，表單會說明這一點；關閉那個程式後再連結一次。
+只有當服務的登入頁面和接收 App 代碼與用戶端密碼的位址在同一個網站上時，Infinitary 才會使用你自己的 App；否則表單會列出兩者，並且不會連結。
 
 你的大副無法開啟你的瀏覽器。
 遇到要求登入的伺服器，它會給你一張附有 **開啟整合** 的卡片，按下後會打開已經填好的表單。

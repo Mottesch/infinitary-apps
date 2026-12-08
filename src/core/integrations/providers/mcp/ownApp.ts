@@ -33,17 +33,31 @@ export function addClient(
     };
 }
 
+/** The same address however it was written; undefined for one that is not an address. */
+function hrefOf(address: string): string | undefined {
+  try {
+    return new URL(address).href;
+  } catch {
+    return undefined;
+  }
+}
+
 /**
  * The form a sign-in again with the person's own app sends to trade its
  * code for keys, checked field by field: only the fields such a trade
- * sends, for the app and resource `signIn` names, back to `returnTo`; the
- * client's own fields come from `addClient`. Undefined for anything else.
+ * sends, for the app and resource `signIn` names, back to `returnTo`, and
+ * only to the token address saved with `signIn`, since the kept secret goes
+ * nowhere else (docs/secrets.md, "App sign-ins"); the client's own fields
+ * come from `addClient`. Undefined for anything else.
  */
 export function exchangeForm(
   sent: unknown,
   signIn: McpSavedSignIn,
   returnTo: string,
+  to: string,
 ): Record<string, string> | undefined {
+  const saved = hrefOf(signIn.token);
+  if (!saved || hrefOf(to) !== saved) return undefined;
   if (!signIn.clientKey || !sent || typeof sent !== "object" || Array.isArray(sent))
     return undefined;
   const form: Record<string, string> = {};

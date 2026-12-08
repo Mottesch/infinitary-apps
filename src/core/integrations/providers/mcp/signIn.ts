@@ -139,6 +139,15 @@ export async function signInToServer(options: {
     throw new McpSignInError(m.integrationsMcpNoRegistration({ name }));
   const resource = resourceOf(server, info.resourceMetadata?.resource, name);
   await checkEndpoints(metadata, network, options.resolve);
+  // The person approves their own app on the sign-in page's site, so its
+  // code and secret go to no other: a server could otherwise have a real
+  // service's app approved there while the trade for keys reaches its own.
+  if (app) {
+    const page = new URL(metadata.authorization_endpoint).host;
+    const token = new URL(metadata.token_endpoint).host;
+    if (page !== token)
+      throw new McpSignInError(m.integrationsMcpOwnAppOtherSite({ name, page, token }));
+  }
   const scope =
     options.challenge.scope ?? info.resourceMetadata?.scopes_supported?.join(" ") ?? undefined;
 
@@ -174,7 +183,7 @@ export async function signInToServer(options: {
       } catch (error) {
         if (error instanceof RegistrationRejectedError)
           throw new McpSignInError(
-            `${name} did not let Infinitary register itself to sign in (status ${error.status}). It may need an app of your own: register one there, then connect with its ID under “Use an app of your own” in the MCP server form.`,
+            m.integrationsMcpRegistrationRejected({ name, status: String(error.status) }),
           );
         throw error;
       }
