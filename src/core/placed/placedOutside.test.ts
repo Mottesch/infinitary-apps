@@ -231,6 +231,8 @@ describe("the integrations command on a computer that runs work", () => {
     });
     expect(github.seen.filter((request) => request.method === "POST")).toHaveLength(1);
 
+    // The writer can rename an outbox file between the scan's directory listing and read.
+    await at.stopComputer();
     // Nothing of the sign-in is on that computer, while the answer it read is in its record there.
     expect(filesHolding(at.dataDir, GITHUB_TOKEN)).toEqual([]);
     expect(filesHolding(at.dataDir, "The Octocat")).toContainEqual(
