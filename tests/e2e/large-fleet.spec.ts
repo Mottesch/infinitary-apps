@@ -3,7 +3,7 @@ import { writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
 import { HOME_COMPUTER } from "../../src/renderer/src/character/crew/computers";
-import staged from "../fixtures/crew-orbits/large-fleet-settings.json";
+import staged from "../fixtures/crew-orbits/large-fleet-settings.json" with { type: "json" };
 import { scratchDir } from "../helpers/scratchDirs";
 import { clusterFixture } from "./clusterFixture";
 import { waitForFirstmateIdle } from "./crew";
