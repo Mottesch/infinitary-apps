@@ -230,8 +230,7 @@ Nếu có một bản sao mới hơn trong tầm với, máy tính này lấy b�
 
 1. Nhấn **Tiếp quản**.
 2. Nhấn **Tiếp quản** lần nữa để xác nhận, hoặc **Ở lại** để giữ mọi thứ như cũ.
-3.
-Trên máy Mac, xác nhận bằng Touch ID hoặc mật khẩu của bạn; trên PC Windows, bằng Windows Hello hoặc mật khẩu Windows của bạn.
+3. Trên máy Mac, xác nhận bằng Touch ID hoặc mật khẩu của bạn; trên PC Windows, bằng Windows Hello hoặc mật khẩu Windows của bạn.
 
 Thuyền phó của bạn sau đó khởi động trên máy tính này, và máy này trở thành máy tính nơi thuyền phó của bạn sống.
 Các máy tính khác và điện thoại của bạn tự tìm thấy thuyền phó ở đó, không cần liên kết mới.
