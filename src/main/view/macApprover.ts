@@ -100,13 +100,14 @@ const USE_CARD = "card-secrets-use-";
 const ENROLL_CARD = "card-secrets-enroll-";
 
 /**
- * A Mac that approves Secrets uses for the first mate's computer, as a phone
- * does (docs/secrets.md, "Remote decisions"). Its P-256 key is made and kept
- * here, in this Mac's own custody; the home learns only its public half,
- * once the captain compares the code on both screens and confirms it on the
- * home. Each Allow on a use card in this Mac's window asks for this Mac's
- * Touch ID or password, then signs that one use's challenge. A Deny needs no
- * key; a saved decision is the home's to make.
+ * A Mac or Windows PC that approves Secrets uses for the first mate's
+ * computer, as a phone does (docs/secrets.md, "Remote decisions"). A Mac's
+ * P-256 key is made and kept here, in this Mac's own custody; a Windows PC's
+ * RSA-2048 key is held by Windows Hello. The home learns only its public
+ * half, once the captain compares the code on both screens and confirms it
+ * on the home. Each Allow on a use card in this window asks for this Mac's
+ * Touch ID or password, or for Windows Hello on a PC, then signs that one
+ * use's challenge. A Deny needs no key; a saved decision is the home's to make.
  */
 export class MacApprover {
   private held: HeldApproverKey | null | undefined;
@@ -117,16 +118,18 @@ export class MacApprover {
   /** What this computer said it lacks before it can keep a key, as its last read found. */
   private lacks: "windows-hello" | undefined;
   /**
-   * The person declined making a key, or it failed: the next push asks no
-   * confirmation again until the home asks anew or the window comes to the front.
+   * The person declined making a key, or it failed: no push asks again until
+   * the home asks anew, or the window leaves the front (`left`) and comes back.
+   * Windows Hello's own dialog takes the focus and gives it back on Cancel,
+   * so a return to the front without a leave after the decline asks nothing.
    */
-  private declined = false;
+  private declined: false | "declined" | "left" = false;
   /** Whether the home holds this Mac's key now, as its last read answered. */
   private approves = false;
   /** The cards of the home's waiting brings that hand kept keys to their program, as its last read answered. */
   private keyCards = new Set<string>();
   /**
-   * While the home cannot confirm the person, the phones and Macs enrolled to
+   * While the home cannot confirm the person, the phones, Macs and Windows PCs enrolled to
    * allow there, as its last read answered; undefined while it can.
    */
   private approvers: readonly string[] | undefined;
@@ -172,11 +175,16 @@ export class MacApprover {
   }
 
   /**
-   * The window came to the front: a declined key is asked for again, and a PC
-   * that lacked Windows Hello reads again whether it is set up now.
+   * The window came to the front or left it: back after leaving since a
+   * decline, a key is asked for again, and a PC that lacked Windows Hello
+   * reads again whether it is set up now.
    */
-  inFront(): void {
-    if (!this.declined && !this.lacks) return;
+  front(inFront: boolean): void {
+    if (!inFront) {
+      if (this.declined) this.declined = "left";
+      return;
+    }
+    if (this.declined === "declined" || (!this.declined && !this.lacks)) return;
     this.declined = false;
     void this.refresh();
   }
@@ -216,7 +224,7 @@ export class MacApprover {
       if (this.declined) return;
       const held = existing ?? (await this.key(true));
       if (!held) {
-        this.declined = this.held === null;
+        this.declined = this.held === null ? "declined" : false;
         return;
       }
       await this.options.invoke("inf:secrets:enroll", [
@@ -578,7 +586,10 @@ export class MacApprover {
     return signature;
   }
 
-  /** This computer's key: read once from its signer, made and kept there when `create` asks. */
+  /**
+   * This computer's key, read from its signer and kept until a signature with
+   * it fails (`sign`), then read again; made there when `create` asks.
+   */
   private async key(create: boolean): Promise<HeldApproverKey | undefined> {
     const signer = this.signer();
     if (!signer) return undefined;

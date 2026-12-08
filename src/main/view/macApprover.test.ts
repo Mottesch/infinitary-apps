@@ -442,7 +442,15 @@ describe("a Mac that approves Secrets uses for another computer", () => {
  */
 function windowsHello() {
   const keys = new Map<string, KeyObject>();
-  const state = { supported: true, confirms: true, creates: 0, presses: 0, signs: 0 };
+  const state = {
+    supported: true,
+    confirms: true,
+    creates: 0,
+    presses: 0,
+    signs: 0,
+    /** What showing Windows Hello's own dialog does to the window asking, such as taking its focus. */
+    shown: () => {},
+  };
   const spki = (key: KeyObject) =>
     createPublicKey(key).export({ format: "der", type: "spki" }) as Buffer;
   const api: WindowsHelloApi = {
@@ -453,6 +461,7 @@ function windowsHello() {
     },
     create: async (name) => {
       state.creates += 1;
+      state.shown();
       if (!state.confirms) return { status: 3 };
       const { privateKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
       keys.set(name, privateKey);
@@ -583,7 +592,7 @@ describe("a Windows PC that approves Secrets uses for another computer", () => {
 
     // Windows Hello set up later: the PC's window coming to the front offers a key and the row moves to comparing codes.
     hello.state.supported = true;
-    pc.inFront();
+    pc.front(true);
     await vi.waitFor(() => expect(w.cards.at(-1)?.title).toBe(SECRET_DEVICE_WORDS.enrollTitle(PC)));
     expect((await w.settings.view()).phones).toMatchObject([
       { paired: PAIRED, state: "comparing" },
@@ -591,23 +600,30 @@ describe("a Windows PC that approves Secrets uses for another computer", () => {
     expect((await w.settings.view()).phones?.[0]).not.toHaveProperty("needs");
   });
 
-  it("asks Windows Hello for a key again only when its window comes to the front, after a decline", async () => {
+  it("asks Windows Hello for a key again only when its window comes back to the front, after a decline", async () => {
     const w = world();
     const hello = windowsHello();
     await w.settings.put(INPUT);
     const { approver: pc } = pcApprover(w, hello.api);
     hello.state.confirms = false;
+    // Windows Hello's dialog takes the window's focus while it is up.
+    hello.state.shown = () => pc.front(false);
     await w.settings.action({ kind: "ask-phone", paired: PAIRED });
     await pc.refresh();
     expect(hello.state.creates).toBe(1);
+    // Cancel gives the focus back after the decline is recorded; that asks nothing again.
+    pc.front(true);
     // Each change the home pushes reads again; none raises Windows Hello again.
     await pc.refresh();
     await pc.refresh();
     expect(hello.state.creates).toBe(1);
     expect(w.cards.some((card) => card.title === SECRET_DEVICE_WORDS.enrollTitle(PC))).toBe(false);
 
+    // The person leaves the window and comes back to it: Windows Hello is asked again.
     hello.state.confirms = true;
-    pc.inFront();
+    hello.state.shown = () => {};
+    pc.front(false);
+    pc.front(true);
     await vi.waitFor(() => expect(w.cards.at(-1)?.title).toBe(SECRET_DEVICE_WORDS.enrollTitle(PC)));
     expect(hello.state.creates).toBe(2);
   });
