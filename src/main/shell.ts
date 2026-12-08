@@ -243,6 +243,8 @@ export class Shell {
    * share: one queue, written through `dispatch` as the picker's choice is.
    */
   readonly size: SizeCommandHandlers = sizeCommands(this);
+  readonly reachAt = (text: string) =>
+    reachShown(text, this.firstMates, this.shownView(), this.options.work);
   private mode: HomeMode | ViewMode | BesideMode | null = null;
   /** Whether a window of this program is in front, as it last said (`windowFront`). */
   private inFront = false;
@@ -1047,11 +1049,6 @@ export class Shell {
 
   private tellFirstMates(): void {
     this.options.broadcast("inf:devices:first-mates", this.firstMatesView());
-  }
-
-  /** Try it under the Controlling row (docs/view.md, "Out of reach: another address"). */
-  reachAt(text: string) {
-    return reachShown(text, this.firstMates, this.shownView(), this.options.work);
   }
 
   private async readOwnName(): Promise<void> {

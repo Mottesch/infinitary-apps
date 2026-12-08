@@ -2,7 +2,11 @@ import { createServer, type Server } from "node:http";
 import type { Socket } from "node:net";
 import type { BrowserViewer } from "@core/browser/browserViews";
 import { AUTOMATION_SEVERAL_TIMES, previewArgsFor } from "@core/connection/automationCompatibility";
-import { HOME_ADDED_ADDRESSES, MCP_OWN_APPS, SIGN_IN_ATTEMPTS } from "@core/connection/cardCompatibility";
+import {
+  HOME_ADDED_ADDRESSES,
+  MCP_OWN_APPS,
+  SIGN_IN_ATTEMPTS,
+} from "@core/connection/cardCompatibility";
 import { contractChange, listsChange } from "@core/connection/contractChanges";
 import {
   BROWSER_FROM_ANY_VIEW,
