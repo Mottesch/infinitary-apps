@@ -1110,9 +1110,13 @@ test("the Windows installer installs for this person, offers Git, starts the com
       // and says so rather than asking for the Windows password.
       await expect.poll(() => home.enrolls.length, { timeout: 120_000 }).toBeGreaterThan(0);
       keep("window-secret-approver.json", JSON.stringify(home.enrolls, null, 2));
-      expect(home.enrolls).toEqual([
-        { device: expect.any(String), label: expect.any(String), cannot: "windows-hello" },
-      ]);
+      // Each read while the home asks offers again, so the count is not fixed; every offer says why it keeps no key.
+      for (const offer of home.enrolls)
+        expect(offer).toEqual({
+          device: expect.any(String),
+          label: expect.any(String),
+          cannot: "windows-hello",
+        });
 
       home.pairing.remove(device?.id ?? "");
       await expect.poll(() => runTask(label), { timeout: 120_000 }).toBe(null);
