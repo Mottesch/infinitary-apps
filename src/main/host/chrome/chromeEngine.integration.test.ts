@@ -100,6 +100,8 @@ document.getElementById('facts').textContent = JSON.stringify({
  * (outside request #743). Nobody answers it here, so no app opens.
  */
 const APP = "dict://word";
+/** An address of a scheme no app on any computer claims. */
+const UNCLAIMED = "infinitary-unclaimed-probe://word";
 /** A button whose presses the page counts, which only reach it while the page takes input. */
 const PROBE = `<button id="probe" onclick="window.pressed=(window.pressed||0)+1;document.getElementById('presses').textContent='presses '+window.pressed">Probe</button><p id="presses">presses 0</p>`;
 /** A page with every way it can move itself, or a frame of its own, to another app (INF-10590's lab). */
@@ -117,6 +119,8 @@ ${PROBE}`,
   "/app-timed": `<!doctype html><title>Timed</title><script>setTimeout(() => { location.href = '${APP}' }, 300)</script>${PROBE}`,
   "/app-frame": `<!doctype html><title>Markup frame</title><iframe src="${APP}"></iframe>${PROBE}`,
   "/app-redirect-frame": `<!doctype html><title>Redirect frame</title><iframe src="/app-redirect"></iframe>${PROBE}`,
+  "/unclaimed-frame": `<!doctype html><title>Unclaimed frame</title><iframe src="${UNCLAIMED}"></iframe>${PROBE}`,
+  "/app-form": `<!doctype html><title>App form</title><form method="post" action="/app-sent"><button>Send</button></form>`,
 };
 
 function serve(request: IncomingMessage, response: ServerResponse): void {
@@ -138,6 +142,12 @@ function serve(request: IncomingMessage, response: ServerResponse): void {
       "content-disposition": 'attachment; filename="receipt.txt"',
     });
     response.end("a receipt");
+    return;
+  }
+  // A form's answer whose own markup holds a frame to another app.
+  if (path === "/app-sent") {
+    response.writeHead(200, { "content-type": "text/html" });
+    response.end(`<!doctype html><title>App sent</title><iframe src="${APP}"></iframe>`);
     return;
   }
   if (path === "/sent") {
@@ -821,15 +831,33 @@ describe.skipIf(!chrome)(
       page.close();
     });
 
+    it("never goes to a blank page from a form's answer, which going back would send again", {
+      timeout: 30_000,
+    }, async () => {
+      const { open, recorded } = await opening();
+      const page = await engine(undefined, undefined, (url) => url.startsWith("dict:")).open(open);
+      await page.load(local("/app-form"));
+      const before = seen.filter((request) => request.path === "/app-sent").length;
+      await press(page, "Send");
+      await until(() => page.url().endsWith("/app-sent") || undefined);
+      await until(() => recorded.blocked.some((url) => url.startsWith("dict:")) || undefined);
+      await new Promise((resolve) => setTimeout(resolve, 2_000));
+      expect(recorded.navigated).not.toContain("about:blank");
+      expect(seen.filter((request) => request.path === "/app-sent").length).toBe(before + 1);
+      page.close();
+    });
+
     it("never goes to a blank page when no app on the computer claims the address", {
       timeout: 30_000,
     }, async () => {
       const { open, recorded } = await opening();
       const page = await engine(undefined, undefined, () => false).open(open);
-      await page.load(local("/app-frame"));
-      await until(() => recorded.blocked.some((url) => url.startsWith("dict:")) || undefined);
+      await page.load(local("/unclaimed-frame"));
+      await until(() => recorded.blocked.includes(UNCLAIMED) || undefined);
       await new Promise((resolve) => setTimeout(resolve, 2_000));
       expect(recorded.navigated).not.toContain("about:blank");
+      // Chrome asks nothing about an address no app claims, so the page takes input.
+      expect(await probed(page)).toBe("presses 1");
       page.close();
     });
   },
