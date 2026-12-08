@@ -558,7 +558,7 @@ async function forwardGrpc(
   timeoutMs: number,
 ): Promise<ForwardAnswer> {
   const answer = await channel.send(signal, body, headers, timeoutMs);
-  if (answer.code === 0 && answer.answered)
+  if (answer.code === 0)
     return { status: 200, contentType: "application/x-protobuf", body: Buffer.alloc(0) };
   return {
     status: !answer.answered || GRPC_RETRYABLE.has(answer.code) ? 503 : 400,

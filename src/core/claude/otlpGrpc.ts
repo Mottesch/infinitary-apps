@@ -1,5 +1,6 @@
+import { createRequire } from "node:module";
 import type { SecureContext } from "node:tls";
-import { Client, credentials, Metadata, type ServiceError } from "@grpc/grpc-js";
+import type * as GrpcJs from "@grpc/grpc-js";
 import type { UsageReportingRefusalReason } from "@shared/usage";
 
 /**
@@ -16,6 +17,17 @@ const EXPORT: Record<GrpcSignal, string> = {
   metrics: "/opentelemetry.proto.collector.metrics.v1.MetricsService/Export",
   traces: "/opentelemetry.proto.collector.trace.v1.TraceService/Export",
 };
+
+let grpcJs: typeof GrpcJs | undefined;
+
+/**
+ * grpc-js loads at the first gRPC channel, never at start: only a company
+ * setup over gRPC uses it (docs/architecture.md, "Loading the main code").
+ */
+function loadGrpcJs(): typeof GrpcJs {
+  grpcJs ??= createRequire(import.meta.url)("@grpc/grpc-js") as typeof GrpcJs;
+  return grpcJs;
+}
 
 /**
  * How long a kept channel stays connected with nothing to send. grpc-js
@@ -61,7 +73,10 @@ const SECURE_WORDS = /certificate|altnames|\bSSL\b|\bTLS|tlsv1/i;
  * never its code, so a secure address's failure is read from Node's and
  * OpenSSL's own words for a certificate or handshake failure.
  */
-function unansweredFailure(secure: boolean, error: ServiceError): UsageReportingRefusalReason {
+function unansweredFailure(
+  secure: boolean,
+  error: GrpcJs.ServiceError,
+): UsageReportingRefusalReason {
   return secure && SECURE_WORDS.test(error.details ?? "") ? "secure-connection" : "unreachable";
 }
 
@@ -88,19 +103,29 @@ export function grpcCollector(
 ): GrpcCollector {
   const url = new URL(origin);
   const secure = url.protocol === "https:";
-  const client = new Client(
-    `${url.hostname}:${url.port || (secure ? "443" : "80")}`,
-    secure && secureContext
-      ? credentials.createFromSecureContext(secureContext)
-      : secure
-        ? credentials.createSsl()
-        : credentials.createInsecure(),
-    {
-      "grpc.primary_user_agent": "infinitary",
-      "grpc.client_idle_timeout_ms": IDLE_MS,
-      "grpc.enable_retries": 0,
-    },
-  );
+  let client: GrpcJs.Client | undefined;
+  const channel = (): GrpcJs.Client => {
+    if (client) return client;
+    const { Client, credentials } = loadGrpcJs();
+    client = new Client(
+      `${url.hostname}:${url.port || (secure ? "443" : "80")}`,
+      secure && secureContext
+        ? credentials.createFromSecureContext(secureContext)
+        : secure
+          ? credentials.createSsl()
+          : credentials.createInsecure(),
+      {
+        "grpc.primary_user_agent": "infinitary",
+        "grpc.client_idle_timeout_ms": IDLE_MS,
+        "grpc.enable_retries": 0,
+        // An unclosed channel stays in grpc-js's process-wide channelz list
+        // unless channelz is off; a replaced channel is never closed, and
+        // the app reads no channelz.
+        "grpc.enable_channelz": 0,
+      },
+    );
+    return client;
+  };
   const noted = new Set<string>();
   const leftOut = (name: string) => {
     if (noted.has(name)) return;
@@ -108,8 +133,8 @@ export function grpcCollector(
     // i18n-exempt: a log line, never shown to a person
     note(`the reporting setup's ${name} header cannot go over gRPC; sending without it`);
   };
-  const metadataOf = (headers: Record<string, string>): Metadata => {
-    const metadata = new Metadata();
+  const metadataOf = (headers: Record<string, string>): GrpcJs.Metadata => {
+    const metadata = new (loadGrpcJs().Metadata)();
     for (const [given, value] of Object.entries(headers)) {
       const name = given.toLowerCase();
       if (NOT_METADATA.has(name) || name.startsWith("grpc-") || name.startsWith(":")) {
@@ -130,7 +155,11 @@ export function grpcCollector(
     send: (signal, body, headers, timeoutMs) =>
       new Promise((resolve) => {
         const identity = (bytes: Buffer) => bytes;
-        client.makeUnaryRequest(
+        // Response headers mean the collector, or a proxy before it, answered.
+        // grpc-js takes grpc-status and grpc-message out of the status's
+        // metadata, so a status sent after headers can come with none.
+        let headersCame = false;
+        const call = channel().makeUnaryRequest(
           EXPORT[signal],
           identity,
           identity,
@@ -139,9 +168,9 @@ export function grpcCollector(
           { deadline: Date.now() + timeoutMs },
           (error) => {
             if (!error) return resolve({ code: 0, answered: true });
-            // A status the collector sent comes with its response metadata;
-            // one grpc-js made up because no answer came has none.
-            const answered = Object.keys(error.metadata?.getMap() ?? {}).length > 0;
+            // A trailers-only status carries its response metadata; a status
+            // grpc-js made up because no answer came has none.
+            const answered = headersCame || Object.keys(error.metadata?.getMap() ?? {}).length > 0;
             resolve(
               answered
                 ? { code: error.code, answered, failure: "refused" }
@@ -149,6 +178,9 @@ export function grpcCollector(
             );
           },
         );
+        call.on("metadata", () => {
+          headersCame = true;
+        });
       }),
   };
 }
