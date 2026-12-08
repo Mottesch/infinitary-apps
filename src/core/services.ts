@@ -1290,6 +1290,7 @@ export async function createServices(
   attachComputerNotices(homeDevices, {
     tasks,
     moves: supervisor.moves,
+    cards: supervisor.cards,
     here: leftBehind,
     work: workDevices,
     notify: (wake) => notifyFirstmate(wake, "scheduled"),
