@@ -17,9 +17,9 @@ source:
   "#focus-on-one-project":
     "063e21dd28f4633a"
   "#how-changes-reach-your-project":
-    "a2bd90b80cf750dc"
+    "239d92b1862960ed"
   "#settings-from-a-projects-files":
-    "db63456d6390a9f5"
+    "0a8db2ad1713381e"
   "#the-accounts-a-project-uses":
     "a5e960276b4c3c6e"
   "#remove-a-project":
