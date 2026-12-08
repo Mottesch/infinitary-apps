@@ -11,13 +11,8 @@ import {
   type PairRefusal,
   pairRequestSchema,
 } from "@shared/connection";
-import {
-  type AbilityAnswer,
-  abilityChange,
-  type DeviceAbility,
-  kindHasControl,
-  kindHasWork,
-} from "@shared/deviceAbilities";
+import type { AbilityAnswer, DeviceAbility } from "@shared/deviceAbilities";
+import { abilityChange, kindHasControl, kindHasWork } from "@shared/deviceAbilities";
 import { COMPUTER, HERE } from "@shared/deviceNames";
 import {
   buildPairingLink,
@@ -1460,15 +1455,11 @@ export class DevicePairing implements PairedDevices {
    * switches allow, from a write cut short, is written narrower again.
    */
   private restoreKinds(): void {
-    let narrower = false;
-    this.entries = this.entries.map((entry) => {
-      const { kind } = this.abilities.restore(entry.id, entry.kind);
-      if (this.abilities.savedKind(entry.id, kind) !== entry.kind) narrower = true;
-      return kind === entry.kind ? entry : { ...entry, kind };
-    });
+    const { entries, wider } = this.abilities.restoreAll(this.entries);
+    this.entries = entries;
     try {
       this.abilities.settle();
-      if (narrower) this.save(this.entries);
+      if (wider) this.save(this.entries);
     } catch (error) {
       // i18n-exempt: a log line, never shown
       this.onProblem(`could not write the list narrower again: ${(error as Error).message}`);
@@ -1779,10 +1770,7 @@ export class DevicePairing implements PairedDevices {
     mkdirSync(this.dir, { recursive: true, mode: 0o700 });
     chmodSync(this.dir, 0o700);
     // An older app reads the narrower kind, so it never admits a controller the switches refuse.
-    const saved = entries.map((entry) => {
-      const kind = this.abilities.savedKind(entry.id, entry.kind);
-      return kind === entry.kind ? entry : { ...entry, kind };
-    });
+    const saved = this.abilities.narrowed(entries);
     writePrivate(
       join(this.dir, LIST_FILE),
       `${JSON.stringify({ version: LIST_VERSION, devices: saved }, null, 2)}\n`,

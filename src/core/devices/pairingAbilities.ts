@@ -92,6 +92,31 @@ export class PairingAbilities {
     return narrowedKind(kind, this.choice(id, kind));
   }
 
+  /** The entries as the list writes them: each with its narrower saved kind. */
+  narrowed<E extends { id: string; kind: DeviceKind }>(entries: E[]): E[] {
+    return entries.map((entry) => {
+      const kind = this.savedKind(entry.id, entry.kind);
+      return kind === entry.kind ? entry : { ...entry, kind };
+    });
+  }
+
+  /**
+   * The entries the list read, each with its true kind (`restore`), and
+   * whether the list kept a kind wider than its switches allow, from a write
+   * cut short, so it is written narrower again.
+   */
+  restoreAll<E extends { id: string; kind: DeviceKind }>(
+    entries: E[],
+  ): { entries: E[]; wider: boolean } {
+    let wider = false;
+    const restored = entries.map((entry) => {
+      const { kind } = this.restore(entry.id, entry.kind);
+      if (this.savedKind(entry.id, kind) !== entry.kind) wider = true;
+      return kind === entry.kind ? entry : { ...entry, kind };
+    });
+    return { entries: restored, wider };
+  }
+
   /** Both switches as a row shows them. */
   shown(
     id: string,
