@@ -338,15 +338,33 @@ describe("a builder's no-commit answer to its review's findings (INF-9867)", () 
     }
   });
 
+  // The merge closes the builder before its review is dropped: a report
+  // landing between the two is not re-reviewed.
+  it("returns no report once the builder closed while its review is still open", async () => {
+    const env = await reviewedBuilder();
+    try {
+      env.tasks.close(env.taskId, { status: "done", reason: "merged", actor: "host" });
+      expect(env.tasks.get(env.reviewId)?.status).not.toBe("dropped");
+      const ops = env.ops.length;
+      await env.builderReports("call", HAND_OVER);
+      expect(env.rereads()).toHaveLength(0);
+      expect(env.ops.slice(ops)).toContainEqual(
+        expect.stringContaining(REVIEW_NEW_HEAD_NEXT.captain),
+      );
+    } finally {
+      env.repo.dispose();
+    }
+  });
+
   // Rule: after a review returns findings, every builder report made with
   // nothing changed - except a check-back or closing words while its work
   // still moves - is followed by a reviewer turn or by a first-mate wake
   // saying the host did not return it; exactly the first report after each
   // verdict goes to the reviewer, except while the decision is the
   // captain's (the verdict holds an ask-user finding, the reviewer's card
-  // or the builder's merge card is up, or the captain's override or merge
-  // click came after the verdict), when none does: the five example cases
-  // above own that exception. Bounded: every sequence of up to three
+  // or the builder's merge card is up, the captain's override or merge
+  // click came after the verdict, or the builder closed), when none does:
+  // the six example cases above own that exception. Bounded: every sequence of up to three
   // events over a report call, a needs_firstmate report, closing words and
   // the reviewer's new findings verdict (only while it reads a returned
   // answer), each from a fresh review at an unchanged version.

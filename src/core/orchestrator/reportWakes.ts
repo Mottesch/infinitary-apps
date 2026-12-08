@@ -252,8 +252,9 @@ export const REVIEW_CARD_RULES = reviewCardRules("tools");
  * ends; `spent` returned one report against this findings verdict already
  * and nothing changed since; `captain` returned nothing because the
  * decision is the captain's: the verdict holds a question for them, or the
- * reviewer's question card or the builder's merge card is up, or the
- * captain's override or merge click came after the verdict; `none`
+ * reviewer's question card or the builder's merge card is up, the
+ * captain's override or merge click came after the verdict, or the
+ * builder closed; `none`
  * returned nothing.
  */
 export type ReviewReturn = "returned" | "spent" | "captain" | "none";
