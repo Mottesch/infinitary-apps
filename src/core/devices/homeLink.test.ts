@@ -1,5 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
 import { cpSync, writeFileSync } from "node:fs";
+import { type AddressInfo, createServer as createNetServer, type Socket } from "node:net";
 import { join } from "node:path";
 import { cardSchema } from "@shared/cards";
 import type { Spelling } from "@shared/codeNames";
@@ -288,8 +289,8 @@ function follow(
   const link = new HomeLink({
     grant,
     ...(options.protocolVersion ? { protocolVersion: options.protocolVersion } : {}),
-    dial: async (dialing) => {
-      const socket = await dialHome(dialing);
+    dial: async (dialing, _reached, signal) => {
+      const socket = await dialHome(dialing, { signal });
       sockets.push(socket);
       const send = socket.send.bind(socket);
       socket.send = ((data: string, ...rest: never[]) => {
@@ -1219,6 +1220,42 @@ describe("a window given another address while out of reach", () => {
     expect(kept).toEqual([{ at: reached, also: [grant.at] }]);
     await air.until(() => air.link.state().contact === "in-reach");
     expect(air.link.reachedAddress()).toBe(reached);
+  });
+
+  // The captain's choice on the review of this part: Try it cuts a dial still under way short.
+  it("cuts short a dial still waiting on an old address and dials the one that answered at once", async () => {
+    const at = await home();
+    const joined = await at.join();
+    // An old address that takes the connection and never answers TLS, so a
+    // dial there waits out its whole limit unless it is cut short.
+    const stalled = new Set<Socket>();
+    let closed = 0;
+    const silent = createNetServer((socket) => {
+      stalled.add(socket);
+      // Read what the dial sends, unanswered, so its close is heard.
+      socket.resume();
+      socket.on("error", () => {});
+      socket.on("close", () => {
+        closed += 1;
+      });
+    });
+    await new Promise<void>((done) => silent.listen(0, "127.0.0.1", done));
+    const old = `127.0.0.1:${(silent.address() as AddressInfo).port}`;
+    try {
+      // A wait between tries longer than the test, so only a dial at once reaches it.
+      const air = follow({ ...joined, at: old, also: [] }, { retryMs: [60_000] });
+      air.link.start();
+      await vi.waitFor(() => expect(stalled.size).toBe(1));
+      const given = Date.now();
+      air.link.reachAt(joined.at);
+      await air.until(() => air.link.state().contact === "in-reach");
+      expect(Date.now() - given).toBeLessThan(HOME_DIAL_TIMEOUT_MS / 2);
+      expect(air.link.reachedAddress()).toBe(joined.at);
+      await vi.waitFor(() => expect(closed).toBe(1));
+    } finally {
+      for (const socket of stalled) socket.destroy();
+      await new Promise((done) => silent.close(done));
+    }
   });
 
   it("changes nothing for a window that reaches its home only through the home's SSH", async () => {

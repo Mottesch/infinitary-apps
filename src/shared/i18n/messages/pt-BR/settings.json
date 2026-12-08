@@ -280,6 +280,7 @@
   "settingsControllingLeaveRunsWork": "Sair de {name}? Este computador deixa de controlá-lo e de rodar o trabalho dele.",
   "settingsControllingLeaving": "Saindo...",
   "settingsControllingNewLink": "Para controlá-lo de novo, crie um novo link lá.",
+  "settingsControllingReachFailed": "Não foi possível tentar esse endereço. Tente de novo.",
   "settingsControllingReachHint": "Um host sozinho é discado na porta {port}. Este computador guarda o endereço só se {name} responder lá com a própria chave.",
   "settingsControllingReachLabel": "Endereço de {name}",
   "settingsControllingReachNoAnswer": "Nada respondeu em {address}. Nada foi guardado.",

@@ -293,6 +293,13 @@ export function linkNamesPrivateToo(link: {
  */
 export const PAIRING_LINK_ALSO_MAX = 8;
 
+/**
+ * The most addresses a home keeps that windows gave it (docs/devices.md, "An
+ * address a window gave"): its saved file and every answer that lists them
+ * refuse more, so this is their one bound.
+ */
+export const ADDED_ADDRESSES_MAX = 2;
+
 /** A link's parts (docs/devices.md, "The link"). */
 export const pairingLinkSchema = z.strictObject({
   /** The kind the home made the link for. */
@@ -1127,7 +1134,7 @@ export const deviceAddressesSchema = z.strictObject({
         at: z.number().int().nonnegative(),
       }),
     )
-    .max(2)
+    .max(ADDED_ADDRESSES_MAX)
     .optional(),
 });
 export type DeviceAddresses = z.infer<typeof deviceAddressesSchema>;

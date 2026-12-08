@@ -275,6 +275,7 @@
   "settingsControllingLeaveRunsWork": "{name} verlassen? Dieser Computer hört auf, ihn zu steuern und seine Arbeit auszuführen.",
   "settingsControllingLeaving": "Wird verlassen ...",
   "settingsControllingNewLink": "Um ihn wieder zu steuern, erstell dort einen neuen Link.",
+  "settingsControllingReachFailed": "Diese Adresse konnte nicht versucht werden. Bitte versuche es erneut.",
   "settingsControllingReachHint": "Ein Host allein wird an Port {port} gewählt. Dieser Computer behält die Adresse nur, wenn {name} dort mit seinem eigenen Schlüssel antwortet.",
   "settingsControllingReachLabel": "Adresse von {name}",
   "settingsControllingReachNoAnswer": "Unter {address} hat nichts geantwortet. Nichts wurde behalten.",

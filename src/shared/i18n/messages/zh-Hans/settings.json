@@ -270,6 +270,7 @@
   "settingsControllingLeaveRunsWork": "离开 {name}？这台电脑将停止控制它，也不再运行它的工作。",
   "settingsControllingLeaving": "正在离开...",
   "settingsControllingNewLink": "如需再次控制它，请在那里生成一个新链接。",
+  "settingsControllingReachFailed": "无法尝试该地址。请重试。",
   "settingsControllingReachHint": "只填主机时会连接端口 {port}。只有 {name} 在那里用自己的密钥应答，这台电脑才会保留这个地址。",
   "settingsControllingReachLabel": "{name} 的地址",
   "settingsControllingReachNoAnswer": "{address} 没有任何应答。没有保留任何内容。",

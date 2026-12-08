@@ -270,6 +270,7 @@
   "settingsControllingLeaveRunsWork": "Rời khỏi {name}? Máy tính này sẽ ngừng điều khiển và ngừng chạy công việc cho máy đó.",
   "settingsControllingLeaving": "Đang rời khỏi…",
   "settingsControllingNewLink": "Để điều khiển lại, hãy tạo một liên kết mới ở máy đó.",
+  "settingsControllingReachFailed": "Không thể thử địa chỉ đó. Vui lòng thử lại.",
   "settingsControllingReachHint": "Chỉ có máy chủ thì sẽ gọi ở cổng {port}. Máy tính này chỉ giữ địa chỉ nếu {name} trả lời ở đó bằng khóa của chính nó.",
   "settingsControllingReachLabel": "Địa chỉ của {name}",
   "settingsControllingReachNoAnswer": "Không có gì trả lời ở {address}. Không giữ lại gì.",

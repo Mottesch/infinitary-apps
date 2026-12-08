@@ -390,7 +390,8 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
         readableRequest("inf:devices:added-address:remove", () =>
           invoke("inf:devices:added-address:remove", address),
         ),
-      reachAt: (address) => invoke("inf:devices:reach-at", address),
+      reachAt: (address) =>
+        readableRequest("inf:devices:reach-at", () => invoke("inf:devices:reach-at", address)),
       runsOn: (repoId, deviceId) =>
         readableRequest("inf:devices:runs-on", () =>
           invoke("inf:devices:runs-on", repoId, deviceId),

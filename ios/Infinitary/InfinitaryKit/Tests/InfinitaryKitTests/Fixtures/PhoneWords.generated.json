@@ -3220,6 +3220,7 @@
   {"said":{"m":"settingsControllingLeaveRunsWork","a":{"name":"‹name›"}},"words":"Leave ‹name›? This computer stops controlling it and running its work."},
   {"said":{"m":"settingsControllingLeaving"},"words":"Leaving..."},
   {"said":{"m":"settingsControllingNewLink"},"words":"To control it again, make a new link there."},
+  {"said":{"m":"settingsControllingReachFailed"},"words":"Could not try that address. Please try again."},
   {"said":{"m":"settingsControllingReachHint","a":{"name":"‹name›","port":"‹port›"}},"words":"A host alone is dialed at port ‹port›. This computer keeps the address only if ‹name› answers there with its own key."},
   {"said":{"m":"settingsControllingReachLabel","a":{"name":"‹name›"}},"words":"Address of ‹name›"},
   {"said":{"m":"settingsControllingReachNoAnswer","a":{"address":"‹address›"}},"words":"Nothing answered at ‹address›. Nothing was kept."},

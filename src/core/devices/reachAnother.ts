@@ -24,7 +24,7 @@ export async function reachAnother(
   text: string,
   grant: Pick<DeviceGrant, "at" | "also" | "homeKey" | "via">,
   probe: (at: string, homeKey: string) => Promise<void>,
-  keep: (routes: { at: string; also: string[] }) => void,
+  keep: Keep,
 ): Promise<ReachAtAnswer> {
   if (grant.via === "ssh") return { outcome: "no-route" };
   const at = typedDialAddress(text, CONNECTION_PORT);
@@ -36,6 +36,27 @@ export async function reachAnother(
   }
   keep(keptRoutes(grant, at));
   return { outcome: "reached", at };
+}
+
+type Keep = (routes: { at: string; also: string[] }) => void;
+
+/**
+ * Every place that keeps the address that answered, in order. A place whose
+ * write fails is logged and the rest still keep it: the home did answer
+ * there, so the live link moves and Try it says so, even when one file
+ * could not be written (as on Windows, where the work reads its grant at
+ * every try).
+ */
+export function eachKept(...steps: Keep[]): Keep {
+  return (routes) => {
+    for (const step of steps) {
+      try {
+        step(routes);
+      } catch (error) {
+        console.warn(`[devices] could not keep ${routes.at}: ${String(error)}`);
+      }
+    }
+  };
 }
 
 /** The grant's addresses once `at` answered: it first, then every address kept before it. */
@@ -54,9 +75,10 @@ export function keptRoutes(
  * The work this computer runs for the same first mate keeps `at` too, in the
  * grant its folder holds, so its next try dials there (docs/helper.md,
  * "Finding the home again"). A folder joined to another first mate is left
- * as it was.
+ * as it was, and so is everything when this computer runs no work.
  */
-export function keepInWorkFolder(dataDir: string, homeKey: string, at: string): void {
+export function keepInWorkFolder(dataDir: string | undefined, homeKey: string, at: string): void {
+  if (!dataDir) return;
   const work = new JoinedHome(dataDir, () => {});
   const grant = work.read()?.grant;
   if (!grant || grant.homeKey !== homeKey || grant.via === "ssh") return;

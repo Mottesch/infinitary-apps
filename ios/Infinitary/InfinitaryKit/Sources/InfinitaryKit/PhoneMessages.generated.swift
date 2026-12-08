@@ -4181,6 +4181,7 @@ public enum PhoneMessages {
     public static func `settingsControllingLeaveRunsWork`(`name`: String) -> String { PhoneWords.format("settingsControllingLeaveRunsWork", [`name`]) }
     public static func `settingsControllingLeaving`() -> String { PhoneWords.format("settingsControllingLeaving", []) }
     public static func `settingsControllingNewLink`() -> String { PhoneWords.format("settingsControllingNewLink", []) }
+    public static func `settingsControllingReachFailed`() -> String { PhoneWords.format("settingsControllingReachFailed", []) }
     public static func `settingsControllingReachHint`(`name`: String, `port`: String) -> String { PhoneWords.format("settingsControllingReachHint", [`name`, `port`]) }
     public static func `settingsControllingReachLabel`(`name`: String) -> String { PhoneWords.format("settingsControllingReachLabel", [`name`]) }
     public static func `settingsControllingReachNoAnswer`(`address`: String) -> String { PhoneWords.format("settingsControllingReachNoAnswer", [`address`]) }
@@ -10716,6 +10717,7 @@ extension PhoneWords {
         "settingsControllingLeaveRunsWork": ["name"],
         "settingsControllingLeaving": [],
         "settingsControllingNewLink": [],
+        "settingsControllingReachFailed": [],
         "settingsControllingReachHint": ["name", "port"],
         "settingsControllingReachLabel": ["name"],
         "settingsControllingReachNoAnswer": ["address"],

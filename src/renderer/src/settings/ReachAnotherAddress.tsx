@@ -4,6 +4,7 @@ import * as m from "@shared/i18n/messages.generated";
 import { useEffect, useRef, useState } from "react";
 import { Button, Input } from "../design";
 import { focusWithRing } from "../design/focus";
+import { SettingError } from "./settingRows";
 
 /**
  * Reach <name> at another address, under the Controlling row while the
@@ -24,6 +25,7 @@ export function ReachAnotherAddress({
   const [draft, setDraft] = useState("");
   const [trying, setTrying] = useState(false);
   const [answer, setAnswer] = useState<ReachAtAnswer | null>(null);
+  const [problem, setProblem] = useState<string | null>(null);
   // The reached line stays once the first mate is back, until this tab closes.
   if (!away && answer?.outcome !== "reached") return null;
   return (
@@ -33,29 +35,36 @@ export function ReachAnotherAddress({
       draft={draft}
       trying={trying}
       answer={answer}
+      problem={problem}
       onOpen={() => {
         setAnswer(null);
+        setProblem(null);
         setOpen(true);
       }}
       onDraft={(next) => {
         setDraft(next);
         // An answer names the address it was for; a new address has none yet.
         setAnswer(null);
+        setProblem(null);
       }}
       onCancel={() => {
         setOpen(false);
         setAnswer(null);
+        setProblem(null);
       }}
       onTry={() => {
         setTrying(true);
         setAnswer(null);
+        setProblem(null);
         void window.infinitary.devices
           .reachAt(draft)
           .then((found) => {
             setAnswer(found);
             if (found.outcome === "reached") setOpen(false);
           })
-          .catch(() => setAnswer({ outcome: "no-answer" }))
+          .catch((error: unknown) =>
+            setProblem(error instanceof Error ? error.message : String(error)),
+          )
           .finally(() => setTrying(false));
       }}
     />
@@ -68,6 +77,8 @@ export type ReachAnotherAddressViewProps = {
   draft: string;
   trying: boolean;
   answer: ReachAtAnswer | null;
+  /** Try it failed before it could say what answered there. */
+  problem?: string | null;
   onOpen: () => void;
   onDraft: (draft: string) => void;
   onCancel: () => void;
@@ -80,6 +91,7 @@ export function ReachAnotherAddressView({
   draft,
   trying,
   answer,
+  problem = null,
   onOpen,
   onDraft,
   onCancel,
@@ -129,6 +141,7 @@ export function ReachAnotherAddressView({
         {m.settingsControllingReachHint({ port: String(CONNECTION_PORT), name })}
       </div>
       {line}
+      <SettingError error={problem} />
       <div className="fm-devices-aside-actions">
         <Input
           id="reach-another-address"

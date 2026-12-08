@@ -106438,6 +106438,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `To control it again, make a new link there.`;
   }
+  function settingsControllingReachFailed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّرت تجربة هذا العنوان. يُرجى المحاولة مرة أخرى.`;
+      case "de":
+        return `Diese Adresse konnte nicht versucht werden. Bitte versuche es erneut.`;
+      case "es":
+        return `No se pudo probar esa dirección. Inténtalo de nuevo.`;
+      case "fr":
+        return `Impossible d’essayer cette adresse. Veuillez réessayer.`;
+      case "ja":
+        return `そのアドレスを試せませんでした。もう一度お試しください。`;
+      case "ko":
+        return `그 주소를 시도하지 못했어요. 다시 시도해 주세요.`;
+      case "pt-BR":
+        return `Não foi possível tentar esse endereço. Tente de novo.`;
+      case "vi":
+        return `Không thể thử địa chỉ đó. Vui lòng thử lại.`;
+      case "zh-Hans":
+        return `无法尝试该地址。请重试。`;
+      case "zh-Hant":
+        return `無法嘗試該位址。請再試一次。`;
+      case "en-XA":
+        return `[Çöûļð ñöţ ţŕý ţĥáţ áððŕéšš. Þļéášé ţŕý áĝáîñ. ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Could not try that address. Please try again.‬`;
+    }
+    return `Could not try that address. Please try again.`;
+  }
   function settingsControllingReachHint(input2) {
     const name = input2.name;
     const port = input2.port;
@@ -187613,6 +187642,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsControllingLeaveRunsWork,
     settingsControllingLeaving,
     settingsControllingNewLink,
+    settingsControllingReachFailed,
     settingsControllingReachHint,
     settingsControllingReachLabel,
     settingsControllingReachNoAnswer,
@@ -192886,6 +192916,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsControllingLeaveRunsWork": ["name"],
     "settingsControllingLeaving": [],
     "settingsControllingNewLink": [],
+    "settingsControllingReachFailed": [],
     "settingsControllingReachHint": ["name", "port"],
     "settingsControllingReachLabel": ["name"],
     "settingsControllingReachNoAnswer": ["address"],
@@ -204539,6 +204570,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   }
   const homeViaSchema = literal("ssh");
   const PAIRING_LINK_ALSO_MAX = 8;
+  const ADDED_ADDRESSES_MAX = 2;
   strictObject({
     /** The kind the home made the link for. */
     kind: deviceKindSchema,
@@ -204922,7 +204954,7 @@ ${FRAME_KEYBOARD_SCRIPT}
         byName: string().min(1).max(128).optional(),
         at: number().int().nonnegative()
       })
-    ).max(2).optional()
+    ).max(ADDED_ADDRESSES_MAX).optional()
   });
   strictObject({
     outcome: _enum(["reached", "other-key", "no-answer", "not-an-address", "no-route"]),

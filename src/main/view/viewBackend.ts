@@ -551,9 +551,10 @@ export class ViewBackend {
       ...(options.appVersion ? { appVersion: options.appVersion } : {}),
       dial:
         options.dial ??
-        ((grant, reached) =>
+        ((grant, reached, signal) =>
           dialHome(grant, {
             reached,
+            signal,
             ...(options.find ? { find: options.find } : {}),
             ...(options.dialTailscale ? { dialTailscale: options.dialTailscale } : {}),
           })),

@@ -1,4 +1,5 @@
 import {
+  ADDED_ADDRESSES_MAX,
   automaticStartupSchema,
   deviceChipSchema,
   deviceKindSchema,
@@ -216,7 +217,7 @@ export const addedAddressesFileSchema = z.strictObject({
         at: z.number().int().nonnegative(),
       }),
     )
-    .max(2),
+    .max(ADDED_ADDRESSES_MAX),
 });
 export type AddedAddressesFile = z.infer<typeof addedAddressesFileSchema>;
 

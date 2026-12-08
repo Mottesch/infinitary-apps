@@ -156,6 +156,7 @@ export const REQUEST_COPY = {
     fallback: m.settingsDevicesAddedRemoveFailed(),
     prefix: "",
   },
+  "inf:devices:reach-at": { fallback: m.settingsControllingReachFailed(), prefix: "" },
   "inf:devices:address:set": {
     fallback: `Could not change where devices find ${HERE.this}. Please try again.`,
     prefix: "",

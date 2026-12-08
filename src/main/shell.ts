@@ -5,7 +5,7 @@ import { thisDeviceUser } from "@core/devices/deviceUser";
 import { dialHome, PairRefusedError, probeHome } from "@core/devices/dial";
 import { FirstMates, OWN, PRIMARY, runsWorkFor } from "@core/devices/firstMates";
 import { type Joined, JoinedHome } from "@core/devices/joinedHome";
-import { keepInWorkFolder, reachAnother } from "@core/devices/reachAnother";
+import { eachKept, keepInWorkFolder, reachAnother } from "@core/devices/reachAnother";
 import { foldProof, windowFromWork, workFromWindow } from "@core/helper/fromWindow";
 import { homeDialOptions } from "@core/helper/route";
 import type { Launcher } from "@core/helper/serviceLifecycle";
@@ -1068,11 +1068,11 @@ export class Shell {
       text,
       record.grant,
       (at, homeKey) => probeHome({ at }, homeKey, { timeoutMs: REACH_AT_MS }),
-      (routes) => {
-        store.routes(routes.at, routes.also);
-        if (work) keepInWorkFolder(work.dataDir, record.grant.homeKey, routes.at);
-        shown.view.reachAt(routes.at);
-      },
+      eachKept(
+        (routes) => store.routes(routes.at, routes.also),
+        (routes) => keepInWorkFolder(work?.dataDir, record.grant.homeKey, routes.at),
+        (routes) => shown.view.reachAt(routes.at),
+      ),
     );
   }
 

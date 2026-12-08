@@ -63,6 +63,8 @@ A refusal shows as one `--text-sm` line in `--warn` (`role="alert"`) above the f
 Nothing was kept.", "Nothing answered at 10.0.0.5:47623.
 Nothing was kept." or "That is not an address.
 Type a host, such as 192.168.1.20, or host:port."
+A Try it that fails before anything could answer shows the settings error line (`SettingError`, `--danger`) under that line, and the field stays open: "Could not try that address.
+Please try again."
 An answer closes the box and leaves one `--text-sm --fg-2` line (`role="status"`) under the row in place of the button: "MacBook Pro answered at 10.0.0.5:47623 with its own key.
 This computer reaches it there now."
 

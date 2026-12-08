@@ -530,6 +530,8 @@ test("a window a move left out of reach reaches the new first mate at an address
     await openDevices(home.page);
     const listed = home.page.locator(`[data-added-address="${given}"]`);
     await expect(listed).toBeVisible();
+    // Who gave it, by the name the home shows for that window.
+    await expect(listed).toContainText(MACBOOK.INFINITARY_DEVICE_NAME);
     await regionShot(
       home.page.locator("[data-added-addresses]"),
       test.info().outputPath("added-addresses.png"),

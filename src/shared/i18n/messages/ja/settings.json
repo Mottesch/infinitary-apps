@@ -270,6 +270,7 @@
   "settingsControllingLeaveRunsWork": "{name} から離脱しますか？このコンピューターはそれを操作しなくなり、その作業も実行しなくなります。",
   "settingsControllingLeaving": "離脱中...",
   "settingsControllingNewLink": "もう一度操作するには、そちらで新しいリンクを作成してください。",
+  "settingsControllingReachFailed": "そのアドレスを試せませんでした。もう一度お試しください。",
   "settingsControllingReachHint": "ホストだけの場合はポート {port} に接続します。{name} がそこで自身の鍵で応答した場合にのみ、このコンピューターはアドレスを保存します。",
   "settingsControllingReachLabel": "{name} のアドレス",
   "settingsControllingReachNoAnswer": "{address} では何も応答しませんでした。何も保存していません。",

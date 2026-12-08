@@ -19620,6 +19620,7 @@ ${events}` : prompt;
   }
   const homeViaSchema = literal("ssh");
   const PAIRING_LINK_ALSO_MAX = 8;
+  const ADDED_ADDRESSES_MAX = 2;
   strictObject({
     /** The kind the home made the link for. */
     kind: deviceKindSchema,
@@ -20008,7 +20009,7 @@ ${events}` : prompt;
         byName: string().min(1).max(128).optional(),
         at: number().int().nonnegative()
       })
-    ).max(2).optional()
+    ).max(ADDED_ADDRESSES_MAX).optional()
   });
   strictObject({
     outcome: _enum(["reached", "other-key", "no-answer", "not-an-address", "no-route"]),

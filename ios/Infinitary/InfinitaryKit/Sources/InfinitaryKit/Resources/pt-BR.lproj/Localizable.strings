@@ -4010,6 +4010,7 @@
 "settingsControllingLeaveRunsWork" = "Sair de %1$@? Este computador deixa de controlá-lo e de rodar o trabalho dele.";
 "settingsControllingLeaving" = "Saindo...";
 "settingsControllingNewLink" = "Para controlá-lo de novo, crie um novo link lá.";
+"settingsControllingReachFailed" = "Não foi possível tentar esse endereço. Tente de novo.";
 "settingsControllingReachHint" = "Um host sozinho é discado na porta %2$@. Este computador guarda o endereço só se %1$@ responder lá com a própria chave.";
 "settingsControllingReachLabel" = "Endereço de %1$@";
 "settingsControllingReachNoAnswer" = "Nada respondeu em %1$@. Nada foi guardado.";

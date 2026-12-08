@@ -295,6 +295,7 @@
   "settingsControllingLeaveRunsWork": "مغادرة {name}؟ يتوقف هذا الحاسوب عن التحكم فيه وعن تشغيل عمله.",
   "settingsControllingLeaving": "جارٍ المغادرة...",
   "settingsControllingNewLink": "للتحكم فيه مجددًا، أنشئ رابطًا جديدًا هناك.",
+  "settingsControllingReachFailed": "تعذّرت تجربة هذا العنوان. يُرجى المحاولة مرة أخرى.",
   "settingsControllingReachHint": "يُتصل بالمضيف وحده على المنفذ {port}. يحتفظ هذا الحاسوب بالعنوان فقط إذا أجاب {name} هناك بمفتاحه الخاص.",
   "settingsControllingReachLabel": "عنوان {name}",
   "settingsControllingReachNoAnswer": "لم يُجب شيء على {address}. لم يُحتفظ بشيء.",

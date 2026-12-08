@@ -4010,6 +4010,7 @@
 "settingsControllingLeaveRunsWork" = "مغادرة %1$@؟ يتوقف هذا الحاسوب عن التحكم فيه وعن تشغيل عمله.";
 "settingsControllingLeaving" = "جارٍ المغادرة...";
 "settingsControllingNewLink" = "للتحكم فيه مجددًا، أنشئ رابطًا جديدًا هناك.";
+"settingsControllingReachFailed" = "تعذّرت تجربة هذا العنوان. يُرجى المحاولة مرة أخرى.";
 "settingsControllingReachHint" = "يُتصل بالمضيف وحده على المنفذ %2$@. يحتفظ هذا الحاسوب بالعنوان فقط إذا أجاب %1$@ هناك بمفتاحه الخاص.";
 "settingsControllingReachLabel" = "عنوان %1$@";
 "settingsControllingReachNoAnswer" = "لم يُجب شيء على %1$@. لم يُحتفظ بشيء.";

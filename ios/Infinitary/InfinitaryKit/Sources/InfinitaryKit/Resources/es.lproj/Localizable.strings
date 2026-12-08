@@ -4010,6 +4010,7 @@
 "settingsControllingLeaveRunsWork" = "¿Salir de %1$@? Esta computadora deja de controlarlo y de ejecutar su trabajo.";
 "settingsControllingLeaving" = "Saliendo...";
 "settingsControllingNewLink" = "Para volver a controlarlo, crea un enlace nuevo allí.";
+"settingsControllingReachFailed" = "No se pudo probar esa dirección. Inténtalo de nuevo.";
 "settingsControllingReachHint" = "Un host solo se marca en el puerto %2$@. Esta computadora guarda la dirección solo si %1$@ responde allí con su propia clave.";
 "settingsControllingReachLabel" = "Dirección de %1$@";
 "settingsControllingReachNoAnswer" = "Nada respondió en %1$@. No se guardó nada.";

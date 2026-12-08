@@ -280,6 +280,7 @@
   "settingsControllingLeaveRunsWork": "¿Salir de {name}? Esta computadora deja de controlarlo y de ejecutar su trabajo.",
   "settingsControllingLeaving": "Saliendo...",
   "settingsControllingNewLink": "Para volver a controlarlo, crea un enlace nuevo allí.",
+  "settingsControllingReachFailed": "No se pudo probar esa dirección. Inténtalo de nuevo.",
   "settingsControllingReachHint": "Un host solo se marca en el puerto {port}. Esta computadora guarda la dirección solo si {name} responde allí con su propia clave.",
   "settingsControllingReachLabel": "Dirección de {name}",
   "settingsControllingReachNoAnswer": "Nada respondió en {address}. No se guardó nada.",

@@ -908,7 +908,7 @@ Settings -> Devices then says how it comes back (below, "Settings -> Devices").
 Something between a device and this Mac can reach it at an address this Mac does not have, such as a port a Windows PC forwards to a Linux guest that runs Infinitary.
 This Mac cannot see that address, so a Mac that controls it while out of reach can be told it: Settings -> Devices offers "Reach MacBook Pro at another address" under the Controlling row, a field for a host or host and port (`CONNECTION_PORT` when no port is typed) and Try it (`docs/view.md`, "Out of reach: another address").
 Try it dials that address once, pinned to this Mac's key (`probeHome`, `src/core/devices/dial.ts`, through macOS's own nc on macOS; `reachAnother`, `src/core/devices/reachAnother.ts`).
-Only an answer with this Mac's key keeps it: it becomes `at` of that window's grant, with every address it kept before in `also`, and of the grant its own work keeps when that work runs for the same home (`JoinedHome.routes`); the window dials there at once.
+Only an answer with this Mac's key keeps it: it becomes `at` of that window's grant, with every address it kept before in `also`, and of the grant its own work keeps when that work runs for the same home (`JoinedHome.routes`); the window dials there at once, cutting short a dial still trying its old addresses.
 Another key answering, or nothing, says so and keeps nothing.
 
 Once its connection dialed there is welcomed, the window gives this Mac that address (`inf:devices:added-address:add`, contract change `home-added-addresses`), and only then: an address the window was told but has not yet reached is never given (`ViewBackend.giveAddress`).

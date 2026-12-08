@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { HERE } from "@shared/deviceNames";
+import { ADDED_ADDRESSES_MAX } from "@shared/devices";
 import {
   ADDED_ADDRESSES_FILE,
   type AddedAddressesFile,
@@ -19,9 +20,6 @@ import {
  * own and never listens on them: they reach this computer through something
  * in between, such as a forwarded port.
  */
-
-/** The most addresses a home keeps that windows gave it. */
-export const ADDED_ADDRESSES_MAX = 2;
 
 export type AddedEntry = AddedAddressesFile["added"][number];
 

@@ -270,6 +270,7 @@
   "settingsControllingLeaveRunsWork": "要退出 {name} 嗎？這台電腦會停止控制它，也不再執行它的工作。",
   "settingsControllingLeaving": "正在退出…",
   "settingsControllingNewLink": "如果要再次控制它，請在那裡產生一個新連結。",
+  "settingsControllingReachFailed": "無法嘗試該位址。請再試一次。",
   "settingsControllingReachHint": "只填主機時會連線連接埠 {port}。只有 {name} 在那裡用自己的金鑰回應，這台電腦才會保留這個位址。",
   "settingsControllingReachLabel": "{name} 的位址",
   "settingsControllingReachNoAnswer": "{address} 沒有任何回應。沒有保留任何內容。",

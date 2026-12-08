@@ -275,6 +275,7 @@
   "settingsControllingLeaveRunsWork": "Leave {name}? This computer stops controlling it and running its work.",
   "settingsControllingLeaving": "Leaving...",
   "settingsControllingNewLink": "To control it again, make a new link there.",
+  "settingsControllingReachFailed": "Could not try that address. Please try again.",
   "settingsControllingReachHint": "A host alone is dialed at port {port}. This computer keeps the address only if {name} answers there with its own key.",
   "settingsControllingReachLabel": "Address of {name}",
   "settingsControllingReachNoAnswer": "Nothing answered at {address}. Nothing was kept.",

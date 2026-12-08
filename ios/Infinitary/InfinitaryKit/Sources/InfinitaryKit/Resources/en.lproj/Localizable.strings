@@ -4010,6 +4010,7 @@
 "settingsControllingLeaveRunsWork" = "Leave %1$@? This computer stops controlling it and running its work.";
 "settingsControllingLeaving" = "Leaving...";
 "settingsControllingNewLink" = "To control it again, make a new link there.";
+"settingsControllingReachFailed" = "Could not try that address. Please try again.";
 "settingsControllingReachHint" = "A host alone is dialed at port %2$@. This computer keeps the address only if %1$@ answers there with its own key.";
 "settingsControllingReachLabel" = "Address of %1$@";
 "settingsControllingReachNoAnswer" = "Nothing answered at %1$@. Nothing was kept.";
