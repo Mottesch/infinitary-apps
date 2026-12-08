@@ -277,7 +277,11 @@ const SCENARIOS: { file: string; trigger: string; scenario: Scenario }[] = [
           outputs: {
             count: "1",
             jobs: JSON.stringify([
-              { number: 1, parts: "words", classes: "com.getinfinitary.app.journeys.WordsOnDeviceJourney" },
+              {
+                number: 1,
+                parts: "words",
+                classes: "com.getinfinitary.app.journeys.WordsOnDeviceJourney",
+              },
             ]),
           },
         },

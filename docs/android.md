@@ -116,14 +116,18 @@ A rerun of an upload is refused, as `ios-release.yml` refuses one: an upload who
 
 An upload runs four jobs in order, each only after the one before passed:
 
-1. **Android checks.** The whole Android lane, `android.yml`, at the recorded commit, with every emulator journey part.
-2. **The bundle.** `:app:bundleRelease` builds the release app bundle with R8 in full mode and resource shrinking, and with the Baseline Profiles the libraries ship, such as Compose's, and the app's own once it writes one.
+1. **Android checks.**
+   The whole Android lane, `android.yml`, at the recorded commit, with every emulator journey part.
+2. **The bundle.**
+   `:app:bundleRelease` builds the release app bundle with R8 in full mode and resource shrinking, and with the Baseline Profiles the libraries ship, such as Compose's, and the app's own once it writes one.
    The build signs it with the upload key, and a check refuses a bundle that `jarsigner` does not verify, or one without R8's mapping or a Baseline Profile.
    Gradle Play Publisher then uploads it to Play's internal track through the service account.
    The signed bundle is kept as the run's artifact for 14 days; it holds no secret.
-3. **The internal track.** The job reads Play's internal track back and passes only when it holds the build's version code in a completed release.
+3. **The internal track.**
+   The job reads Play's internal track back and passes only when it holds the build's version code in a completed release.
    Play offers no API for the pre-launch report, so the run's summary says where to read it: Play Console, Test and release, Pre-launch report, about an hour after the upload.
-4. **The tag.** The build's source commit is tagged `android-v<version>`, apart from the desktop's `v<version>` and the iPhone's `phone-v<version>`, as "The phone's tag" in `docs/ios.md` says; it is the only job whose token may write.
+4. **The tag.**
+   The build's source commit is tagged `android-v<version>`, apart from the desktop's `v<version>` and the iPhone's `phone-v<version>`, as "The phone's tag" in `docs/ios.md` says; it is the only job whose token may write.
 
 Play App Signing holds the key the installed app is signed with, so the upload key only proves that an upload came from this project, and Google can replace a lost one.
 The upload key and the service account's key are kept in Infinitary's Secrets and copied to the `android-release` environment, which only `main` may use; only the bundle, internal track and move jobs name it, and the bundle job reads `main`'s Gradle cache without writing one.

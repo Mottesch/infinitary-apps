@@ -39,15 +39,21 @@ describe("an Android release request", () => {
   });
 
   it("refuses a branch, a rerun, a version with a prefix and a build number on an upload", () => {
-    expect(() => resolveRequest({ ...dispatch, GITHUB_REF: "refs/heads/inf/some-branch" })).toThrow("from main");
+    expect(() => resolveRequest({ ...dispatch, GITHUB_REF: "refs/heads/inf/some-branch" })).toThrow(
+      "from main",
+    );
     expect(() => resolveRequest({ ...dispatch, GITHUB_EVENT_NAME: "push" })).toThrow("from main");
-    expect(() => resolveRequest({ ...dispatch, GITHUB_RUN_ATTEMPT: "2" })).toThrow("cannot be rerun");
+    expect(() => resolveRequest({ ...dispatch, GITHUB_RUN_ATTEMPT: "2" })).toThrow(
+      "cannot be rerun",
+    );
     expect(() => resolveRequest({ ...dispatch, ANDROID_VERSION: "v0.1.0" })).toThrow();
     expect(() => resolveRequest({ ...dispatch, BUILD: "5" })).toThrow("leave it empty");
   });
 
   it("moves a named build to the closed test or production, and only a named one", () => {
-    expect(resolveRequest({ ...dispatch, MOVE: "closed", BUILD: "5", GITHUB_RUN_ATTEMPT: "2" })).toEqual({
+    expect(
+      resolveRequest({ ...dispatch, MOVE: "closed", BUILD: "5", GITHUB_RUN_ATTEMPT: "2" }),
+    ).toEqual({
       version: "0.1.0",
       version_code: "5",
       source_commit: dispatch.GITHUB_SHA,
@@ -55,8 +61,12 @@ describe("an Android release request", () => {
     });
     expect(resolveRequest({ ...dispatch, MOVE: "production", BUILD: "5" }).mode).toBe("production");
     expect(() => resolveRequest({ ...dispatch, MOVE: "closed" })).toThrow("Name the version code");
-    expect(() => resolveRequest({ ...dispatch, MOVE: "beta", BUILD: "5" })).toThrow("closed or production");
-    expect(() => resolveRequest({ ...dispatch, MOVE: "closed", BUILD: "5", HAND_UPLOAD: "true" })).toThrow();
+    expect(() => resolveRequest({ ...dispatch, MOVE: "beta", BUILD: "5" })).toThrow(
+      "closed or production",
+    );
+    expect(() =>
+      resolveRequest({ ...dispatch, MOVE: "closed", BUILD: "5", HAND_UPLOAD: "true" }),
+    ).toThrow();
   });
 });
 
@@ -66,7 +76,13 @@ describe("an Android release request", () => {
 // no hand upload.
 describe("which Android release requests resolve", () => {
   const events = ["workflow_dispatch", "push", "pull_request", "workflow_run"];
-  const refs = ["refs/heads/main", "refs/heads/inf/a-branch", "refs/heads/main-copy", "refs/tags/v1.0.0", "refs/pull/1/merge"];
+  const refs = [
+    "refs/heads/main",
+    "refs/heads/inf/a-branch",
+    "refs/heads/main-copy",
+    "refs/tags/v1.0.0",
+    "refs/pull/1/merge",
+  ];
   const attempts = ["1", "2", "3"];
   const moves = ["none", "closed", "production", "beta", ""];
   const builds = ["", "5", "0", "05", "abc", "2100000001"];
@@ -87,7 +103,9 @@ describe("which Android release requests resolve", () => {
                   fromMain &&
                   (move === "none"
                     ? attempt === "1" && build === ""
-                    : (move === "closed" || move === "production") && validBuild && hand === "false");
+                    : (move === "closed" || move === "production") &&
+                      validBuild &&
+                      hand === "false");
                 const env = {
                   ...dispatch,
                   GITHUB_EVENT_NAME: event,
@@ -110,7 +128,9 @@ describe("which Android release requests resolve", () => {
                   mode,
                 });
               }
-    expect(cases).toBe(events.length * refs.length * attempts.length * moves.length * builds.length * hands.length);
+    expect(cases).toBe(
+      events.length * refs.length * attempts.length * moves.length * builds.length * hands.length,
+    );
   });
 });
 
@@ -135,13 +155,21 @@ describe("the bundle Play gets", () => {
   });
 
   it("refuses an unsigned bundle, one R8 did not shrink and one without a Baseline Profile", () => {
-    expect(bundleFindings(entries, unsigned)).toEqual(["The bundle is not signed with an upload key that jarsigner verifies."]);
-    expect(bundleFindings(entries.filter((entry) => !entry.endsWith("proguard.map")), signed)).toEqual([
-      "The bundle carries no R8 mapping, so R8 did not shrink it.",
+    expect(bundleFindings(entries, unsigned)).toEqual([
+      "The bundle is not signed with an upload key that jarsigner verifies.",
     ]);
-    expect(bundleFindings(entries.filter((entry) => !entry.endsWith("baseline.prof")), signed)).toEqual([
-      "The bundle carries no Baseline Profile.",
-    ]);
+    expect(
+      bundleFindings(
+        entries.filter((entry) => !entry.endsWith("proguard.map")),
+        signed,
+      ),
+    ).toEqual(["The bundle carries no R8 mapping, so R8 did not shrink it."]);
+    expect(
+      bundleFindings(
+        entries.filter((entry) => !entry.endsWith("baseline.prof")),
+        signed,
+      ),
+    ).toEqual(["The bundle carries no Baseline Profile."]);
   });
 });
 
@@ -165,7 +193,9 @@ describe("the Play listing under packaging/play-store", () => {
       writeFileSync(join(root, "listings/ja-JP/title.txt"), "あ".repeat(30));
       expect(listingFindings(root, { forMove: false })).toEqual([]);
       writeFileSync(join(root, "listings/ja-JP/title.txt"), "あ".repeat(31));
-      expect(listingFindings(root, { forMove: false })).toEqual(["ja-JP's title.txt has 31 characters; Play takes 1 to 30."]);
+      expect(listingFindings(root, { forMove: false })).toEqual([
+        "ja-JP's title.txt has 31 characters; Play takes 1 to 30.",
+      ]);
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
@@ -178,7 +208,8 @@ describe("Play's tracks", () => {
     const calls: string[] = [];
     const call: PlayCall = async (method, path, body) => {
       calls.push(`${method} ${path}${body === undefined ? "" : ` ${JSON.stringify(body)}`}`);
-      if (method === "POST" && path === "/edits") return { id: "edit-1", expiryTimeSeconds: "1796710000" };
+      if (method === "POST" && path === "/edits")
+        return { id: "edit-1", expiryTimeSeconds: "1796710000" };
       const track = /^\/edits\/edit-1\/tracks\/(\w+)$/.exec(path)?.[1];
       if (method === "GET" && track) return tracks[track] ?? { track, releases: [] };
       if (method === "PUT" && track) return body;
@@ -189,21 +220,36 @@ describe("Play's tracks", () => {
     return { call, calls };
   }
   const internal = {
-    internal: { track: "internal", releases: [{ name: "0.1.0", versionCodes: ["7"], status: "completed" }] },
+    internal: {
+      track: "internal",
+      releases: [{ name: "0.1.0", versionCodes: ["7"], status: "completed" }],
+    },
   };
 
   it("confirms a build on the internal track and never commits the read's edit", async () => {
     const { call, calls } = play(internal);
-    await expect(confirmInternal(call, "7")).resolves.toBe("Play's internal track holds version code 7 (0.1.0), completed.");
-    expect(calls).toEqual(["POST /edits {}", "GET /edits/edit-1/tracks/internal", "DELETE /edits/edit-1"]);
-    await expect(confirmInternal(play({}).call, "7")).rejects.toThrow("holds no release with version code 7");
-    const draft = { internal: { track: "internal", releases: [{ versionCodes: ["7"], status: "draft" }] } };
+    await expect(confirmInternal(call, "7")).resolves.toBe(
+      "Play's internal track holds version code 7 (0.1.0), completed.",
+    );
+    expect(calls).toEqual([
+      "POST /edits {}",
+      "GET /edits/edit-1/tracks/internal",
+      "DELETE /edits/edit-1",
+    ]);
+    await expect(confirmInternal(play({}).call, "7")).rejects.toThrow(
+      "holds no release with version code 7",
+    );
+    const draft = {
+      internal: { track: "internal", releases: [{ versionCodes: ["7"], status: "draft" }] },
+    };
     await expect(confirmInternal(play(draft).call, "7")).rejects.toThrow("is draft, not completed");
   });
 
   it("moves an internal build to Play's closed track in one committed edit", async () => {
     const { call, calls } = play(internal);
-    await expect(moveBuild(call, "closed", "7", "0.1.0")).resolves.toContain("alpha track now offers version code 7");
+    await expect(moveBuild(call, "closed", "7", "0.1.0")).resolves.toContain(
+      "alpha track now offers version code 7",
+    );
     expect(calls).toEqual([
       "POST /edits {}",
       "GET /edits/edit-1/tracks/internal",
@@ -214,8 +260,14 @@ describe("Play's tracks", () => {
 
   it("moves no build the internal track lacks, and deletes the edit it opened", async () => {
     const { call, calls } = play(internal);
-    await expect(moveBuild(call, "production", "8", "0.1.0")).rejects.toThrow("only a build testers already had moves");
-    expect(calls).toEqual(["POST /edits {}", "GET /edits/edit-1/tracks/internal", "DELETE /edits/edit-1"]);
+    await expect(moveBuild(call, "production", "8", "0.1.0")).rejects.toThrow(
+      "only a build testers already had moves",
+    );
+    expect(calls).toEqual([
+      "POST /edits {}",
+      "GET /edits/edit-1/tracks/internal",
+      "DELETE /edits/edit-1",
+    ]);
   });
 
   it("asks Google for a token with a signed assertion for the Android Publisher scope", async () => {
@@ -229,11 +281,22 @@ describe("Play's tracks", () => {
     let assertion = "";
     const request = (async (_url: string, init: RequestInit) => {
       assertion = new URLSearchParams(String(init.body)).get("assertion") ?? "";
-      return new Response(JSON.stringify({ access_token: "ya29.token", expires_in: 3599 }), { status: 200 });
+      return new Response(JSON.stringify({ access_token: "ya29.token", expires_in: 3599 }), {
+        status: 200,
+      });
     }) as typeof fetch;
-    await expect(playToken(credentials, request, () => 1_796_700_000_000)).resolves.toBe("ya29.token");
+    await expect(playToken(credentials, request, () => 1_796_700_000_000)).resolves.toBe(
+      "ya29.token",
+    );
     const [header, claims, signature] = assertion.split(".");
-    expect(verify("RSA-SHA256", Buffer.from(`${header}.${claims}`), publicKey, Buffer.from(signature!, "base64url"))).toBe(true);
+    expect(
+      verify(
+        "RSA-SHA256",
+        Buffer.from(`${header}.${claims}`),
+        publicKey,
+        Buffer.from(signature!, "base64url"),
+      ),
+    ).toBe(true);
     expect(JSON.parse(Buffer.from(claims!, "base64url").toString())).toEqual({
       iss: "play-release@infinitary.iam.gserviceaccount.com",
       scope: "https://www.googleapis.com/auth/androidpublisher",
@@ -241,13 +304,17 @@ describe("Play's tracks", () => {
       iat: 1_796_700_000,
       exp: 1_796_700_600,
     });
-    await expect(playToken("not json", request)).rejects.toThrow("not a service account's JSON key");
+    await expect(playToken("not json", request)).rejects.toThrow(
+      "not a service account's JSON key",
+    );
   });
 });
 
 describe("android-release.yml", () => {
   type Job = { environment?: string; permissions?: Record<string, string> };
-  const { jobs } = loadYamlFile(".github/workflows/android-release.yml") as { jobs: Record<string, Job> };
+  const { jobs } = loadYamlFile(".github/workflows/android-release.yml") as {
+    jobs: Record<string, Job>;
+  };
 
   it("keeps Play's credentials and the upload key in jobs of the main-only android-release environment", () => {
     const holding = Object.entries(jobs)
@@ -261,7 +328,9 @@ describe("android-release.yml", () => {
   });
 
   it("lets only the tag job's token write", () => {
-    const writing = Object.entries(jobs).filter(([, job]) => job.permissions?.contents === "write").map(([id]) => id);
+    const writing = Object.entries(jobs)
+      .filter(([, job]) => job.permissions?.contents === "write")
+      .map(([id]) => id);
     expect(writing).toEqual(["tag"]);
   });
 });
