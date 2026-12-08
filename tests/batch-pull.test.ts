@@ -6,6 +6,7 @@ import {
   confirmedRun,
   FAILED_JOB,
   groupConfirmOf,
+  type Job,
   PASSED,
   passedRun,
   pullRequest,

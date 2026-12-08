@@ -19,7 +19,7 @@ export const rehearsal = {
   run: 43_114_604_084,
 };
 
-type Job = {
+export type Job = {
   if?: string;
   name?: string;
   uses?: string;

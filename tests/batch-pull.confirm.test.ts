@@ -18,6 +18,7 @@ import {
   FAILED_LOG,
   githubOf,
   groupConfirmOf,
+  type Job,
   jobsOf,
   outputsOf,
   playwrightLog,
