@@ -53089,6 +53089,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${address}: ${why}.`;
       case "pt-BR":
         return `Em ${address}: ${why}.`;
+      case "ru":
+        return `По адресу ${address}: ${why}.`;
       case "vi":
         return `Tại ${address}: ${why}.`;
       case "zh-Hans":
@@ -53119,6 +53121,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${computer}이(가) 그곳에서 연결을 기다릴 수 없음`;
       case "pt-BR":
         return `${computer} não conseguiu escutar lá`;
+      case "ru":
+        return `компьютер ${computer} не смог принимать подключения по этому адресу`;
       case "vi":
         return `${computer} không thể lắng nghe ở đó`;
       case "zh-Hans":
@@ -53149,6 +53153,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `다른 프로그램이 그 포트를 쓰고 있어 ${computer}이(가) 그곳에서 연결을 기다릴 수 없음`;
       case "pt-BR":
         return `${computer} não conseguiu escutar lá, porque outro programa usa essa porta`;
+      case "ru":
+        return `компьютер ${computer} не смог принимать подключения по этому адресу: этот порт занят другой программой`;
       case "vi":
         return `${computer} không thể lắng nghe ở đó vì một chương trình khác đang dùng cổng đó`;
       case "zh-Hans":
@@ -53179,6 +53185,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `macOS가 이 Mac에서 Infinitary의 로컬 네트워크 사용을 허용하지 않아서 그곳의 ${computer}에 연결하지 못했어요. 시스템 설정 › 개인정보 보호 및 보안 › 로컬 네트워크에서 허용한 다음 다시 시도하세요.`;
       case "pt-BR":
         return `O macOS não deixou o Infinitary usar sua rede local neste Mac, então ele não conseguiu alcançar ${computer} por ela. Permita em Ajustes do Sistema › Privacidade e Segurança › Rede Local e tente de novo.`;
+      case "ru":
+        return `macOS не разрешила Infinitary использовать вашу локальную сеть на этом Mac, поэтому он не смог связаться там с компьютером ${computer}. Разрешите это в Системных настройках › Конфиденциальность и безопасность › Локальная сеть, затем попробуйте снова.`;
       case "vi":
         return `macOS chưa cho phép Infinitary dùng mạng cục bộ của bạn trên máy Mac này, nên nó không liên lạc được với ${computer} ở đó. Hãy cho phép trong Cài đặt hệ thống › Quyền riêng tư & Bảo mật › Mạng cục bộ, rồi thử lại.`;
       case "zh-Hans":
@@ -53208,6 +53216,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `시간 안에 응답이 없음`;
       case "pt-BR":
         return `sem resposta a tempo`;
+      case "ru":
+        return `нет ответа вовремя`;
       case "vi":
         return `không có phản hồi kịp lúc`;
       case "zh-Hans":
@@ -53238,6 +53248,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${computer}이(가) 기기에 알려 줄 주소 중 어디에서도 응답하지 않아, 기기가 그곳의 일등항해사에 연결할 수 없어요. 응답하는 주소가 생길 때까지 일등항해사는 여기에 남아요.`;
       case "pt-BR":
         return `${computer} não respondeu em nenhum dos endereços que daria aos seus dispositivos, então eles não alcançariam seu imediato lá. Seu imediato fica aqui até que um responda.`;
+      case "ru":
+        return `Компьютер ${computer} не ответил ни по одному из адресов, которые он дал бы вашим устройствам, поэтому они не смогли бы связаться там со старпомом. Старпом остаётся здесь, пока не ответит хотя бы один адрес.`;
       case "vi":
         return `${computer} không phản hồi ở địa chỉ nào trong số các địa chỉ nó sẽ đưa cho thiết bị của bạn, nên các thiết bị không thể kết nối tới thuyền phó ở đó. Thuyền phó của bạn ở lại đây cho đến khi có một địa chỉ phản hồi.`;
       case "zh-Hans":
@@ -53268,6 +53280,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `이 주소가 지금 ${computer}의 주소가 아니라서 그곳에서 연결을 기다릴 수 없음`;
       case "pt-BR":
         return `${computer} não conseguiu escutar lá, porque o endereço não é mais dele`;
+      case "ru":
+        return `компьютер ${computer} не смог принимать подключения по этому адресу: этот адрес ему больше не принадлежит`;
       case "vi":
         return `${computer} không thể lắng nghe ở đó vì địa chỉ này giờ không còn là của nó`;
       case "zh-Hans":
@@ -53297,6 +53311,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `다른 컴퓨터가 응답함`;
       case "pt-BR":
         return `outro computador respondeu`;
+      case "ru":
+        return `по этому адресу ответил другой компьютер`;
       case "vi":
         return `một máy tính khác đã phản hồi`;
       case "zh-Hans":
@@ -53326,6 +53342,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `연결이 거부되었거나 끊김`;
       case "pt-BR":
         return `a conexão foi recusada ou caiu`;
+      case "ru":
+        return `подключение было отклонено или прервано`;
       case "vi":
         return `kết nối bị từ chối hoặc bị ngắt`;
       case "zh-Hans":
