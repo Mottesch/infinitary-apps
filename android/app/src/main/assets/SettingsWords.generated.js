@@ -19486,6 +19486,7 @@ ${events}` : prompt;
   const HOST_NAME = new RegExp(`^(?=.{1,253}$)${hostLabel}(?:\\.${hostLabel})*$`, "i");
   const IPV6 = /^[0-9a-f:.]{2,45}$/i;
   const dialAddressSchema = string().refine((text) => splitDialAddress(text) !== null, {
+    // i18n-exempt: this is a schema diagnostic, not the localized recovery message.
     message: "Expected host:port"
   });
   function splitDialAddress(text) {
