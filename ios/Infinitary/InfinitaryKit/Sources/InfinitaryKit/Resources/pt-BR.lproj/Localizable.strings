@@ -1422,6 +1422,7 @@
 "devicesMoveReachAt" = "Em %1$@: %2$@.";
 "devicesMoveReachFailed" = "%1$@ não conseguiu escutar lá";
 "devicesMoveReachInUse" = "%1$@ não conseguiu escutar lá, porque outro programa usa essa porta";
+"devicesMoveReachLocalNetwork" = "O macOS não deixou o Infinitary usar sua rede local neste Mac, então ele não conseguiu alcançar %1$@ por ela. Permita em Ajustes do Sistema › Privacidade e Segurança › Rede Local e tente de novo.";
 "devicesMoveReachNoAnswer" = "sem resposta a tempo";
 "devicesMoveReachNone" = "%1$@ não respondeu em nenhum dos endereços que daria aos seus dispositivos, então eles não alcançariam seu imediato lá. Seu imediato fica aqui até que um responda.";
 "devicesMoveReachNotHere" = "%1$@ não conseguiu escutar lá, porque o endereço não é mais dele";

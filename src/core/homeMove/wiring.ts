@@ -17,9 +17,12 @@ import { STANDBY_SECRETS_HYBRID_CHANGE } from "@shared/standby";
 import { defaultClaudeConfigDir } from "../claude/claudeQuota";
 import type { CoreServices } from "../coreServices";
 import { ownComputerName } from "../devices/computerName";
+import { runDnsSd, SYSTEM_DNS_SD } from "../devices/dnsSd";
+import { localNetworkRefused } from "../devices/nearby";
 import type { CoreEventSink } from "../events";
 import type { HostCapabilities } from "../host";
 import { hostEnv } from "../hostEnv";
+import { hostPlatform } from "../platform";
 import { sealedFor } from "../standby/sealedSecrets";
 import { readStandIns } from "../standIns";
 import { type HomeHandOver, type LocalTask, OutgoingHomeMove } from "./outgoing";
@@ -104,7 +107,10 @@ export function outgoingHomeMove(
 ): OutgoingHomeMove {
   const userData = services.paths.userData;
   const ownName = () => ownComputerName({ packaged: host.app.packaged, env: process.env });
-  const { homeMoveOfferMs } = readStandIns(host.app.packaged, process.env);
+  const standIns = readStandIns(host.app.packaged, process.env);
+  const { homeMoveOfferMs } = standIns;
+  // Only macOS asks before an app dials the local network, and only its dns-sd says so.
+  const dnsSd = standIns.dnsSd || (hostPlatform() === "darwin" ? SYSTEM_DNS_SD : undefined);
   return new OutgoingHomeMove({
     userData,
     ...(homeMoveOfferMs !== undefined ? { offerMs: homeMoveOfferMs } : {}),
@@ -132,6 +138,7 @@ export function outgoingHomeMove(
       services.workDevices.version(deviceId)?.changes?.includes(HOME_MOVE_RESUME_CHANGE) ?? false,
     pinOf: (deviceId) => services.devices.keyPinOf(deviceId),
     dial: pinnedReach,
+    ...(dnsSd ? { localNetworkRefused: () => localNetworkRefused(runDnsSd(dnsSd)) } : {}),
     homeNumber: () => services.devices.homeNumber(),
     raiseHomeNumber: (homeNumber) => services.devices.raiseHomeNumber(homeNumber),
     homeKey: () => services.devices.identity().pin,

@@ -98,8 +98,21 @@ describe("the reach check before a move", () => {
       answered: [],
       tried: [
         { address: `127.0.0.1:${own}`, why: { kind: "other-key" } },
-        { address: `127.0.0.1:${silent}`, why: { kind: "no-answer", seconds: 1 } },
+        { address: `127.0.0.1:${silent}`, why: { kind: "no-answer" } },
       ],
+    });
+  });
+
+  it("says that computer could not listen at an address where another computer holds the port, rather than that another computer answered", async () => {
+    const port = await claimedPort();
+    const holder = listenerAt([`127.0.0.1:${port}`]);
+    await holder.listener.answer();
+    const { mini, listener } = listenerAt([`127.0.0.1:${port}`]);
+    const answer = await listener.answer();
+    expect(answer.addresses).toEqual([{ address: `127.0.0.1:${port}`, failure: "in-use" }]);
+    expect(await dialReach(answer, mini.pin, pinnedReach, 1_000)).toEqual({
+      answered: [],
+      tried: [{ address: `127.0.0.1:${port}`, why: { kind: "listen", failure: "in-use" } }],
     });
   });
 

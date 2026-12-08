@@ -1422,6 +1422,7 @@
 "devicesMoveReachAt" = "À %1$@ : %2$@.";
 "devicesMoveReachFailed" = "%1$@ n’a pas pu y écouter";
 "devicesMoveReachInUse" = "%1$@ n’a pas pu y écouter, car un autre programme utilise ce port";
+"devicesMoveReachLocalNetwork" = "macOS n’a pas laissé Infinitary utiliser votre réseau local sur ce Mac, qui n’a donc pas pu joindre %1$@ là-bas. Autorisez-le dans Réglages Système › Confidentialité et sécurité › Réseau local, puis réessayez.";
 "devicesMoveReachNoAnswer" = "aucune réponse à temps";
 "devicesMoveReachNone" = "%1$@ n’a répondu à aucune des adresses qu’il donnerait à vos appareils, qui ne pourraient donc pas joindre votre second là-bas. Votre second reste ici tant qu’aucune ne répond.";
 "devicesMoveReachNotHere" = "%1$@ n’a pas pu y écouter, car cette adresse n’est plus la sienne";

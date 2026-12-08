@@ -108,12 +108,13 @@ export function LookForSpace({
 }
 
 /**
- * Under the line saying the computer answered at none of its addresses
- * (design skill `components/devices/DevicesTab`, "Moving your first mate"):
+ * Under the line saying the computer answered at none of its addresses, in
+ * the move's Ready list and in the Ready to take over list beside it (design
+ * skill `components/devices/DevicesTab`, "Moving your first mate"):
  * each address dialed, in mono, with why it did not answer, and the firewall's
  * command when that computer reported one.
  */
-function ReachTried({ gap }: { gap: HomeMoveGap }) {
+export function ReachTried({ gap }: { gap: HomeMoveGap }) {
   if (!gap.tried?.length && !gap.way) return null;
   return (
     <>

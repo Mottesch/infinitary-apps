@@ -146,6 +146,7 @@
   "devicesMoveReachAt": "Tại {address}: {why}.",
   "devicesMoveReachFailed": "{computer} không thể lắng nghe ở đó",
   "devicesMoveReachInUse": "{computer} không thể lắng nghe ở đó vì một chương trình khác đang dùng cổng đó",
+  "devicesMoveReachLocalNetwork": "macOS chưa cho phép Infinitary dùng mạng cục bộ của bạn trên máy Mac này, nên nó không liên lạc được với {computer} ở đó. Hãy cho phép trong Cài đặt hệ thống › Quyền riêng tư & Bảo mật › Mạng cục bộ, rồi thử lại.",
   "devicesMoveReachNoAnswer": "không có phản hồi kịp lúc",
   "devicesMoveReachNone": "{computer} không phản hồi ở địa chỉ nào trong số các địa chỉ nó sẽ đưa cho thiết bị của bạn, nên các thiết bị không thể kết nối tới thuyền phó ở đó. Thuyền phó của bạn ở lại đây cho đến khi có một địa chỉ phản hồi.",
   "devicesMoveReachNotHere": "{computer} không thể lắng nghe ở đó vì địa chỉ này giờ không còn là của nó",

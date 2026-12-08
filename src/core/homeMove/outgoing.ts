@@ -32,6 +32,7 @@ import {
   type HomeMoveReady,
   homeMoveFactsSchema,
   homeMoveOrders,
+  homeMoveText,
   homeReachAnswerSchema,
   type MovedProject,
   type RecordFile,
@@ -44,7 +45,7 @@ import { DATABASES } from "../folderMove/rewrite";
 import { isHalfKey, isLockKey } from "../standby/sealedSecrets";
 import { git } from "../workspace/git";
 import { Inflight, type ListedFile, MoveList, PACK_BYTES, packBytes, sha256Of } from "./packs";
-import { answeredFirst, dialReach, type ReachDial, type ReachResult } from "./reach";
+import { answeredFirst, dialReach, mayBeHeldHere, type ReachDial, type ReachResult } from "./reach";
 import { COPY_ONLY_ROOTS, hashFile, toRecordPath, walkRecordInTurns } from "./record";
 import { type FreeBytes, freeAt, type MoveSize, spaceShort } from "./space";
 import { HOME_MOVE_WORDS } from "./words";
@@ -159,6 +160,11 @@ export type OutgoingHost = {
   pinOf: (deviceId: string) => string | undefined;
   /** Dials an address pinned to a key (`probeHome`), for the reach check before Move now and before the stop. */
   dial: ReachDial;
+  /**
+   * Whether macOS keeps this app off the local network (`localNetworkRefused`
+   * in `../devices/nearby.ts`); absent on a computer that cannot tell.
+   */
+  localNetworkRefused?: () => Promise<boolean>;
   homeNumber: () => number;
   /** Takes a higher home number, which every device follows and every lower home is refused by. */
   raiseHomeNumber: (homeNumber: number) => void;
@@ -519,7 +525,10 @@ export class OutgoingHomeMove {
     ask: (channel: string, args: unknown) => Promise<unknown>,
   ): Promise<ReachResult> {
     const answer = homeReachAnswerSchema.parse(await ask(HOME_REACH_ORDER, []));
-    return dialReach(answer, this.host.pinOf(deviceId), this.host.dial);
+    const reach = await dialReach(answer, this.host.pinOf(deviceId), this.host.dial);
+    const refused = this.host.localNetworkRefused;
+    if (!refused || !mayBeHeldHere(reach) || !(await refused())) return reach;
+    return { ...reach, localNetworkRefused: true };
   }
 
   /**
@@ -689,7 +698,8 @@ export class OutgoingHomeMove {
       deviceId: running.to,
       name: running.name,
       stage,
-      text,
+      // A refusal's reason or every address tried can run past what a window reads; its preload drops a longer one.
+      text: homeMoveText(text),
       ...(startHere ? { startHere } : {}),
       ...(done !== undefined ? { done } : {}),
       ...(total !== undefined ? { total } : {}),

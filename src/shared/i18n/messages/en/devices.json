@@ -149,6 +149,7 @@
   "devicesMoveReachAt": "At {address}: {why}.",
   "devicesMoveReachFailed": "{computer} could not listen there",
   "devicesMoveReachInUse": "{computer} could not listen there, since another program uses that port",
+  "devicesMoveReachLocalNetwork": "macOS has not let Infinitary use your local network on this Mac, so it could not reach {computer} there. Allow it in System Settings › Privacy & Security › Local Network, then try again.",
   "devicesMoveReachNoAnswer": "no answer in time",
   "devicesMoveReachNone": "{computer} answered at none of the addresses it would give your devices, so they could not reach your first mate there. Your first mate stays here until one answers.",
   "devicesMoveReachNotHere": "{computer} could not listen there, since the address is not its own now",

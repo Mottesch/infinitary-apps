@@ -1,5 +1,6 @@
 import { HERE } from "@shared/deviceNames";
 import { firewallWords, type HomeFirewall } from "@shared/devices";
+import { homeMoveText } from "@shared/homeMove";
 import { formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import type { ReachResult, ReachWhy } from "./reach";
@@ -46,29 +47,37 @@ function reachFirewall(name: string, firewall: HomeFirewall): { lines: string; w
 
 /**
  * The Ready list's line when the destination answered at none of its
- * addresses (docs/devices.md, "The Ready list"): what it means, then the
+ * addresses (docs/devices.md, "The Ready list"): what it means, then what to
+ * allow on this Mac when macOS kept this app off the local network, then the
  * firewall that may keep devices out when it reported one; each address with
  * why, and the firewall's command, go beside it in mono.
  */
 function reachNone(name: string, reach: Omit<ReachResult, "answered">) {
   const firewall = reach.firewall ? reachFirewall(name, reach.firewall) : null;
   return {
-    text: [m.devicesMoveReachNone({ computer: name }), ...(firewall ? [firewall.lines] : [])].join(
-      " ",
+    text: homeMoveText(
+      [
+        m.devicesMoveReachNone({ computer: name }),
+        ...(reach.localNetworkRefused ? [m.devicesMoveReachLocalNetwork({ computer: name })] : []),
+        ...(firewall ? [firewall.lines] : []),
+      ].join(" "),
     ),
     tried: reach.tried.map(({ address, why }) => ({ address, why: reachWhy(name, why) })),
     ...(firewall ? { way: firewall.way } : {}),
   };
 }
 
-/** The same words in one line, as a move that fails before the stop says them. */
+/**
+ * The same words in one line, as a move that fails before the stop says
+ * them: the firewall and its command before the addresses, so a line cut to
+ * what a window reads loses addresses, never the command.
+ */
 function reachNoneSaid(name: string, reach: Omit<ReachResult, "answered">): string {
   const said = reachNone(name, reach);
   return [
-    m.devicesMoveReachNone({ computer: name }),
-    ...said.tried.map(({ address, why }) => m.devicesMoveReachAt({ address, why })),
-    ...(reach.firewall ? [reachFirewall(name, reach.firewall).lines] : []),
+    said.text,
     ...(said.way ? [said.way] : []),
+    ...said.tried.map(({ address, why }) => m.devicesMoveReachAt({ address, why })),
   ].join(" ");
 }
 

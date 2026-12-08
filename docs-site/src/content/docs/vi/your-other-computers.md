@@ -21,7 +21,7 @@ source:
   "#files-on-another-computer":
     "d6e1536f63b7c2d1"
   "#move-your-first-mate":
-    "de6be2fd5a449e0d"
+    "449f9eb234535c11"
   "#keep-a-copy-on-another-computer":
     "f1c10ea3e6bea4e4"
   "#take-over":
@@ -186,6 +186,7 @@ Trong menu của một máy tính chạy công việc, ba dấu chấm trên hà
 Trước tiên, một danh sách hiển thị bất cứ điều gì cản trở.
 Danh sách cũng kiểm tra rằng các thiết bị khác của bạn có thể kết nối tới thuyền phó ở đó: máy tính đó lắng nghe một lát ở từng địa chỉ nó sẽ đưa cho chúng, và máy tính này gọi tới đó.
 Khi không địa chỉ nào phản hồi, danh sách nêu từng địa chỉ và lý do, và **Chuyển ngay** vẫn tắt; nếu tường lửa của máy tính đó có thể chặn thiết bị của bạn, danh sách hiển thị lệnh cho phép chúng vào.
+Trên máy Mac mà macOS chưa cho phép Infinitary dùng mạng cục bộ của bạn, danh sách nói điều đó và chỉ nơi cho phép: Cài đặt hệ thống › Quyền riêng tư & Bảo mật › Mạng cục bộ.
 [Bí mật](/vi/secrets/#when-your-first-mate-moves) của bạn đi theo khi bạn xác nhận trên máy tính mà thuyền phó rời đi, và bạn đăng nhập lại vào các gói đăng ký của mình ở đó.
 Khi danh sách cho biết một máy tính thiếu dung lượng đĩa mà việc chuyển cần, **Tìm dung lượng để giải phóng** dưới dòng đó sẽ nhờ thuyền phó tìm ở đó; thẻ của thuyền phó liệt kê những gì có thể xóa, và không có gì bị xóa trừ khi bạn chọn.
 
@@ -229,7 +230,8 @@ Nếu có một bản sao mới hơn trong tầm với, máy tính này lấy b�
 
 1. Nhấn **Tiếp quản**.
 2. Nhấn **Tiếp quản** lần nữa để xác nhận, hoặc **Ở lại** để giữ mọi thứ như cũ.
-3. Trên máy Mac, xác nhận bằng Touch ID hoặc mật khẩu của bạn; trên PC Windows, bằng Windows Hello hoặc mật khẩu Windows của bạn.
+3.
+Trên máy Mac, xác nhận bằng Touch ID hoặc mật khẩu của bạn; trên PC Windows, bằng Windows Hello hoặc mật khẩu Windows của bạn.
 
 Thuyền phó của bạn sau đó khởi động trên máy tính này, và máy này trở thành máy tính nơi thuyền phó của bạn sống.
 Các máy tính khác và điện thoại của bạn tự tìm thấy thuyền phó ở đó, không cần liên kết mới.

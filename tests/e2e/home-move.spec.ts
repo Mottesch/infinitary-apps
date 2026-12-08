@@ -239,11 +239,11 @@ test("the captain moves the live first mate to a computer that runs work: the ol
  *
  * Promised result: while Mac mini answers at none of its addresses, the
  * Ready list blocks with each address tried and why, and Move now stays off;
- * once it answers at one, the move goes ahead and the old home's window
- * keeps the address that answered first.
+ * once it answers at one, the move goes ahead, the old home's window keeps
+ * the address that answered first and reaches the new home there.
  * Data: a scratch home with no project.
- * Completion signal: the old home's process ends with a window's grant at
- * Mac mini's loopback address.
+ * Completion signal: the old home, opened again, reads the new home in reach
+ * through a grant at Mac mini's loopback address.
  * Platform prerequisites: none; it runs on Linux and the Mac.
  * Shared resources: one loopback port this journey claims.
  */
@@ -338,6 +338,20 @@ test("a computer that answers at none of the addresses it would give your device
     expect(readHomeNumber(join(miniRoot, "devices"))).toBe(2);
     const kept = new JoinedHome(join(proDir, "joined"), () => {});
     expect(kept.read()?.grant).toMatchObject({ at: loopback, also: [unreachable] });
+  });
+
+  await test.step("the old home opens as a window that reaches the new home", async () => {
+    const window = await launchApp({ userDataDir: proDir, env: MACBOOK });
+    apps.push(window);
+    await expect(window.page.locator("[data-remote-control]")).toHaveAttribute(
+      "data-remote-control",
+      "in-reach",
+      { timeout: 90_000 },
+    );
+    await openDevices(window.page);
+    await expect(window.page.locator('[data-device-row="this-mac"]')).toContainText(
+      m.settingsDevicesLivesThere(),
+    );
   });
 });
 

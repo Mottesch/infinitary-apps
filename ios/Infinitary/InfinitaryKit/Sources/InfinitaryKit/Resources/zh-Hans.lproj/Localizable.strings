@@ -1422,6 +1422,7 @@
 "devicesMoveReachAt" = "%1$@：%2$@。";
 "devicesMoveReachFailed" = "%1$@ 无法在那里监听";
 "devicesMoveReachInUse" = "%1$@ 无法在那里监听，因为另一个程序正在使用该端口";
+"devicesMoveReachLocalNetwork" = "macOS 没有允许这台 Mac 上的 Infinitary 使用你的本地网络，所以它无法在那里连上 %1$@。请在“系统设置” › “隐私与安全性” › “本地网络”中允许，然后重试。";
 "devicesMoveReachNoAnswer" = "没有及时响应";
 "devicesMoveReachNone" = "%1$@ 在它会提供给你设备的所有地址上都没有响应，所以你的设备无法在那里连接到你的大副。在有地址响应之前，你的大副会留在这里。";
 "devicesMoveReachNotHere" = "%1$@ 无法在那里监听，因为这个地址现在不是它的";

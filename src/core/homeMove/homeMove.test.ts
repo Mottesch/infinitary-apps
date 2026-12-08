@@ -14,6 +14,7 @@ import {
   type HomeMoved,
   type HomeMoveOrderChannel,
   type HomeReachAnswer,
+  homeMoveProgressSchema,
   type RecordFile,
 } from "@shared/homeMove";
 import * as m from "@shared/i18n/messages.generated";
@@ -1476,6 +1477,54 @@ describe("the reach check before a move", () => {
     expect(orders).not.toContain(HOME_PACK_ORDER);
   });
 
+  // The review's question, answered by the captain: tell macOS's block on this Mac apart and say what to allow.
+  it("says what to allow on this Mac when macOS kept it off the local network, and asks only when a local-network address failed", async () => {
+    const old = oldHome();
+    const to = destination();
+    const stand = reaching(
+      {
+        addresses: [
+          { address: "192.168.1.30:47623" },
+          { address: "172.31.254.77:47623", failure: "not-here" },
+        ],
+      },
+      () => "none",
+    );
+    let asked = 0;
+    const { outgoing } = move(old, to, {
+      ask: stand.ask(to),
+      dial: stand.dial,
+      localNetworkRefused: async () => {
+        asked += 1;
+        return true;
+      },
+    });
+    const [line] = (await outgoing.ready("mini")).gaps.filter((gap) => gap.id === "reach");
+    expect(line?.text).toBe(
+      `${m.devicesMoveReachNone({ computer: "Mac mini" })} ${m.devicesMoveReachLocalNetwork({ computer: "Mac mini" })}`,
+    );
+    expect(asked).toBe(1);
+
+    // Where only another computer answered, or nothing it offers is on the local network, macOS holds nothing.
+    for (const [address, answers] of [
+      ["192.168.1.30:47623", "other"],
+      ["100.101.102.103:47623", "none"],
+    ] as const) {
+      const elsewhere = reaching({ addresses: [{ address }] }, () => answers);
+      const { outgoing: again } = move(old, to, {
+        ask: elsewhere.ask(to),
+        dial: elsewhere.dial,
+        localNetworkRefused: async () => {
+          asked += 1;
+          return true;
+        },
+      });
+      const [said] = (await again.ready("mini")).gaps.filter((gap) => gap.id === "reach");
+      expect(said?.text).toBe(m.devicesMoveReachNone({ computer: "Mac mini" }));
+    }
+    expect(asked).toBe(1);
+  });
+
   it("fails the move before the stop when no address answers any more, keeping what arrived there", async () => {
     const old = oldHome();
     const to = destination();
@@ -1514,6 +1563,37 @@ describe("the reach check before a move", () => {
     expect(orders).not.toContain(HOME_ABANDON_ORDER);
     expect(orders.filter((order) => order === HOME_REACH_ORDER)).toHaveLength(2);
     expect(filesUnder(join(to.homeData, "work", HOME_ARRIVING_DIR)).length).toBeGreaterThan(0);
+  });
+
+  it("says why a move failed before the stop in words a window reads, keeping the firewall's command, however many addresses it tried", async () => {
+    const old = oldHome();
+    const to = destination();
+    let reads = 0;
+    const stand = reaching({ addresses: [{ address: "192.168.1.30:47623" }] }, () => "key");
+    // Every address a computer may offer, each held by another program, behind ufw.
+    const late: HomeReachAnswer = {
+      addresses: Array.from({ length: 9 }, (_, index) => ({
+        address: `192.168.${index + 1}.30:47623`,
+        failure: "in-use" as const,
+      })),
+      firewall: { name: "ufw", port: 47623 },
+    };
+    const { outgoing, progress } = move(old, to, {
+      speaksResume: () => true,
+      ask: async (id, channel, args) =>
+        channel === HOME_REACH_ORDER && ++reads > 1 ? late : stand.ask(to)(id, channel, args),
+      dial: async (address, pin) => {
+        if (reads > 1) throw new Error("connect ECONNREFUSED");
+        await stand.dial(address, pin);
+      },
+    });
+    expect((await outgoing.start("mini")).ok).toBe(true);
+    const failed = await finished(progress);
+    // The window's preload drops a step its schema refuses, which would leave Settings saying nothing.
+    expect(homeMoveProgressSchema.safeParse(failed).success).toBe(true);
+    expect(failed.stage).toBe("failed");
+    expect(failed.text).toContain("sudo ufw allow 47623/tcp");
+    expect(failed.text).toContain(m.devicesMoveReachNone({ computer: "Mac mini" }));
   });
 
   it("puts the addresses that answered first in the new grant and in what every device is told", async () => {

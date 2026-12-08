@@ -7,7 +7,8 @@ import {
   type HomeReachAnswer,
   type HomeReachListenFailure,
 } from "@shared/homeMove";
-import { HomeKeyMismatchError, probeHome } from "../devices/dial";
+import { onLocalNetwork } from "../connection/addresses";
+import { HomeDialTimeoutError, HomeKeyMismatchError, probeHome } from "../devices/dial";
 
 /**
  * Whether the old home can reach the computer it moves to (docs/devices.md,
@@ -25,7 +26,7 @@ const FIREWALL_LOOK_MS = 3_000;
 
 /** Why the old home could not reach the destination at one address. */
 export type ReachWhy =
-  | { kind: "no-answer"; seconds: number }
+  | { kind: "no-answer" }
   | { kind: "refused" }
   | { kind: "other-key" }
   | { kind: "listen"; failure: HomeReachListenFailure };
@@ -36,6 +37,12 @@ export type ReachResult = {
   /** Each other address, with why. */
   tried: { address: string; why: ReachWhy }[];
   firewall?: HomeFirewall;
+  /**
+   * macOS keeps this app off the local network, which holds its dials there
+   * (`localNetworkRefused`): read only when an address on the local network
+   * had no answer or was refused, and none answered.
+   */
+  localNetworkRefused?: true;
 };
 
 /** A pinned dial: resolves once `address` answered with the key whose pin is `pin`. */
@@ -50,6 +57,23 @@ export const pinnedReach: ReachDial = (address, pin, timeoutMs) =>
   probeHome({ at: address }, pin, { timeoutMs });
 
 /**
+ * Whether macOS's local network allowance on this computer may be why
+ * nothing answered: an address on the local network, where macOS holds a
+ * dial it was not allowed, had no answer or was refused, and none answered.
+ */
+export function mayBeHeldHere(result: ReachResult): boolean {
+  if (result.answered.length) return false;
+  return result.tried.some(({ address, why }) => {
+    const host = splitDialAddress(address)?.host;
+    return (
+      host !== undefined &&
+      onLocalNetwork(host) &&
+      (why.kind === "no-answer" || why.kind === "refused")
+    );
+  });
+}
+
+/**
  * Dials every address of the destination's answer at once, each pinned to
  * `pin` for `timeoutMs`. With no pin, nothing can answer as that computer.
  */
@@ -58,23 +82,18 @@ export async function dialReach(
   pin: string | undefined,
   dial: ReachDial,
   timeoutMs = REACH_DIAL_MS,
-  now: () => number = Date.now,
 ): Promise<ReachResult> {
   const outcomes = await Promise.all(
     answer.addresses.map(async ({ address, failure }): Promise<ReachWhy | null> => {
       if (pin === undefined) return failure ? { kind: "listen", failure } : { kind: "refused" };
-      const began = now();
       try {
         await dial(address, pin, timeoutMs);
         return null;
       } catch (caught) {
-        if (caught instanceof HomeKeyMismatchError) return { kind: "other-key" };
-        // Its own reason says more than the dial's: nothing could answer there.
+        // Its own reason says more than the dial's, another key's included: it could not listen there.
         if (failure) return { kind: "listen", failure };
-        // The dial's own time limit rejects with an untyped error: the time it took tells it from a refusal.
-        return now() - began >= timeoutMs - 50
-          ? { kind: "no-answer", seconds: Math.round(timeoutMs / 1000) }
-          : { kind: "refused" };
+        if (caught instanceof HomeKeyMismatchError) return { kind: "other-key" };
+        return caught instanceof HomeDialTimeoutError ? { kind: "no-answer" } : { kind: "refused" };
       }
     }),
   );
@@ -104,7 +123,6 @@ export type ReachListenerOptions = {
   /** Its own firewall that may keep devices out, or null; absent on a computer that cannot tell. */
   firewall?: () => Promise<HomeFirewall | null>;
   log: (line: string) => void;
-  listenMs?: number;
 };
 
 /**
@@ -137,7 +155,7 @@ export class ReachListener {
         this.servers.delete(address);
       }
     if (this.timer) clearTimeout(this.timer);
-    this.timer = setTimeout(() => this.close(), this.options.listenMs ?? HOME_REACH_LISTEN_MS);
+    this.timer = setTimeout(() => this.close(), HOME_REACH_LISTEN_MS);
     this.timer.unref?.();
     const firewall = await looked;
     return { addresses: listened, ...(firewall ? { firewall } : {}) };

@@ -402,6 +402,17 @@ export function isHomeMoveOrderChannel(channel: string): channel is HomeMoveOrde
   return Object.hasOwn(homeMoveOrders, channel);
 }
 
+/** The longest line of the Ready list or step of a move, in characters. */
+export const HOME_MOVE_TEXT_MAX = 600;
+
+/** `text` cut to `HOME_MOVE_TEXT_MAX`, ending in an ellipsis where it was cut, so it passes the schemas below. */
+export function homeMoveText(text: string): string {
+  const chars = Array.from(text);
+  return chars.length <= HOME_MOVE_TEXT_MAX
+    ? text
+    : `${chars.slice(0, HOME_MOVE_TEXT_MAX - 1).join("")}…`;
+}
+
 /**
  * One line of the Ready list (docs/devices.md, "The Ready list"): a gap on
  * the destination the captain should know before the click. `blocks` keeps
@@ -410,7 +421,7 @@ export function isHomeMoveOrderChannel(channel: string): channel is HomeMoveOrde
 export const homeMoveGapSchema = z.object({
   id: z.string().min(1).max(64),
   level: z.enum(["blocks", "notes"]),
-  text: z.string().min(1).max(600),
+  text: z.string().min(1).max(HOME_MOVE_TEXT_MAX),
   /**
    * A line short of disk space offers Look for space to free while a runbook
    * offers the look (`home-move-look-for-space.md`); an older home sends neither field.
@@ -452,7 +463,7 @@ export const homeMoveProgressSchema = z.object({
   /** Bytes or tasks done of the stage's total, when it counts any. */
   done: z.number().int().nonnegative().optional(),
   total: z.number().int().nonnegative().optional(),
-  text: z.string().min(1).max(600),
+  text: z.string().min(1).max(HOME_MOVE_TEXT_MAX),
   /**
    * The destination stayed out of reach so long that the captain may start
    * the first mate here again (docs/devices.md, "A destination that never answers").

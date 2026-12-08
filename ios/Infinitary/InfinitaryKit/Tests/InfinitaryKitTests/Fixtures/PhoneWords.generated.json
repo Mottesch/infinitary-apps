@@ -1504,6 +1504,7 @@
   {"said":{"m":"devicesMoveReachAt","a":{"address":"‹address›","why":"‹why›"}},"words":"At ‹address›: ‹why›."},
   {"said":{"m":"devicesMoveReachFailed","a":{"computer":"‹computer›"}},"words":"‹computer› could not listen there"},
   {"said":{"m":"devicesMoveReachInUse","a":{"computer":"‹computer›"}},"words":"‹computer› could not listen there, since another program uses that port"},
+  {"said":{"m":"devicesMoveReachLocalNetwork","a":{"computer":"‹computer›"}},"words":"macOS has not let Infinitary use your local network on this Mac, so it could not reach ‹computer› there. Allow it in System Settings › Privacy & Security › Local Network, then try again."},
   {"said":{"m":"devicesMoveReachNoAnswer"},"words":"no answer in time"},
   {"said":{"m":"devicesMoveReachNone","a":{"computer":"‹computer›"}},"words":"‹computer› answered at none of the addresses it would give your devices, so they could not reach your first mate there. Your first mate stays here until one answers."},
   {"said":{"m":"devicesMoveReachNotHere","a":{"computer":"‹computer›"}},"words":"‹computer› could not listen there, since the address is not its own now"},

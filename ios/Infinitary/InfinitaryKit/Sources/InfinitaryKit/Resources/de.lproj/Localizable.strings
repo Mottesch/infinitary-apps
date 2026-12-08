@@ -1422,6 +1422,7 @@
 "devicesMoveReachAt" = "Unter %1$@: %2$@.";
 "devicesMoveReachFailed" = "%1$@ konnte dort nicht lauschen";
 "devicesMoveReachInUse" = "%1$@ konnte dort nicht lauschen, weil ein anderes Programm diesen Port nutzt";
+"devicesMoveReachLocalNetwork" = "macOS lässt Infinitary dein lokales Netzwerk auf diesem Mac nicht nutzen, also konnte es %1$@ dort nicht erreichen. Erlaube es in Systemeinstellungen › Datenschutz & Sicherheit › Lokales Netzwerk und versuche es dann erneut.";
 "devicesMoveReachNoAnswer" = "keine Antwort in der Zeit";
 "devicesMoveReachNone" = "%1$@ hat unter keiner der Adressen geantwortet, die er deinen Geräten geben würde, also könnten sie deinen ersten Offizier dort nicht erreichen. Dein erster Offizier bleibt hier, bis eine antwortet.";
 "devicesMoveReachNotHere" = "%1$@ konnte dort nicht lauschen, weil die Adresse gerade nicht seine eigene ist";

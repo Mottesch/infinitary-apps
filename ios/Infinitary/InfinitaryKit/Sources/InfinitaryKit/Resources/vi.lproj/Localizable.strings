@@ -1422,6 +1422,7 @@
 "devicesMoveReachAt" = "Tại %1$@: %2$@.";
 "devicesMoveReachFailed" = "%1$@ không thể lắng nghe ở đó";
 "devicesMoveReachInUse" = "%1$@ không thể lắng nghe ở đó vì một chương trình khác đang dùng cổng đó";
+"devicesMoveReachLocalNetwork" = "macOS chưa cho phép Infinitary dùng mạng cục bộ của bạn trên máy Mac này, nên nó không liên lạc được với %1$@ ở đó. Hãy cho phép trong Cài đặt hệ thống › Quyền riêng tư & Bảo mật › Mạng cục bộ, rồi thử lại.";
 "devicesMoveReachNoAnswer" = "không có phản hồi kịp lúc";
 "devicesMoveReachNone" = "%1$@ không phản hồi ở địa chỉ nào trong số các địa chỉ nó sẽ đưa cho thiết bị của bạn, nên các thiết bị không thể kết nối tới thuyền phó ở đó. Thuyền phó của bạn ở lại đây cho đến khi có một địa chỉ phản hồi.";
 "devicesMoveReachNotHere" = "%1$@ không thể lắng nghe ở đó vì địa chỉ này giờ không còn là của nó";

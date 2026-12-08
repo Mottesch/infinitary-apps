@@ -1488,6 +1488,7 @@ public enum PhoneMessages {
     public static func `devicesMoveReachAt`(`address`: String, `why`: String) -> String { PhoneWords.format("devicesMoveReachAt", [`address`, `why`]) }
     public static func `devicesMoveReachFailed`(`computer`: String) -> String { PhoneWords.format("devicesMoveReachFailed", [`computer`]) }
     public static func `devicesMoveReachInUse`(`computer`: String) -> String { PhoneWords.format("devicesMoveReachInUse", [`computer`]) }
+    public static func `devicesMoveReachLocalNetwork`(`computer`: String) -> String { PhoneWords.format("devicesMoveReachLocalNetwork", [`computer`]) }
     public static func `devicesMoveReachNoAnswer`() -> String { PhoneWords.format("devicesMoveReachNoAnswer", []) }
     public static func `devicesMoveReachNone`(`computer`: String) -> String { PhoneWords.format("devicesMoveReachNone", [`computer`]) }
     public static func `devicesMoveReachNotHere`(`computer`: String) -> String { PhoneWords.format("devicesMoveReachNotHere", [`computer`]) }
@@ -7889,6 +7890,7 @@ extension PhoneWords {
         "devicesMoveReachAt": ["address", "why"],
         "devicesMoveReachFailed": ["computer"],
         "devicesMoveReachInUse": ["computer"],
+        "devicesMoveReachLocalNetwork": ["computer"],
         "devicesMoveReachNoAnswer": [],
         "devicesMoveReachNone": ["computer"],
         "devicesMoveReachNotHere": ["computer"],

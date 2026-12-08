@@ -53162,6 +53162,36 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `${computer} could not listen there, since another program uses that port`;
   }
+  function devicesMoveReachLocalNetwork(input2) {
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يسمح macOS لـInfinitary باستخدام شبكتك المحلية على هذا الـMac، لذا تعذّر عليه الوصول إلى ${computer} هناك. اسمح بذلك من إعدادات النظام › الخصوصية والأمن › الشبكة المحلية، ثم حاول مجددًا.`;
+      case "de":
+        return `macOS lässt Infinitary dein lokales Netzwerk auf diesem Mac nicht nutzen, also konnte es ${computer} dort nicht erreichen. Erlaube es in Systemeinstellungen › Datenschutz & Sicherheit › Lokales Netzwerk und versuche es dann erneut.`;
+      case "es":
+        return `macOS no ha dejado que Infinitary use tu red local en este Mac, así que no pudo llegar a ${computer} allí. Permítelo en Configuración del Sistema › Privacidad y seguridad › Red local y vuelve a intentarlo.`;
+      case "fr":
+        return `macOS n’a pas laissé Infinitary utiliser votre réseau local sur ce Mac, qui n’a donc pas pu joindre ${computer} là-bas. Autorisez-le dans Réglages Système › Confidentialité et sécurité › Réseau local, puis réessayez.`;
+      case "ja":
+        return `macOS が、この Mac で Infinitary にローカルネットワークの使用を許可していないため、そこで ${computer} に接続できませんでした。システム設定 › プライバシーとセキュリティ › ローカルネットワーク で許可してから再試行してください。`;
+      case "ko":
+        return `macOS가 이 Mac에서 Infinitary의 로컬 네트워크 사용을 허용하지 않아서 그곳의 ${computer}에 연결하지 못했어요. 시스템 설정 › 개인정보 보호 및 보안 › 로컬 네트워크에서 허용한 다음 다시 시도하세요.`;
+      case "pt-BR":
+        return `O macOS não deixou o Infinitary usar sua rede local neste Mac, então ele não conseguiu alcançar ${computer} por ela. Permita em Ajustes do Sistema › Privacidade e Segurança › Rede Local e tente de novo.`;
+      case "vi":
+        return `macOS chưa cho phép Infinitary dùng mạng cục bộ của bạn trên máy Mac này, nên nó không liên lạc được với ${computer} ở đó. Hãy cho phép trong Cài đặt hệ thống › Quyền riêng tư & Bảo mật › Mạng cục bộ, rồi thử lại.`;
+      case "zh-Hans":
+        return `macOS 没有允许这台 Mac 上的 Infinitary 使用你的本地网络，所以它无法在那里连上 ${computer}。请在“系统设置” › “隐私与安全性” › “本地网络”中允许，然后重试。`;
+      case "zh-Hant":
+        return `macOS 沒有允許這台 Mac 上的 Infinitary 使用你的區域網路，所以它無法在那裡連上 ${computer}。請在「系統設定」›「隱私權與安全性」›「區域網路」中允許，然後再試一次。`;
+      case "en-XA":
+        return `[ɱáçÖŠ ĥáš ñöţ ļéţ Îñƒîñîţáŕý ûšé ýöûŕ ļöçáļ ñéţŵöŕķ öñ ţĥîš Ṁáç, šö îţ çöûļð ñöţ ŕéáçĥ ${computer} ţĥéŕé. Åļļöŵ îţ îñ Šýšţéɱ Šéţţîñĝš › Þŕîṽáçý & Šéçûŕîţý › Ļöçáļ Ñéţŵöŕķ, ţĥéñ ţŕý áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮macOS has not let Infinitary use your local network on this Mac, so it could not reach ‬${computer}‮ there. Allow it in System Settings › Privacy & Security › Local Network, then try again.‬`;
+    }
+    return `macOS has not let Infinitary use your local network on this Mac, so it could not reach ${computer} there. Allow it in System Settings › Privacy & Security › Local Network, then try again.`;
+  }
   function devicesMoveReachNoAnswer() {
     switch (currentLanguage()) {
       case "ar":
@@ -182156,6 +182186,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     devicesMoveReachAt,
     devicesMoveReachFailed,
     devicesMoveReachInUse,
+    devicesMoveReachLocalNetwork,
     devicesMoveReachNoAnswer,
     devicesMoveReachNone,
     devicesMoveReachNotHere,
@@ -187306,6 +187337,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "devicesMoveReachAt": ["address", "why"],
     "devicesMoveReachFailed": ["computer"],
     "devicesMoveReachInUse": ["computer"],
+    "devicesMoveReachLocalNetwork": ["computer"],
     "devicesMoveReachNoAnswer": [],
     "devicesMoveReachNone": ["computer"],
     "devicesMoveReachNotHere": ["computer"],

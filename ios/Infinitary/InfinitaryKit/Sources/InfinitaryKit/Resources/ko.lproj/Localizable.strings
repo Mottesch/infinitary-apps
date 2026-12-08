@@ -1422,6 +1422,7 @@
 "devicesMoveReachAt" = "%1$@: %2$@.";
 "devicesMoveReachFailed" = "%1$@이(가) 그곳에서 연결을 기다릴 수 없음";
 "devicesMoveReachInUse" = "다른 프로그램이 그 포트를 쓰고 있어 %1$@이(가) 그곳에서 연결을 기다릴 수 없음";
+"devicesMoveReachLocalNetwork" = "macOS가 이 Mac에서 Infinitary의 로컬 네트워크 사용을 허용하지 않아서 그곳의 %1$@에 연결하지 못했어요. 시스템 설정 › 개인정보 보호 및 보안 › 로컬 네트워크에서 허용한 다음 다시 시도하세요.";
 "devicesMoveReachNoAnswer" = "시간 안에 응답이 없음";
 "devicesMoveReachNone" = "%1$@이(가) 기기에 알려 줄 주소 중 어디에서도 응답하지 않아, 기기가 그곳의 일등항해사에 연결할 수 없어요. 응답하는 주소가 생길 때까지 일등항해사는 여기에 남아요.";
 "devicesMoveReachNotHere" = "이 주소가 지금 %1$@의 주소가 아니라서 그곳에서 연결을 기다릴 수 없음";
