@@ -36,7 +36,9 @@ A Mac profile is read as a file with `plutil -convert json`, never through the p
 A profile value of a type JSON cannot hold, such as a date or data, makes that profile unreadable.
 The registry is read with Windows' own `reg.exe` in `C:\Windows\System32` in its 64-bit view; only on a PC with Windows installed elsewhere is it found through `SystemRoot`.
 `reg` answers a missing key and a refused one with the same exit code, in the system's language, so it first lists the key's parent `SOFTWARE\Policies`: a hive whose Policies does not list the key has no source, at the cost of one `reg` a hive on a PC with no policy.
-Where `reg` cannot list Policies or read a listed key - an organization can block registry tools, `reg` among them, for every account - Windows PowerShell from `C:\Windows\System32` reads the key through .NET's registry instead, which that block leaves open; a key neither can read is unreadable.
+Where `reg` cannot list Policies or read a listed key - an organization can block registry tools, `reg` among them, for every account - Windows PowerShell from `C:\Windows\System32` reads every hive `reg` could not answer, in one start, through its registry provider's cmdlets, which that block leaves open; a key neither can read is unreadable.
+The script calls only cmdlets and type checks, so it runs in Constrained Language Mode, where AppLocker or WDAC script rules put PowerShell, and it starts without the .NET profiler variables and with its module path pinned to Windows' own modules folder, since a standard user can set either.
+Once `reg` has refused, later reads go to PowerShell alone.
 Every program runs with the environment `hostEnv()` gives, and every source is read side by side.
 
 On Windows, `C:\ProgramData\Infinitary` is always read; when `ProgramData` names another folder, that folder's `Infinitary` is read beside it, so a changed environment can only add a source.
@@ -77,4 +79,4 @@ The window reads the policy over `inf:policy:get` and follows the `inf:policy` p
 
 An unpackaged run with `INFINITARY_MANAGED_POLICY_DIR` set reads every source from that folder instead of the system's places: its `Managed Preferences/` folder stands in for the Mac profiles, and the folder itself holds `managed-policy.json` and `managed-policy.d/` (`src/core/standIns.ts`).
 A packaged app never reads it.
-Every journey's launch (`tests/e2e/launch.ts`) and every Vitest run (`tests/helpers/vitestGlobalSetup.ts`) set it to a folder no source is in unless the test names its own, so no test reads the computer it runs on.
+Every journey's launch (`tests/e2e/launch.ts`), every Vitest run (`tests/helpers/vitestGlobalSetup.ts`) and every phone test run (`scripts/test-phone.ts`, `scripts/phone-test-home.ts`) set it to a folder no source is in unless the test names its own, so no test reads the computer it runs on.

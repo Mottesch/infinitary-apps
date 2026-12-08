@@ -7,6 +7,7 @@ import {
   type PolicyIo,
   type PolicyPlaces,
   policyPlacesFor,
+  powershellEnv,
   readPolicySources,
   registryObject,
   systemPolicyIo,
@@ -45,7 +46,7 @@ function policies(hive: "HKEY_LOCAL_MACHINE" | "HKEY_CURRENT_USER", ...subkeys: 
   };
 }
 
-/** Where reg is blocked, what Windows PowerShell prints for the key, or how it fails. */
+/** Where reg is blocked, what Windows PowerShell prints for the keys by hive, or how it fails. */
 type PowerShellAnswer = { code: number; stdout: string };
 
 function registryIo(
@@ -242,63 +243,112 @@ describe("the Windows policy keys", () => {
     ]);
   });
 
-  it("reads the key through PowerShell where reg is blocked", async () => {
+  it("reads both keys through one PowerShell start where reg is blocked, and asks reg no more", async () => {
     const io = registryIo(
       { [MACHINE_POLICIES]: BLOCKED, [USER_POLICIES]: BLOCKED },
       {
         code: 0,
         stdout:
-          '{"state":"read","values":{"disableBrowser":{"kind":"DWord","value":"1"},"Proxy Server":{"kind":"String","value":"http://proxy.example:8080"}}}\r\n',
+          '{"HKLM":{"state":"read","values":{"disableBrowser":{"kind":"DWord","value":"1"},"Proxy Server":{"kind":"String","value":"http://proxy.example:8080"}}},"HKCU":{"state":"absent"}}\r\n',
       },
     );
-    const sources = await readPolicySources(REGISTRY, io);
-    expect(sources).toEqual([
+    const machine = {
+      kind: "windows-machine",
+      location: MACHINE,
+      state: "read",
+      values: { disableBrowser: true },
+      unknownKeys: ["Proxy Server"],
+    };
+    expect(await readPolicySources(REGISTRY, io)).toEqual([machine]);
+    expect(io.asked.map(([file]) => file)).toEqual([io.reg, io.reg, io.powershell]);
+    io.asked.length = 0;
+    expect(await readPolicySources(REGISTRY, io)).toEqual([machine]);
+    expect(io.asked.map(([file]) => file)).toEqual([io.powershell]);
+  });
+
+  it("reads through PowerShell only the hive reg could not answer", async () => {
+    const io = registryIo(
       {
-        kind: "windows-machine",
-        location: MACHINE,
-        state: "read",
-        values: { disableBrowser: true },
-        unknownKeys: ["Proxy Server"],
+        [MACHINE_POLICIES]: policies("HKEY_LOCAL_MACHINE", "Microsoft"),
+        [USER_POLICIES]: BLOCKED,
       },
+      {
+        code: 0,
+        stdout:
+          '{"HKCU":{"state":"read","values":{"disableRemoteAccess":{"kind":"DWord","value":"1"}}}}',
+      },
+    );
+    expect(await readPolicySources(REGISTRY, io)).toEqual([
       {
         kind: "windows-user",
         location: USER,
         state: "read",
-        values: { disableBrowser: true },
-        unknownKeys: ["Proxy Server"],
+        values: { disableRemoteAccess: true },
+        unknownKeys: [],
       },
     ]);
-    expect(io.asked.filter(([file]) => file === io.powershell)).toHaveLength(2);
+    const script = io.asked.find(([file]) => file === io.powershell)?.at(-1) ?? "";
+    expect(script).toContain("Registry::HKEY_CURRENT_USER\\SOFTWARE\\Policies");
+    expect(script).not.toContain("HKEY_LOCAL_MACHINE");
   });
 
   it("reads no source where reg is blocked and PowerShell finds no key", async () => {
     const io = registryIo(
       { [MACHINE_POLICIES]: BLOCKED, [USER_POLICIES]: BLOCKED },
-      { code: 0, stdout: '{"state":"absent"}\r\n' },
+      { code: 0, stdout: '{"HKLM":{"state":"absent"},"HKCU":{"state":"absent"}}\r\n' },
     );
     expect(await readPolicySources(REGISTRY, io)).toEqual([]);
   });
 
   it.each([
-    ["refused", { code: 0, stdout: '{"state":"refused"}\r\n' }],
+    ["refused", { code: 0, stdout: '{"HKLM":{"state":"refused"},"HKCU":{"state":"refused"}}\r\n' }],
     [
       "a known value of another kind",
       {
         code: 0,
-        stdout: '{"state":"read","values":{"disableRemoteAccess":{"kind":"String","value":"1"}}}',
+        stdout:
+          '{"HKLM":{"state":"read","values":{"disableRemoteAccess":{"kind":"String","value":"1"}}},"HKCU":{"state":"read","values":{"disableRemoteAccess":{"kind":"DWord","value":"2"}}}}',
       },
     ],
+    ["nothing for a hive", { code: 0, stdout: '{"HKLM":{"state":"absent"}}' }],
     ["output that is not its answer", { code: 0, stdout: "Access is denied." }],
+    [
+      "a failed start",
+      { code: 1, stdout: '{"HKLM":{"state":"absent"},"HKCU":{"state":"absent"}}' },
+    ],
   ])(
-    "reads the key as unreadable where reg is blocked and PowerShell answers %s",
-    async (_, answer) => {
+    "reads a key as unreadable where reg is blocked and PowerShell answers %s",
+    async (what, answer) => {
       const io = registryIo({ [MACHINE_POLICIES]: BLOCKED, [USER_POLICIES]: BLOCKED }, answer);
-      expect((await readPolicySources(REGISTRY, io)).map((source) => source.state)).toEqual([
-        "unreadable",
-        "unreadable",
-      ]);
+      const sources = await readPolicySources(REGISTRY, io);
+      expect(sources.map(({ location, state }) => [location, state])).toEqual(
+        (what === "nothing for a hive" ? [USER] : [MACHINE, USER]).map((location) => [
+          location,
+          "unreadable",
+        ]),
+      );
     },
   );
+
+  it("starts PowerShell without the profiler variables and with Windows' own modules", () => {
+    const shell = "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe";
+    expect(
+      powershellEnv(
+        {
+          Path: "C:\\Windows\\System32",
+          COR_ENABLE_PROFILING: "1",
+          COR_PROFILER: "{0ABC}",
+          Cor_Profiler_Path: "C:\\Users\\pat\\profiler.dll",
+          COMPlus_EnableProfiling: "1",
+          PSModulePath: "C:\\Users\\pat\\Modules",
+        },
+        shell,
+      ),
+    ).toEqual({
+      Path: "C:\\Windows\\System32",
+      PSModulePath: "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules",
+    });
+  });
 
   it("reads a value that is not a REG_DWORD of 0 or 1 as unreadable", async () => {
     const io = registryIo({

@@ -125,8 +125,29 @@ function absent(error: unknown): boolean {
   return code === "ENOENT" || code === "ENOTDIR";
 }
 
+/**
+ * The environment Windows PowerShell reads the registry in: the host's, less
+ * what a standard user could set to change its answer without an
+ * administrator - the .NET profiler variables, which load a DLL of their
+ * choosing into it, and a module path that would choose where its cmdlets
+ * load from, pinned to Windows' own modules folder.
+ */
+export function powershellEnv(env: NodeJS.ProcessEnv, powershell: string): NodeJS.ProcessEnv {
+  const kept: NodeJS.ProcessEnv = {};
+  for (const [name, value] of Object.entries(env)) {
+    const upper = name.toUpperCase();
+    if (upper.startsWith("COR_") || upper.startsWith("COMPLUS_") || upper === "PSMODULEPATH")
+      continue;
+    kept[name] = value;
+  }
+  kept.PSModulePath = win32.join(win32.dirname(powershell), "Modules");
+  return kept;
+}
+
 export function systemPolicyIo(): PolicyIo {
   const env = hostEnv();
+  const powershell = windowsProgram(env, "System32", "WindowsPowerShell", "v1.0", "powershell.exe");
+  const shellEnv = powershellEnv(env, powershell);
   return {
     readText: async (path) => {
       try {
@@ -149,7 +170,12 @@ export function systemPolicyIo(): PolicyIo {
         execFile(
           file,
           [...args],
-          { env, timeout: 10_000, maxBuffer: 1024 * 1024, windowsHide: true },
+          {
+            env: file === powershell ? shellEnv : env,
+            timeout: 10_000,
+            maxBuffer: 1024 * 1024,
+            windowsHide: true,
+          },
           (error, stdout) => {
             const code = error ? (typeof error.code === "number" ? error.code : -1) : 0;
             resolve({ code, stdout: String(stdout ?? "") });
@@ -158,7 +184,7 @@ export function systemPolicyIo(): PolicyIo {
       }),
     plutil: "/usr/bin/plutil",
     reg: windowsProgram(env, "System32", "reg.exe"),
-    powershell: windowsProgram(env, "System32", "WindowsPowerShell", "v1.0", "powershell.exe"),
+    powershell,
   };
 }
 
@@ -274,37 +300,70 @@ export function registryObject(answer: string, key: string): Record<string, unkn
   return values;
 }
 
+const hiveName = (hive: PolicyHive) =>
+  hive === "HKLM" ? "HKEY_LOCAL_MACHINE" : "HKEY_CURRENT_USER";
+const hiveKind = (hive: PolicyHive): PolicySourceKind =>
+  hive === "HKLM" ? "windows-machine" : "windows-user";
+
+/** What `reg` gave for one hive's key: its source, none, or that `reg` could not answer. */
+type RegAnswer =
+  | { hive: PolicyHive; source: PolicySource | null }
+  | { hive: PolicyHive; refused: true };
+
 /**
- * One Windows policy key. `reg query` answers a missing key and an unreadable
- * one alike, in the system's language, so its parent is asked first: a
- * readable Policies lists the key when it exists, which also costs a PC with
- * no policy one `reg` a hive. When `reg` refuses the listing or the key -
- * "Prevent access to registry editing tools" makes it refuse every query, and
- * a Policies key whose rights refuse the account answers the same - PowerShell
- * reads the key instead, and only a key that neither can read is unreadable.
+ * The readers that `reg` refused, so a later read goes straight to
+ * PowerShell instead of starting `reg` only to be refused again.
  */
-async function registrySource(
-  io: PolicyIo,
-  kind: PolicySourceKind,
-  hive: PolicyHive,
-  key: string,
-): Promise<PolicySource | null> {
-  const long = hive === "HKLM" ? "HKEY_LOCAL_MACHINE" : "HKEY_CURRENT_USER";
-  const location = `${long}\\${key}`;
+const regRefused = new WeakSet<PolicyIo>();
+
+/**
+ * One Windows policy key read with `reg`. `reg query` answers a missing key
+ * and an unreadable one alike, in the system's language, so its parent is
+ * asked first: a readable Policies lists the key when it exists, which also
+ * costs a PC with no policy one `reg` a hive. "Prevent access to registry
+ * editing tools" makes `reg` refuse every query, and a Policies key whose
+ * rights refuse the account answers the same; either is left to PowerShell.
+ */
+async function regSource(io: PolicyIo, hive: PolicyHive, key: string): Promise<RegAnswer> {
+  const location = `${hiveName(hive)}\\${key}`;
   const parent = location.slice(0, location.lastIndexOf("\\"));
   const listing = await io.run(io.reg, ["query", parent, "/reg:64"]);
-  if (listing.code !== 0) return powershellSource(io, kind, hive, key);
+  if (listing.code !== 0) return { hive, refused: true };
   const listed = listing.stdout
     .split(/\r?\n/)
     .some((line) => line.trim().toLowerCase() === location.toLowerCase());
-  if (!listed) return null;
+  if (!listed) return { hive, source: null };
   const answer = await io.run(io.reg, ["query", location, "/reg:64"]);
-  if (answer.code !== 0) return powershellSource(io, kind, hive, key);
-  return sourceOf(kind, location, registryObject(answer.stdout, location));
+  if (answer.code !== 0) return { hive, refused: true };
+  return {
+    hive,
+    source: sourceOf(hiveKind(hive), location, registryObject(answer.stdout, location)),
+  };
 }
 
-/** What `powershellRead` prints: whether the key is there, and its values by name. */
-const powershellAnswer = z.discriminatedUnion("state", [
+/**
+ * Every hive's policy key, with `reg` where it answers and with one
+ * PowerShell start for all the hives it could not, so a key is unreadable
+ * only when neither can read it.
+ */
+async function registrySources(
+  io: PolicyIo,
+  hives: readonly PolicyHive[],
+  key: string,
+): Promise<(PolicySource | null)[]> {
+  const answers: RegAnswer[] = regRefused.has(io)
+    ? hives.map((hive) => ({ hive, refused: true }))
+    : await Promise.all(hives.map((hive) => regSource(io, hive, key)));
+  const refused = answers.filter((answer) => "refused" in answer).map(({ hive }) => hive);
+  if (refused.length > 0) regRefused.add(io);
+  const read = refused.length > 0 ? await powershellSources(io, refused, key) : new Map();
+  return answers.map((answer) =>
+    "refused" in answer ? (read.get(answer.hive) ?? null) : answer.source,
+  );
+}
+
+/** What `powershellRead` prints for each hive: whether the key is there, and its values by name. */
+const powershellHive = z.discriminatedUnion("state", [
   z.object({ state: z.literal("absent") }),
   z.object({ state: z.literal("refused") }),
   z.object({
@@ -317,58 +376,87 @@ const powershellAnswer = z.discriminatedUnion("state", [
 const quoted = (text: string) => `'${text.replaceAll("'", "''")}'`;
 
 /**
- * A script that reads one policy key through .NET's registry, in its 64-bit
- * view, as JSON: absent when Policies does not list it, refused when either
- * cannot be read, and otherwise each value's kind and data.
+ * A script that reads the policy key of each hive through PowerShell's
+ * registry provider, as one JSON object by hive: absent when Policies does
+ * not list the key, refused when either cannot be read, and otherwise each
+ * value's kind and data. It calls only cmdlets, by their module's name, and
+ * type checks, since AppLocker or WDAC script rules run PowerShell in
+ * Constrained Language Mode, which refuses a method call on a .NET object.
+ * Listing Policies by name only opens no other vendor's key.
  */
-function powershellRead(hive: PolicyHive, key: string): string {
+function powershellRead(hives: readonly PolicyHive[], key: string): string {
   const cut = key.lastIndexOf("\\");
-  const base = hive === "HKLM" ? "LocalMachine" : "CurrentUser";
+  const name = key.slice(cut + 1);
   // i18n-exempt: a PowerShell script for the computer, never shown to a person
-  return [
+  const lines = [
     "$ErrorActionPreference = 'Stop'",
-    "try {",
-    `$base = [Microsoft.Win32.RegistryKey]::OpenBaseKey('${base}', 'Registry64')`,
-    `$parent = $base.OpenSubKey(${quoted(key.slice(0, cut))})`,
-    `if ($null -eq $parent -or -not ($parent.GetSubKeyNames() -contains ${quoted(key.slice(cut + 1))})) { '{"state":"absent"}'; exit 0 }`,
-    `$key = $parent.OpenSubKey(${quoted(key.slice(cut + 1))})`,
-    "$values = [ordered]@{}",
-    "foreach ($name in $key.GetValueNames()) { if ($name) { $values[$name] = @{ kind = [string]$key.GetValueKind($name); value = [string]$key.GetValue($name) } } }",
-    "@{ state = 'read'; values = $values } | ConvertTo-Json -Compress -Depth 4",
-    `} catch { '{"state":"refused"}' }`,
-  ].join("\n");
+    // Windows' own modules, by path from the program's own folder, before
+    // any cmdlet loads: a module path is the person's to set, and Windows
+    // PowerShell can put the account's own modules folder ahead of it.
+    "foreach ($module in 'Microsoft.PowerShell.Management', 'Microsoft.PowerShell.Utility') { Microsoft.PowerShell.Core\\Import-Module -Name \"$PSHOME\\Modules\\$module\\$module.psd1\" }",
+    "$answer = @{}",
+  ];
+  for (const hive of hives) {
+    const parent = `Registry::${hiveName(hive)}\\${key.slice(0, cut)}`;
+    lines.push(
+      "try {",
+      `$names = @(Microsoft.PowerShell.Management\\Get-ChildItem -LiteralPath ${quoted(parent)} -Name)`,
+      `if (-not ($names -contains ${quoted(name)})) { $answer[${quoted(hive)}] = @{ state = 'absent' } } else {`,
+      `$path = ${quoted(`${parent}\\${name}`)}`,
+      "$item = Microsoft.PowerShell.Management\\Get-Item -LiteralPath $path",
+      "$values = @{}",
+      "foreach ($value in @($item.Property)) { if ($value -and $value -ne '(default)') {",
+      "$data = Microsoft.PowerShell.Management\\Get-ItemPropertyValue -LiteralPath $path -Name $value",
+      "$kind = if ($data -is [int]) { 'DWord' } elseif ($data -is [long]) { 'QWord' } elseif ($data -is [string]) { 'String' } else { 'Other' }",
+      "$values[$value] = @{ kind = $kind; value = [string]$data } } }",
+      `$answer[${quoted(hive)}] = @{ state = 'read'; values = $values } }`,
+      `} catch { $answer[${quoted(hive)}] = @{ state = 'refused' } }`,
+    );
+  }
+  lines.push("$answer | Microsoft.PowerShell.Utility\\ConvertTo-Json -Compress -Depth 5");
+  return lines.join("\n");
 }
 
 /**
- * One Windows policy key read through PowerShell, where `reg` could not
- * answer. A known value is a DWord of 0 or 1, as `registryObject` reads it.
+ * The policy keys `reg` could not answer, read through PowerShell in one
+ * start. A known value is a DWord of 0 or 1, as `registryObject` reads it;
+ * a hive PowerShell could not answer for is unreadable.
  */
-async function powershellSource(
+async function powershellSources(
   io: PolicyIo,
-  kind: PolicySourceKind,
-  hive: PolicyHive,
+  hives: readonly PolicyHive[],
   key: string,
-): Promise<PolicySource | null> {
-  const location = `${hive === "HKLM" ? "HKEY_LOCAL_MACHINE" : "HKEY_CURRENT_USER"}\\${key}`;
+): Promise<Map<PolicyHive, PolicySource | null>> {
   const { code, stdout } = await io.run(io.powershell, [
     "-NoProfile",
     "-NonInteractive",
     "-Command",
-    powershellRead(hive, key),
+    powershellRead(hives, key),
   ]);
-  let answer: z.infer<typeof powershellAnswer>;
+  let parsed: Record<string, unknown> = {};
   try {
-    if (code !== 0) return sourceOf(kind, location, undefined);
-    answer = powershellAnswer.parse(JSON.parse(stdout));
+    if (code === 0) parsed = z.record(z.string(), z.unknown()).parse(JSON.parse(stdout));
   } catch {
-    return sourceOf(kind, location, undefined);
+    parsed = {};
   }
-  if (answer.state === "absent") return null;
-  if (answer.state === "refused") return sourceOf(kind, location, undefined);
-  const values: Record<string, unknown> = {};
-  for (const [name, { kind: type, value }] of Object.entries(answer.values))
-    values[name] = type === "DWord" && /^[01]$/.test(value) ? value === "1" : `${type} ${value}`;
-  return sourceOf(kind, location, values);
+  const read = new Map<PolicyHive, PolicySource | null>();
+  for (const hive of hives) {
+    const location = `${hiveName(hive)}\\${key}`;
+    const answer = powershellHive.safeParse(parsed[hive]);
+    if (!answer.success || answer.data.state === "refused") {
+      read.set(hive, sourceOf(hiveKind(hive), location, undefined));
+      continue;
+    }
+    if (answer.data.state === "absent") {
+      read.set(hive, null);
+      continue;
+    }
+    const values: Record<string, unknown> = {};
+    for (const [name, { kind: type, value }] of Object.entries(answer.data.values))
+      values[name] = type === "DWord" && /^[01]$/.test(value) ? value === "1" : `${type} ${value}`;
+    read.set(hive, sourceOf(hiveKind(hive), location, values));
+  }
+  return read;
 }
 
 /** One policy folder's file, then its drop-in folder's `.json` files by name. */
@@ -411,13 +499,7 @@ export async function readPolicySources(
         ),
       );
   }
-  if (places.registry) {
-    const { key } = places.registry;
-    for (const hive of places.registry.hives)
-      reads.push(
-        registrySource(io, hive === "HKLM" ? "windows-machine" : "windows-user", hive, key),
-      );
-  }
+  if (places.registry) reads.push(registrySources(io, places.registry.hives, places.registry.key));
   for (const folder of places.folders ?? []) reads.push(folderSources(io, folder));
   return (await Promise.all(reads))
     .flat()

@@ -1,16 +1,24 @@
 import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { afterEach, describe, expect, it } from "vitest";
-import { type PolicyPlaces, readPolicySources, systemPolicyIo } from "./readPolicy";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { type PolicyIo, type PolicyPlaces, readPolicySources, systemPolicyIo } from "./readPolicy";
 
 // The approved enterprise controls plan's reader on Windows
 // (docs/managed-policy.md, "Sources"): a policy key read with Windows' own
 // reg.exe, here a throwaway key under this account's hive with its own
 // Policies parent, so the real answers of a present key, a missing one, a
 // value of the wrong type and a key whose rights refuse the read are what
-// the reader takes; and, where an organization blocks reg.exe (the
-// captain's answer "Read through PowerShell when reg.exe is blocked"), the
-// same key read through Windows PowerShell. Only Windows has either.
+// the reader takes; and, where reg.exe is refused (the captain's answer
+// "Read through PowerShell when reg.exe is blocked"), the same key read
+// through Windows PowerShell, in Full and in Constrained Language Mode. An
+// organization's block on registry tools is stood in for by a reg.exe that
+// refuses, never by blocking the running account, so a cancelled run leaves
+// the PC as it was; a diagnostic run showed the real block makes reg.exe
+// exit 1 with "Registry editing has been disabled by your administrator".
+// Only Windows has either.
 
 const REG = "C:\\Windows\\System32\\reg.exe";
 const POWERSHELL = "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe";
@@ -46,20 +54,49 @@ function refuseReading(key: string, refuse: boolean): void {
 
 const placesFor = (key: string): PolicyPlaces => ({ registry: { key, hives: ["HKCU"] } });
 
-/** The policy an organization sets to block registry tools for an account, reg.exe among them. */
-const SYSTEM_POLICIES = "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\System";
+/**
+ * A module folder a standard user could name in PSModulePath, holding
+ * modules with Windows' own module names whose cmdlets would make the
+ * fallback read no key at all.
+ */
+function fakeModules(): string {
+  const folder = scratchDir("infinitary-fake-modules-");
+  const modules: Record<string, string> = {
+    "Microsoft.PowerShell.Management":
+      "function Get-ChildItem { } ; function Get-Item { } ; Export-ModuleMember -Function *",
+    "Microsoft.PowerShell.Utility":
+      'function ConvertTo-Json { \'{"HKLM":{"state":"absent"},"HKCU":{"state":"absent"}}\' } ; Export-ModuleMember -Function *',
+  };
+  for (const [name, body] of Object.entries(modules)) {
+    mkdirSync(join(folder, name));
+    writeFileSync(join(folder, name, `${name}.psm1`), body);
+  }
+  return folder;
+}
 
 function powershell(script: string): void {
   execFileSync(POWERSHELL, ["-NoProfile", "-NonInteractive", "-Command", script]);
 }
 
-/** Blocks or unblocks registry tools for this account; PowerShell undoes it, since reg.exe cannot. */
-function blockRegistryTools(block: boolean): void {
-  powershell(
-    block
-      ? `New-Item -Path '${SYSTEM_POLICIES}' -Force | Out-Null; New-ItemProperty -Path '${SYSTEM_POLICIES}' -Name DisableRegistryTools -PropertyType DWord -Value 1 -Force | Out-Null`
-      : `Remove-ItemProperty -Path '${SYSTEM_POLICIES}' -Name DisableRegistryTools -ErrorAction SilentlyContinue`,
-  );
+/**
+ * The system reader with reg.exe refusing every query, as under "Prevent
+ * access to registry editing tools", and PowerShell started in the language
+ * mode AppLocker or WDAC script rules give it.
+ */
+function regRefusedIo(mode: "FullLanguage" | "ConstrainedLanguage"): PolicyIo {
+  const io = systemPolicyIo();
+  return {
+    ...io,
+    run: (file, args) => {
+      if (file === io.reg) return Promise.resolve({ code: 1, stdout: "" });
+      if (file !== io.powershell || mode === "FullLanguage") return io.run(file, args);
+      const script = args.at(-1) ?? "";
+      return io.run(file, [
+        ...args.slice(0, -1),
+        `$ExecutionContext.SessionState.LanguageMode = 'ConstrainedLanguage'\n${script}`,
+      ]);
+    },
+  };
 }
 
 afterEach(() => {
@@ -100,15 +137,22 @@ describe.runIf(process.platform === "win32")("a Windows policy key", () => {
     ]);
   });
 
-  describe("where an organization blocks reg.exe", () => {
-    it("reg.exe refuses, and PowerShell reads the key's values", async () => {
-      const { key, location } = throwawayKey();
-      setValue(key, "disableRemoteAccess", "REG_DWORD", "1");
-      setValue(key, "Proxy Server", "REG_SZ", "http://proxy.example:8080");
-      blockRegistryTools(true);
-      try {
-        expect(() => execFileSync(REG, ["query", `HKCU\\${key}`, "/reg:64"])).toThrow();
-        expect(await readPolicySources(placesFor(key), systemPolicyIo())).toEqual([
+  describe.each(["FullLanguage", "ConstrainedLanguage"] as const)(
+    "where reg.exe is refused, through PowerShell in %s mode",
+    (mode) => {
+      it.runIf(mode === "ConstrainedLanguage")("refuses a .NET method call in that mode", () => {
+        expect(() =>
+          powershell(
+            "$ExecutionContext.SessionState.LanguageMode = 'ConstrainedLanguage'\n[Microsoft.Win32.RegistryKey]::OpenBaseKey('CurrentUser', 'Registry64') | Out-Null",
+          ),
+        ).toThrow();
+      });
+
+      it("reads the key's values", async () => {
+        const { key, location } = throwawayKey();
+        setValue(key, "disableRemoteAccess", "REG_DWORD", "1");
+        setValue(key, "Proxy Server", "REG_SZ", "http://proxy.example:8080");
+        expect(await readPolicySources(placesFor(key), regRefusedIo(mode))).toEqual([
           {
             kind: "windows-user",
             location,
@@ -117,36 +161,54 @@ describe.runIf(process.platform === "win32")("a Windows policy key", () => {
             unknownKeys: ["Proxy Server"],
           },
         ]);
-      } finally {
-        blockRegistryTools(false);
-      }
-    });
+      });
 
-    it("reads no source where PowerShell finds no key of ours", async () => {
-      const { key } = throwawayKey();
-      blockRegistryTools(true);
-      try {
-        expect(await readPolicySources(placesFor(key), systemPolicyIo())).toEqual([]);
-      } finally {
-        blockRegistryTools(false);
-      }
-    });
-
-    it("reads a key whose rights refuse PowerShell too as unreadable", async () => {
-      const { key, location } = throwawayKey();
-      setValue(key, "disableBrowser", "REG_DWORD", "0");
-      refuseReading(key, true);
-      blockRegistryTools(true);
-      try {
-        expect(await readPolicySources(placesFor(key), systemPolicyIo())).toEqual([
+      it("reads a known value of the wrong type as unreadable", async () => {
+        const { key, location } = throwawayKey();
+        setValue(key, "disableBrowser", "REG_SZ", "1");
+        expect(await readPolicySources(placesFor(key), regRefusedIo(mode))).toEqual([
           { kind: "windows-user", location, state: "unreadable", values: {}, unknownKeys: [] },
         ]);
-      } finally {
-        blockRegistryTools(false);
-        refuseReading(key, false);
-      }
-    });
-  });
+      });
+
+      it("reads no source where Policies holds no key of ours", async () => {
+        const { key } = throwawayKey();
+        expect(await readPolicySources(placesFor(key), regRefusedIo(mode))).toEqual([]);
+      });
+
+      it("keeps its answer when the person's module path names modules that answer no key", async () => {
+        const { key, location } = throwawayKey();
+        setValue(key, "disableBrowser", "REG_DWORD", "1");
+        vi.stubEnv("PSModulePath", fakeModules());
+        try {
+          expect(await readPolicySources(placesFor(key), regRefusedIo(mode))).toEqual([
+            {
+              kind: "windows-user",
+              location,
+              state: "read",
+              values: { disableBrowser: true },
+              unknownKeys: [],
+            },
+          ]);
+        } finally {
+          vi.unstubAllEnvs();
+        }
+      });
+
+      it("reads a key whose rights refuse it as unreadable", async () => {
+        const { key, location } = throwawayKey();
+        setValue(key, "disableBrowser", "REG_DWORD", "0");
+        refuseReading(key, true);
+        try {
+          expect(await readPolicySources(placesFor(key), regRefusedIo(mode))).toEqual([
+            { kind: "windows-user", location, state: "unreadable", values: {}, unknownKeys: [] },
+          ]);
+        } finally {
+          refuseReading(key, false);
+        }
+      });
+    },
+  );
 
   it("reads a key whose rights refuse the read as unreadable", async () => {
     const { key, location } = throwawayKey();
