@@ -723,6 +723,7 @@ describe("the Secrets command on a computer that runs work", () => {
       .map((line) => (JSON.parse(line) as { channel: string }).channel);
     expect(calls).toEqual(["inf:work:secrets", "inf:work:secrets"]);
 
+    await at.stopComputer();
     expect(filesHolding(at.dataDir, value)).toEqual([]);
     expect(custody.slots.size).toBeGreaterThan(0);
     for (const bytes of custody.slots.values()) expect(filesHolding(at.dataDir, bytes)).toEqual([]);
@@ -833,6 +834,7 @@ describe("asking to keep a secret from a computer that runs work", () => {
         },
       },
     ]);
+    await at.stopComputer();
     expect(filesHolding(at.dataDir, value)).toEqual([]);
   });
 
@@ -976,6 +978,7 @@ describe("bringing secrets from a tool on a computer that runs work", () => {
     await brings.bringInto({ pass: offer.pass, picked: [offer.rows[0]?.id ?? ""] });
     await expect.poll(() => heard.at(-1)?.ended.state).toBe("kept");
     expect((await owner.metadata()).map((secret) => secret.label)).toEqual(["DEPLOY_TOKEN"]);
+    await at.stopComputer();
     expect(filesHolding(at.dataDir, VALUE)).toEqual([]);
     expect(filesHolding(at.dataDir, Buffer.from(VALUE).toString("base64"))).toEqual([]);
   });
@@ -1126,6 +1129,7 @@ describe("Google content on a computer that runs work", () => {
     expect(next).toContain(NOTE);
     expect(next).not.toContain(LENA.subject);
     await expect.poll(() => sameFiles(here, there)).toEqual({ missing: [], differing: [] });
+    await at.stopComputer();
     expect(filesHolding(at.dataDir, LENA.subject)).toEqual([]);
   });
 
