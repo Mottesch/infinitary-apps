@@ -19482,6 +19482,21 @@ ${events}` : prompt;
     strictObject({ ok: literal(true) }),
     strictObject({ ok: literal(false), refused: abilityRefusalSchema })
   ]);
+  const hostLabel = "[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?";
+  const HOST_NAME = new RegExp(`^(?=.{1,253}$)${hostLabel}(?:\\.${hostLabel})*$`, "i");
+  const IPV6 = /^[0-9a-f:.]{2,45}$/i;
+  const dialAddressSchema = string().refine((text) => splitDialAddress(text) !== null, {
+    message: "Expected host:port"
+  });
+  function splitDialAddress(text) {
+    const match = /^(?:\[([^\]]+)\]|([^:[\]]+)):(\d{1,5})$/.exec(text);
+    if (!match) return null;
+    const [, v6, name, portText] = match;
+    const port = Number(portText);
+    if (!Number.isInteger(port) || port < 1 || port > 65535) return null;
+    if (v6 !== void 0) return IPV6.test(v6) && v6.includes(":") ? { host: v6, port } : null;
+    return name !== void 0 && HOST_NAME.test(name) ? { host: name, port } : null;
+  }
   const updateChannelSchema = _enum(["stable", "alpha"]);
   const updateWorkSchema = object({
     state: _enum(["saving", "resuming"]),
@@ -19603,21 +19618,6 @@ ${events}` : prompt;
   const KEY_TEXT_PATTERN = /^[A-Za-z0-9_-]{43}$/;
   const keyTextSchema = string().regex(KEY_TEXT_PATTERN);
   const deviceNameSchema = string().trim().min(1).max(64).regex(/^[^\p{Cc}\p{Cf}\p{Zl}\p{Zp}]+$/u);
-  const hostLabel = "[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?";
-  const HOST_NAME = new RegExp(`^(?=.{1,253}$)${hostLabel}(?:\\.${hostLabel})*$`, "i");
-  const IPV6 = /^[0-9a-f:.]{2,45}$/i;
-  const dialAddressSchema = string().refine((text) => splitDialAddress(text) !== null, {
-    message: "Expected host:port"
-  });
-  function splitDialAddress(text) {
-    const match = /^(?:\[([^\]]+)\]|([^:[\]]+)):(\d{1,5})$/.exec(text);
-    if (!match) return null;
-    const [, v6, name, portText] = match;
-    const port = Number(portText);
-    if (!Number.isInteger(port) || port < 1 || port > 65535) return null;
-    if (v6 !== void 0) return IPV6.test(v6) && v6.includes(":") ? { host: v6, port } : null;
-    return name !== void 0 && HOST_NAME.test(name) ? { host: name, port } : null;
-  }
   const homeViaSchema = literal("ssh");
   const PAIRING_LINK_ALSO_MAX = 8;
   const ADDED_ADDRESSES_MAX = 2;

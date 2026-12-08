@@ -18,6 +18,7 @@ export class PairingPackageUpdate {
       this.addresses = packageUpdateAddressesSchema.parse(JSON.parse(readFileSync(path, "utf8")));
     } catch {
       this.addresses = null;
+      // i18n-exempt: a diagnostic written only to the pairing log.
       this.problem("The saved Ubuntu update addresses cannot be read.");
     }
   }
@@ -43,6 +44,7 @@ export class PairingPackageUpdate {
       this.addresses = next;
       return true;
     } catch {
+      // i18n-exempt: a diagnostic written only to the pairing log.
       this.problem(`The Ubuntu update address could not be ${action}.`);
       return false;
     }

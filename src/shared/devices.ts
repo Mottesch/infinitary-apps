@@ -9,11 +9,14 @@ import {
   kindHasWork,
 } from "./deviceAbilities";
 import { COMPUTER, HERE, isPhoneSystem } from "./deviceNames";
+import { dialAddressSchema, splitDialAddress } from "./dialAddress";
 import { inLanguage } from "./i18n/current.ts";
 import { SOURCE_LANGUAGE } from "./i18n/languages.ts";
 import * as m from "./i18n/messages.generated.ts";
 import { updateLetGoSchema, updateWorkSchema } from "./update";
 import { deviceWorkSetupSchema } from "./workSetup";
+
+export { dialAddressSchema, splitDialAddress, typedDialAddress } from "./dialAddress";
 
 /**
  * Devices and pairing (docs/devices.md): what a device is, the link that
@@ -195,29 +198,6 @@ export const deviceNameSchema = z
   .max(64)
   .regex(/^[^\p{Cc}\p{Cf}\p{Zl}\p{Zp}]+$/u);
 
-const hostLabel = "[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?";
-const HOST_NAME = new RegExp(`^(?=.{1,253}$)${hostLabel}(?:\\.${hostLabel})*$`, "i");
-const IPV6 = /^[0-9a-f:.]{2,45}$/i;
-
-/**
- * Where a device dials, as `host:port`: an IPv4 address, a bracketed IPv6
- * address, or a name the device resolves. It is what a link advertises,
- * which is separate from where the connection listens.
- */
-export const dialAddressSchema = z.string().refine((text) => splitDialAddress(text) !== null, {
-  message: "Expected host:port",
-});
-
-export function splitDialAddress(text: string): { host: string; port: number } | null {
-  const match = /^(?:\[([^\]]+)\]|([^:[\]]+)):(\d{1,5})$/.exec(text);
-  if (!match) return null;
-  const [, v6, name, portText] = match;
-  const port = Number(portText);
-  if (!Number.isInteger(port) || port < 1 || port > 65_535) return null;
-  if (v6 !== undefined) return IPV6.test(v6) && v6.includes(":") ? { host: v6, port } : null;
-  return name !== undefined && HOST_NAME.test(name) ? { host: name, port } : null;
-}
-
 /**
  * How a device reaches its home (docs/devices.md, "Through the home's SSH"):
  * `ssh` when it reaches the home only through the private socket the home's
@@ -262,21 +242,6 @@ export function linkDialingFirst(text: string, host: string | null): string {
     .filter((each) => each !== at)
     .slice(0, PAIRING_LINK_ALSO_MAX);
   return buildPairingLink({ ...link, at, also });
-}
-
-/**
- * The address a person typed to reach their first mate at another address
- * (docs/view.md, "Out of reach: another address"), as a dial address: `host`
- * alone takes `port`, `host:port` and a bracketed IPv6 `[host]:port` stand
- * as typed, and a bare IPv6 address takes `port` in brackets. Null for text
- * that names no dial address.
- */
-export function typedDialAddress(text: string, port: number): string | null {
-  const typed = text.trim();
-  if (typed.length === 0 || typed.length > 260) return null;
-  if (splitDialAddress(typed)) return typed;
-  const bare = typed.includes(":") ? `[${typed}]:${port}` : `${typed}:${port}`;
-  return splitDialAddress(bare) ? bare : null;
 }
 
 /** Whether a link names a private-network address besides the first, so the confirm question says so. */
