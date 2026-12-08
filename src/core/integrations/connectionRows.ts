@@ -77,6 +77,16 @@ export function reconcileRows(store: IntegrationSettingsStore, rows: ConnectionR
       }
     }
   store.pruneGrants(all, valid, () => store.writeApprovals(valid));
+
+  // A removed or replaced connection's Asks you choices go with it: a new one starts over.
+  const chosen = store.chosenAsks();
+  if (chosen === undefined) return;
+  const kept: Record<string, string[]> = {};
+  for (const row of rows) {
+    const names = chosen[row.ref];
+    if (names?.length) kept[row.ref] = names;
+  }
+  store.pruneGrants(chosen, kept, () => store.writeChosenAsks(kept));
 }
 
 export function commandRevision(row: ConnectionRow): string {

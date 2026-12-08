@@ -47428,6 +47428,11 @@
                   "required": [
                     "kept"
                   ]
+                },
+                "asker": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
                 }
               },
               "required": [
@@ -48110,6 +48115,11 @@
                   "required": [
                     "kept"
                   ]
+                },
+                "asker": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
                 }
               },
               "required": [
@@ -48750,6 +48760,11 @@
                   "required": [
                     "kept"
                   ]
+                },
+                "asker": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
                 }
               },
               "required": [
@@ -49725,6 +49740,11 @@
                   "required": [
                     "kept"
                   ]
+                },
+                "asker": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
                 }
               },
               "required": [
@@ -50353,6 +50373,11 @@
                   "required": [
                     "kept"
                   ]
+                },
+                "asker": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
                 }
               },
               "required": [
@@ -50997,6 +51022,11 @@
                   "required": [
                     "kept"
                   ]
+                },
+                "asker": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
                 }
               },
               "required": [
@@ -51639,6 +51669,11 @@
                   "required": [
                     "kept"
                   ]
+                },
+                "asker": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
                 }
               },
               "required": [
@@ -52327,6 +52362,11 @@
                       "required": [
                         "kept"
                       ]
+                    },
+                    "asker": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
                     }
                   },
                   "required": [
@@ -52961,6 +53001,11 @@
                   "required": [
                     "kept"
                   ]
+                },
+                "asker": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
                 }
               },
               "required": [
@@ -53598,6 +53643,11 @@
                   "required": [
                     "kept"
                   ]
+                },
+                "asker": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
                 }
               },
               "required": [
@@ -54255,6 +54305,11 @@
                       "required": [
                         "kept"
                       ]
+                    },
+                    "asker": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
                     }
                   },
                   "required": [
@@ -54948,6 +55003,11 @@
                   "required": [
                     "kept"
                   ]
+                },
+                "asker": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
                 }
               },
               "required": [
@@ -55569,6 +55629,11 @@
                   "required": [
                     "kept"
                   ]
+                },
+                "asker": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
                 }
               },
               "required": [
@@ -151972,6 +152037,11 @@
                   "required": [
                     "kept"
                   ]
+                },
+                "asker": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
                 }
               },
               "required": [

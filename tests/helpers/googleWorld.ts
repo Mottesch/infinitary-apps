@@ -56,6 +56,8 @@ export type GoogleWorld = {
   seat: { undeletable: boolean };
   /** The first mate's held asks, as the host keeps them for its own card. */
   firstmateAsks: IntegrationAsk[];
+  /** Tasks the host runs as unsafe data readers (docs/agents-reach.md, "An unsafe data reader"). */
+  readers: Set<string>;
 };
 
 /**
@@ -121,6 +123,7 @@ export async function googleWorld(
   const seat = { undeletable: false };
   // The first mate's asks the host would put on its own row and card.
   const firstmateAsks: IntegrationAsk[] = [];
+  const readers = new Set<string>();
   const binding = googleIntegration({
     root: dir,
     keys: keys.keys,
@@ -166,6 +169,7 @@ export async function googleWorld(
         : []),
     ],
     store: new IntegrationSettingsStore(dir),
+    readers: { is: (taskId) => readers.has(taskId), holds: () => undefined },
     asks: {
       keep: (taskId, ask) => tasks.delivery.keepWriteAsk(taskId, ask),
       keepForFirstmate: (ask) => {
@@ -212,6 +216,7 @@ export async function googleWorld(
     setup,
     seat,
     firstmateAsks,
+    readers,
   };
 }
 
