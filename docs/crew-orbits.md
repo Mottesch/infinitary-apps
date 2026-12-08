@@ -88,6 +88,7 @@ The scene's reach grows to the galaxy's rim, so the window fit and the clusters'
 Hover targets follow the drawn size, and the model-name rule is unchanged, since names never show past eight crew.
 Reduced motion paints one settled frame: the galaxy whole past 48, the orbits at 48 or fewer, with no glide, shimmer or twinkle.
 An unreachable computer's cluster keeps its dust, dimmed, as it keeps its crew.
+The near crew canvas publishes the formations that have come all the way into the galaxy as `data-large-fleet`, their computer ids sorted and space-separated (`home` for the home stage), compare-before-write; `tests/e2e/large-fleet.spec.ts` reads it as home crosses 48 to 49 and back beside two clusters of 49 and 48.
 
 On iPhone and iPad the scene draws the same galaxy (`PhoneLargeFleet.swift`): `scripts/generate-phone-scene.ts` carries `LARGE_FLEET` to the phone, and `PhoneLargeFleetTests` and `PhoneOrbitSeatsTests` read back the desktop's arm, dust, glyph sizes, switch and seats past 48, and that a waiter's circle shrinks with its arm's glyphs.
 
@@ -358,7 +359,8 @@ The light is the last thing the orbit's frame passes through before it is painte
 ## Verification
 
 - `orbitalPlanes.test.ts`: the staged two orbits' geometry and signed rates from the captain's settings, measured travel of rendered frames, the first orbit's growth a notch per arrival, its widening on the springs, depth/radius/bounds, the second orbit's opening at 25 and packing through 96, outward refills, the inner orbit's shrinking and closing, churn, stable survivors, packets/cues and reduced motion.
-- `largeFleet.test.ts`: the switch at 48 and 49, crew evenly along one spiral with the arms half a turn apart, the turn, the glyph sizes at home and in a cluster, every crewmate of 144 within reach of the pointer, the glide waiting for the 49th to land and playing again on the next crossing, the way back with no light, reduced motion, and each formation switching on its own count.
+- `largeFleet.test.ts`: the switch at 48 and 49, crew evenly along one spiral with the arms half a turn apart, the turn, the glyph sizes at home and in a cluster, every crewmate of 144 within reach of the pointer, the glide waiting for the 49th to land and playing again on the next crossing, the way back with no light, a crewmate moving orbit inside the galaxy gliding at an even pace, reduced motion, each formation switching on its own count, the arrows, circles and program rings staying round their crew, and the circles and rings shrinking with the arm's glyphs.
+- `tests/e2e/large-fleet.spec.ts`: in the hermetic app, each formation takes the galaxy on its own count as home crosses 48 to 49 and back beside two other computers' clusters, read off `data-large-fleet`.
 - `tests/browser/crew-planes.test.tsx`: 48 idle crew seeded through the core's own task store, booted by a real core, at the smallest window: all on the stage, the crowded orbit inside the window and clear of the prompt as the crew are placed and once the planes have opened out, and a crewmate's summary still opens whole in the window.
   It reads the board the window's first read brings, with no push after it, so it fails if that read is dropped (INF-2526).
 - The `orbit`, `crewSignal`, painter/cue and crew ring browser tests exercise the unchanged lifecycle, commissioning, solids, posture and review cues.
