@@ -235,7 +235,12 @@ export function startHomeQuota(options: {
     const spendFor = (period: BudgetPeriod) => {
       let rows = spend.get(period);
       if (!rows) {
-        rows = usage.spendBetween(budgetPeriod(period, now).start, now);
+        // A month budget's period starts where `monthlySpend`'s month does, so
+        // it takes that read, which adds only the records written since the last.
+        rows =
+          period === "month"
+            ? usage.monthlySpend(now)
+            : usage.spendBetween(budgetPeriod(period, now).start, now);
         spend.set(period, rows);
       }
       return rows;

@@ -128,6 +128,28 @@ describe("a spending budget on a custom connection", () => {
     expect(run.vault.cutOff(run.account.id)).toBeUndefined();
   });
 
+  // A month's whole read can stall the window (docs/usage.md, "A pay-per-use
+  // account's month"), so a month budget adds to the month line's folded read.
+  it("reads a month budget from the month line's folded read, adding each refresh's new replies", async () => {
+    const run = await home();
+    const wholePeriod = vi.spyOn(UsageStore.prototype, "spendBetween");
+    try {
+      await run.homeQuota.setBudget(run.account.id, { usd: 10, period: "month" });
+      run.reply(2);
+      await run.homeQuota.quota.refresh("demand");
+      expect(run.row()?.budget).toEqual({ usd: 10, period: "month", spent: 2, partial: false });
+      run.reply(3);
+      await run.homeQuota.quota.refresh("demand");
+      expect(run.row()?.budget).toEqual({ usd: 10, period: "month", spent: 5, partial: false });
+      expect(run.row()?.windows).toMatchObject([
+        { percentRemaining: 50, resetsAtMs: budgetPeriod("month", Date.now()).end },
+      ]);
+      expect(wholePeriod).not.toHaveBeenCalled();
+    } finally {
+      wholePeriod.mockRestore();
+    }
+  });
+
   it("reads no allowance from replies with no price, so the model stays out of the catalog", async () => {
     const run = await home();
     await run.homeQuota.setBudget(run.account.id, { usd: 10, period: "month" });
