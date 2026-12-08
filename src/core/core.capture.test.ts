@@ -292,6 +292,9 @@ describe("capture: every captain ask lands in a task", () => {
           let pushed: TaskBoard | null = before;
           for (const push of pushes) {
             if (!pushed) break;
+            // A push already queued before the board read can land after it;
+            // a client keeps the newer board it holds, as this fold does.
+            if ((push.payload as { seq: number }).seq <= pushed.seq) continue;
             pushed =
               push.channel === "inf:tasks"
                 ? (push.payload as TaskBoard)
