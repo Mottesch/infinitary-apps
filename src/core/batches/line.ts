@@ -1315,13 +1315,12 @@ export function standingRebuild(
 export function rebuildVersions(record: BatchRecord, taskId: string): string[] {
   const told = record.rebuilds?.find((entry) => entry.taskId === taskId);
   const open = record.open?.members.length && !record.open.hold ? record.open.head : undefined;
-  return [
-    ...new Set(
-      [told?.on, ...(told?.earlier ?? []).map((entry) => entry.on), open].filter(
-        (version) => version !== undefined,
-      ),
-    ),
-  ];
+  // A tell with no carried changes is an instruction to update from the default branch.
+  const versions = (told ? [told, ...(told.earlier ?? [])] : [])
+    .filter((entry) => entry.members.length > 0)
+    .map((entry) => entry.on);
+  if (open) versions.push(open);
+  return [...new Set(versions)];
 }
 
 /**
