@@ -1419,6 +1419,7 @@ export async function createServices(
     (deviceId, accountId) => claudeCards.signInEnded(accountKey(deviceId, accountId)),
   );
   firstmate.pokeInbox();
+  firstmate.readSourceFacts();
   // Models a read brought in or took away, seeded and said once each (modelNews.ts).
   const reconcileActivation = () =>
     reconcileModelNews({
