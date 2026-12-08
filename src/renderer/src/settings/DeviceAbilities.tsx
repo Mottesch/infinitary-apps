@@ -3,7 +3,13 @@ import type {
   AbilityFixed,
   DeviceAbility,
 } from "@shared/deviceAbilities";
-import { type DeviceView, deviceLabel, namesInWords, userDisplayName } from "@shared/devices";
+import {
+  approvesSecretUses,
+  type DeviceView,
+  deviceLabel,
+  namesInWords,
+  userDisplayName,
+} from "@shared/devices";
 import * as m from "@shared/i18n/messages.generated";
 import { useEffect, useRef, useState } from "react";
 import { useShellStore } from "../app/store";
@@ -154,7 +160,7 @@ export function DeviceAbilities({
     }
     return [
       m.settingsDevicesControlOffAsk({ device: label }),
-      ...(device?.system === "macos" ? [m.settingsDevicesControlOffSecrets()] : []),
+      ...(device && approvesSecretUses(device) ? [m.settingsDevicesControlOffSecrets()] : []),
       ...(device && device.id === ownEntry ? [m.settingsDevicesControlOffHere()] : []),
     ];
   };

@@ -86,8 +86,8 @@ export type ProtectedSecretsOptions = {
   workingCopy?: (task: string) => WorkingCopy | undefined;
   /**
    * Whether the paired device an enrolled key came from may still approve
-   * (`approvesSecretUses`): a Mac whose Can control your first mate is off
-   * keeps its key but its window is refused, so it is never named as where
+   * (`approvesSecretUses`): a computer whose Can control your first mate is
+   * off keeps its key but its window is refused, so it is never named as where
    * to allow (docs/secrets.md, "Saved decisions"). Absent, every key counts.
    */
   approves?: (paired: string) => boolean;
