@@ -51,6 +51,16 @@ export function refuseControl<C extends Pick<Client, "changes">>(
 }
 
 /**
+ * The frame a welcomed connection hears ahead of its close, or none: a
+ * removed device that said it reads `unpaired`, and a window whose control
+ * went off.
+ */
+export function noticeFor(code: number, readsRemoval: boolean): "unpaired" | "control-off" | null {
+  if (code === CONNECTION_CLOSE.unpaired) return readsRemoval ? "unpaired" : null;
+  return code === CONNECTION_CLOSE.controlOff ? "control-off" : null;
+}
+
+/**
  * After the list changed: cuts each connection of a computer no longer on it
  * as `unpaired`, and refuses each window whose Can control your first mate
  * went off. The local door is the captain's own and is never cut.
@@ -75,15 +85,17 @@ export function ownAbilities(
 }
 
 /**
- * Its switches for a work's welcome, kept as told, or nothing for a work
- * whose hello does not list `device-abilities`.
+ * Its switches for a paired computer's work welcome, kept as told, or
+ * nothing for a window, the local door, or a work whose hello does not list
+ * `device-abilities`.
  */
 export function welcomeAbilities(
-  client: Pick<Client, "toldAbilities" | "device">,
+  client: Pick<Client, "toldAbilities" | "device" | "role" | "local">,
   changes: readonly string[] | undefined,
   devices: Pick<PairedDevices, "controls" | "takesWork">,
 ): { abilities?: OwnAbilities } {
-  if (!listsChange(changes, DEVICE_ABILITIES_CHANGE)) return {};
+  if (client.role !== "work" || client.local || !listsChange(changes, DEVICE_ABILITIES_CHANGE))
+    return {};
   const abilities = ownAbilities(devices, client.device.id);
   client.toldAbilities = JSON.stringify(abilities);
   return { abilities };

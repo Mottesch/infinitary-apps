@@ -694,10 +694,8 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
         return;
       }
       client.role = role;
-      if (controlOff.mayNoLongerControl(client, devices)) {
-        controlOff.refuseControl(client, cut, hello.changes);
-        return;
-      }
+      if (controlOff.mayNoLongerControl(client, devices))
+        return controlOff.refuseControl(client, cut, hello.changes);
       // A replay that would weigh more than what a reload reads first reloads instead.
       const replay = replayFor(role, hello);
       // Phone class comes from the kept pairing record, never a later hello's claim;
@@ -814,9 +812,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
           ...(role === "work" && client.device.onThisMac !== undefined
             ? { onHomeMac: client.device.onThisMac }
             : {}),
-          ...(role === "work" && !client.local
-            ? controlOff.welcomeAbilities(client, hello.changes, devices)
-            : {}),
+          ...controlOff.welcomeAbilities(client, hello.changes, devices),
           // A view from before one rule for every view still waits to hear this
           // before it asks the wider set.
           ...(role === "view" && !viewHas(hello, EVERY_VIEW_ASKS)
@@ -1555,10 +1551,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
   function cut(client: Client, code: number, reason: string) {
     if (client.closing) return;
     client.closing = true;
-    const notice =
-      code === CONNECTION_CLOSE.unpaired
-        ? listsChange(client.changes, REMOVAL_NOTICE_CHANGE) && "unpaired"
-        : code === CONNECTION_CLOSE.controlOff && "control-off";
+    const notice = controlOff.noticeFor(code, listsChange(client.changes, REMOVAL_NOTICE_CHANGE));
     if (notice && client.welcomed && client.ws.readyState === WebSocket.OPEN) {
       // A phone's socket loses a close that arrives while its own send is
       // still going, as a read answering the frame before it, and then hears
