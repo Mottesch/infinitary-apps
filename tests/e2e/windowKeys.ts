@@ -183,15 +183,32 @@ export async function runFromSearch(
   await expect(search.dialog).toHaveCount(0);
 }
 
+/** Playwright's words for a read whose page was replaced before it answered. */
+const PAGE_REPLACED = /Execution context was destroyed/;
+
 /**
  * Puts the window's keys on a preset the way the Preset row does
  * (docs/keyboard.md, "Presets"), keeping each preset's changes, and returns
  * once the window installed it; a window already on it is left alone.
+ *
+ * The app may start its window over while this reads, such as a computer
+ * that hears on opening that it was removed and is its own first mate again
+ * (docs/reset.md, "Computers out of reach"). The keys are kept in the main
+ * process, so a read the new page replaced is made again on that page, which
+ * finds the preset already there when the save landed first.
  */
 export async function pickKeyPreset(page: Page, preset: PresetId): Promise<void> {
-  const { saved } = await page.evaluate(() => window.infinitary.keyboard.keymap());
-  if (saved.preset === preset) return;
-  await page.evaluate((next) => window.infinitary.keyboard.save(next), withPreset(saved, preset));
+  for (;;) {
+    try {
+      const { saved } = await page.evaluate(() => window.infinitary.keyboard.keymap());
+      if (saved.preset === preset) return;
+      await page.evaluate((next) => window.infinitary.keyboard.save(next), withPreset(saved, preset));
+      return;
+    } catch (error) {
+      if (!(error instanceof Error && PAGE_REPLACED.test(error.message))) throw error;
+      await page.waitForLoadState("domcontentloaded");
+    }
+  }
 }
 
 /**
