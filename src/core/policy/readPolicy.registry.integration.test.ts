@@ -16,8 +16,8 @@ import { type PolicyIo, type PolicyPlaces, readPolicySources, systemPolicyIo } f
 // through Windows PowerShell, in Full and in Constrained Language Mode. An
 // organization's block on registry tools is stood in for by a reg.exe that
 // refuses, never by blocking the running account, so a cancelled run leaves
-// the PC as it was; a diagnostic run showed the real block makes reg.exe
-// exit 1 with "Registry editing has been disabled by your administrator".
+// the PC as it was; the real block makes reg.exe exit 1 with "Registry
+// editing has been disabled by your administrator", as the stand-in does.
 // Only Windows has either.
 
 const REG = "C:\\Windows\\System32\\reg.exe";
@@ -32,6 +32,13 @@ function throwawayKey(): { parent: string; key: string; location: string } {
   execFileSync(REG, ["add", `HKCU\\${parent}`, "/f", "/reg:64"]);
   const key = `${parent}\\Infinitary`;
   return { parent, key, location: `HKEY_CURRENT_USER\\${key}` };
+}
+
+/** A throwaway `SOFTWARE\<root>` under this account with no Policies key, and the key that would be in it. */
+function noPoliciesKey(): string {
+  root = `SOFTWARE\\InfinitaryPolicyCheck-${randomUUID()}`;
+  execFileSync(REG, ["add", `HKCU\\${root}`, "/f", "/reg:64"]);
+  return `${root}\\Policies\\Infinitary`;
 }
 
 function setValue(key: string, name: string, type: string, data: string): void {
@@ -126,6 +133,10 @@ describe.runIf(process.platform === "win32")("a Windows policy key", () => {
     expect(await readPolicySources(placesFor(key), systemPolicyIo())).toEqual([]);
   });
 
+  it("reads no source where the hive has no Policies key", async () => {
+    expect(await readPolicySources(placesFor(noPoliciesKey()), systemPolicyIo())).toEqual([]);
+  });
+
   it.each([
     ["a REG_SZ", "REG_SZ", "1"],
     ["a REG_DWORD other than 0 or 1", "REG_DWORD", "2"],
@@ -193,6 +204,10 @@ describe.runIf(process.platform === "win32")("a Windows policy key", () => {
         } finally {
           vi.unstubAllEnvs();
         }
+      });
+
+      it("reads no source where the hive has no Policies key", async () => {
+        expect(await readPolicySources(placesFor(noPoliciesKey()), regRefusedIo(mode))).toEqual([]);
       });
 
       it("reads a key whose rights refuse it as unreadable", async () => {

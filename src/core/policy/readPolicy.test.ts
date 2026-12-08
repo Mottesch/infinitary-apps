@@ -292,6 +292,18 @@ describe("the Windows policy keys", () => {
     expect(script).not.toContain("HKEY_LOCAL_MACHINE");
   });
 
+  it("reads no source for a hive with no Policies key, which reg cannot list", async () => {
+    const io = registryIo(
+      {
+        [MACHINE_POLICIES]: policies("HKEY_LOCAL_MACHINE", "Microsoft"),
+        [USER_POLICIES]: NOT_FOUND,
+      },
+      { code: 0, stdout: '{"HKCU":{"state":"absent"}}' },
+    );
+    expect(await readPolicySources(REGISTRY, io)).toEqual([]);
+    expect(io.asked.map(([file]) => file)).toEqual([io.reg, io.reg, io.powershell]);
+  });
+
   it("reads no source where reg is blocked and PowerShell finds no key", async () => {
     const io = registryIo(
       { [MACHINE_POLICIES]: BLOCKED, [USER_POLICIES]: BLOCKED },

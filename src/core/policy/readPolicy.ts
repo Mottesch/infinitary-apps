@@ -378,8 +378,8 @@ const quoted = (text: string) => `'${text.replaceAll("'", "''")}'`;
 
 /**
  * A script that reads the policy key of each hive through PowerShell's
- * registry provider, as one JSON object by hive: absent when Policies does
- * not list the key, refused when either cannot be read, and otherwise each
+ * registry provider, as one JSON object by hive: absent when there is no
+ * Policies key or it does not list the key, refused when either cannot be read, and otherwise each
  * value's kind and data. It calls only cmdlets, by their module's name, and
  * type checks, since AppLocker or WDAC script rules run PowerShell in
  * Constrained Language Mode, which refuses a method call on a .NET object.
@@ -402,8 +402,11 @@ function powershellRead(hives: readonly PolicyHive[], key: string): string {
     // i18n-exempt: a PowerShell script for the computer, never shown to a person
     lines.push(
       "try {",
-      `$names = @(Microsoft.PowerShell.Management\\Get-ChildItem -LiteralPath ${quoted(parent)} -Name)`,
-      `if (-not ($names -contains ${quoted(name)})) { $answer[${quoted(hive)}] = @{ state = 'absent' } } else {`,
+      // A hive with no Policies key holds no policy: only that error, by its
+      // id, is absent; any other error, a refusal among them, stays refused.
+      "$listed = $true",
+      `try { $names = @(Microsoft.PowerShell.Management\\Get-ChildItem -LiteralPath ${quoted(parent)} -Name) } catch { if ($_.FullyQualifiedErrorId -like 'PathNotFound,*') { $listed = $false } else { throw } }`,
+      `if (-not $listed -or -not ($names -contains ${quoted(name)})) { $answer[${quoted(hive)}] = @{ state = 'absent' } } else {`,
       `$path = ${quoted(`${parent}\\${name}`)}`,
       "$item = Microsoft.PowerShell.Management\\Get-Item -LiteralPath $path",
       "$values = @{}",
