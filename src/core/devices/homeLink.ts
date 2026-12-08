@@ -56,6 +56,7 @@ import { packInvokeFrames, STAGED_CHANNELS } from "../connection/stagedText";
 import { thisDeviceSystem } from "../platform";
 import { dialHome } from "./dial";
 import { FIRST_HOME_NUMBER, type HeardTakeOver } from "./homeNumber";
+import { keptRoutes } from "./reachAnother";
 
 /** A window tells each of two homes with one number of the other (`tellTwoHomes`). */
 const STANDBY_OTHER_HOME = "inf:standby:other-home";
@@ -1011,6 +1012,29 @@ export class HomeLink {
     this.retryTimer = undefined;
     this.failures = 0;
     void this.attempt();
+  }
+
+  /**
+   * The person gave another address where the home answered with its key
+   * (docs/view.md, "Out of reach: another address"): the grant dials there
+   * first, the addresses it kept after it, and dials at once if it was
+   * waiting to try again. Nothing changes for a grant that reaches its home
+   * through the home's SSH, or while a connection is open.
+   */
+  reachAt(at: string): void {
+    if (this.stopped || this.grant.via === "ssh" || this.open) return;
+    this.grant = { ...this.grant, ...keptRoutes(this.grant, at) };
+    this.reachedAt = at;
+    if (!this.retryTimer) return;
+    clearTimeout(this.retryTimer);
+    this.retryTimer = undefined;
+    this.failures = 0;
+    void this.attempt();
+  }
+
+  /** Where the open connection reached the home; null while none is open. */
+  reachedAddress(): string | null {
+    return this.open ? this.reachedAt : null;
   }
 
   /**

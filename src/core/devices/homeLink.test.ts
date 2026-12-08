@@ -31,7 +31,7 @@ import { CoreEventBus } from "../events";
 import { PLACED_REQUEST_WAIT_MS, PLACED_TOOL_WAIT_MS } from "../helper/toolWait";
 import { thisDeviceSystem } from "../platform";
 import { asDeviceName } from "./computerName";
-import { claimLink, dialHome, HOME_DIAL_TIMEOUT_MS } from "./dial";
+import { claimLink, dialHome, HOME_DIAL_TIMEOUT_MS, probeHome } from "./dial";
 import {
   HOME_WELCOME_TIMEOUT_MS,
   HomeLink,
@@ -40,6 +40,7 @@ import {
 } from "./homeLink";
 import { type HeardTakeOver, writeHomeNumber } from "./homeNumber";
 import { DevicePairing } from "./pairing";
+import { reachAnother } from "./reachAnother";
 
 /**
  * The device's side of the connection (docs/view.md) against the real
@@ -1171,6 +1172,71 @@ describe("the device's side of the connection", () => {
     letDial();
     const socket = await closed;
     expect(socket.readyState).toBe(socket.CLOSED);
+  });
+});
+
+// Outside request #386 (INF-10489's approved plan, part reach-another-address):
+// a window out of reach is told another address; Try it dials it pinned to
+// the home's key and keeps it only where the home answered.
+describe("a window given another address while out of reach", () => {
+  it("keeps an address where the home answers with its key and dials there, and keeps nothing another home answers at", async () => {
+    const at = await home();
+    const joined = await at.join();
+    const reached = joined.at;
+    const other = await home();
+    const otherGrant = await other.join();
+    // The address it joined at no longer answers, as after a move.
+    const grant: DeviceGrant = { ...joined, at: `127.0.0.1:${await claimedPort()}`, also: [] };
+    const air = follow(grant);
+    air.link.start();
+    await air.until(() => air.link.state().contact === "lost");
+
+    const kept: { at: string; also: string[] }[] = [];
+    const probe = (address: string, homeKey: string) =>
+      probeHome({ at: address }, homeKey, { timeoutMs: 2_000 });
+
+    // Another home answers there: refused, nothing kept, the link still dials where it did.
+    expect(await reachAnother(otherGrant.at, grant, probe, (routes) => kept.push(routes))).toEqual({
+      outcome: "other-key",
+      at: otherGrant.at,
+    });
+    // Nothing answers there.
+    const silent = `127.0.0.1:${await claimedPort()}`;
+    expect(await reachAnother(silent, grant, probe, (routes) => kept.push(routes))).toEqual({
+      outcome: "no-answer",
+      at: silent,
+    });
+    expect(kept).toEqual([]);
+    expect(air.link.reachedAddress()).toBeNull();
+
+    // The home answers with its own key: kept first, ahead of the address kept before, and dialed.
+    expect(
+      await reachAnother(reached, grant, probe, (routes) => {
+        kept.push(routes);
+        air.link.reachAt(routes.at);
+      }),
+    ).toEqual({ outcome: "reached", at: reached });
+    expect(kept).toEqual([{ at: reached, also: [grant.at] }]);
+    await air.until(() => air.link.state().contact === "in-reach");
+    expect(air.link.reachedAddress()).toBe(reached);
+  });
+
+  it("changes nothing for a window that reaches its home only through the home's SSH", async () => {
+    const at = await home();
+    const joined = await at.join();
+    const grant: DeviceGrant = { ...joined, via: "ssh" };
+    let probed = false;
+    expect(
+      await reachAnother(
+        joined.at,
+        grant,
+        async () => {
+          probed = true;
+        },
+        () => {},
+      ),
+    ).toEqual({ outcome: "no-route" });
+    expect(probed).toBe(false);
   });
 });
 

@@ -621,6 +621,26 @@ Each computer keeps only which one it plays and wears, by id, in its own look.
   The window opened beside an older first mate a command started answers Remove itself, and the appearance save that follows carries the shorter list to that first mate's look (`BesideWindow.dispatch`).
   The phone keeps no own styles or themes and is unchanged.
 
+## Out of reach: another address
+
+While the first mate is out of reach (`lost` or `closed`), Settings -> Devices offers "Reach MacBook Pro at another address" under the Controlling row, a small secondary button (`ReachAnotherAddress`, `src/renderer/src/settings/ReachAnotherAddress.tsx`; design skill `components/devices/RemoteControl`).
+It opens a field for a host, or a host and port, with `CONNECTION_PORT` when no port is typed, and Try it; Enter tries it and Escape closes the field, giving focus back to the button.
+A window reached through the home's SSH has only that route and is not offered it (`reachesAnother`).
+Try it (`inf:devices:reach-at`, this window's own) dials the address once, pinned to the home's key (`Shell.reachAt`, `reachAnother`):
+
+- **Reached**: "MacBook Pro answered at 10.0.0.5:47623 with its own key.
+  This computer reaches it there now."
+  The address becomes the grant's `at`, ahead of every address kept before, in this computer's window grant and in the grant its work keeps for the same home, and the window dials there at once (`HomeLink.reachAt`).
+  A work already running reads it on its next try (`withWindowKept`, `src/core/helper/run.ts`).
+- **Another key**: "Another computer answered at 10.0.0.5:47623, not MacBook Pro.
+  Nothing was kept."
+- **No answer**: "Nothing answered at 10.0.0.5:47623.
+  Nothing was kept."
+- **Not an address**: "That is not an address.
+  Type a host, such as 192.168.1.20, or host:port."
+
+Once the connection dialed there is welcomed, the window gives the first mate that address, which offers it to its other devices after its own (`docs/devices.md`, "An address a window gave").
+
 ## Settings on a view
 
 Settings shows every section of the first mate's computer but Observe, each read and changed there, beside Appearance, this Mac's own look ("Set on this computer only.

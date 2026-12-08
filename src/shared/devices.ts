@@ -264,6 +264,21 @@ export function linkDialingFirst(text: string, host: string | null): string {
   return buildPairingLink({ ...link, at, also });
 }
 
+/**
+ * The address a person typed to reach their first mate at another address
+ * (docs/view.md, "Out of reach: another address"), as a dial address: `host`
+ * alone takes `port`, `host:port` and a bracketed IPv6 `[host]:port` stand
+ * as typed, and a bare IPv6 address takes `port` in brackets. Null for text
+ * that names no dial address.
+ */
+export function typedDialAddress(text: string, port: number): string | null {
+  const typed = text.trim();
+  if (typed.length === 0 || typed.length > 260) return null;
+  if (splitDialAddress(typed)) return typed;
+  const bare = typed.includes(":") ? `[${typed}]:${port}` : `${typed}:${port}`;
+  return splitDialAddress(bare) ? bare : null;
+}
+
 /** Whether a link names a private-network address besides the first, so the confirm question says so. */
 export function linkNamesPrivateToo(link: {
   at: string;
@@ -1096,8 +1111,43 @@ export const deviceAddressesSchema = z.strictObject({
    * form. Absent where it can.
    */
   addsByAddress: z.literal(false).optional(),
+  /**
+   * Addresses a window gave this home after it reached the home there with
+   * the home's own key (docs/devices.md, "An address a window gave"),
+   * newest first: who gave each, by id and the name Devices shows, and
+   * when. Links and welcomes offer them after this computer's own; the
+   * connection never listens on them. Absent while there are none.
+   */
+  added: z
+    .array(
+      z.strictObject({
+        address: dialAddressSchema,
+        by: z.string().min(1).max(64),
+        byName: z.string().min(1).max(128).optional(),
+        at: z.number().int().nonnegative(),
+      }),
+    )
+    .max(2)
+    .optional(),
 });
 export type DeviceAddresses = z.infer<typeof deviceAddressesSchema>;
+export type AddedAddress = NonNullable<DeviceAddresses["added"]>[number];
+
+/**
+ * What Try it found at the address typed under the Controlling row
+ * (docs/view.md, "Out of reach: another address"): `reached` when the first
+ * mate's computer answered there with its own key, which this computer then
+ * keeps and dials; `other-key` when another computer answered; `no-answer`
+ * when nothing did; `not-an-address` for text that names no address; and
+ * `no-route` when this computer reaches that first mate only another way,
+ * such as through its SSH. Only `reached` keeps anything. `at` is the
+ * address dialed.
+ */
+export const reachAtAnswerSchema = z.strictObject({
+  outcome: z.enum(["reached", "other-key", "no-answer", "not-an-address", "no-route"]),
+  at: dialAddressSchema.optional(),
+});
+export type ReachAtAnswer = z.infer<typeof reachAtAnswerSchema>;
 
 /**
  * What a device keeps after joining, private to itself (0600 in its own data
@@ -1412,6 +1462,13 @@ export const thisMacSchema = z.discriminatedUnion("role", [
      * waits for an update there (docs/view.md, "A first mate on an older version").
      */
     devicesNeedUpdateThere: z.literal(true).optional(),
+    /**
+     * This computer dials the first mate at addresses it keeps, rather than
+     * only through that computer's own SSH, so while it is out of reach
+     * Settings -> Devices offers Reach it at another address (docs/view.md,
+     * "Out of reach: another address").
+     */
+    reachesAnother: z.literal(true).optional(),
     /**
      * The first mate there does not answer Settings -> Secrets from a view
      * (the `secrets-from-a-view` contract change), so Secrets says to update

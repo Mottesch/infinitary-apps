@@ -61,6 +61,7 @@ import {
 import type { Locality } from "./locality";
 import type { OwnKey } from "./ownKey";
 import { PairingAbilities } from "./pairingAbilities";
+import { PairingAdded } from "./pairingAdded";
 import { PairingAddresses } from "./pairingAddresses";
 import { PairingHostTrust } from "./pairingHostTrust";
 import { PairingNames } from "./pairingNames";
@@ -223,6 +224,8 @@ export class DevicePairing implements PairedDevices {
   private readonly timers = new Set<() => void>();
   /** Where devices find this computer, and following its network. */
   private readonly whereFound: PairingAddresses;
+  /** Addresses windows gave this home (docs/devices.md, "An address a window gave"). */
+  private readonly added: PairingAdded;
   private home: KeyIdentity | null = null;
 
   constructor(options: DevicePairingOptions) {
@@ -260,7 +263,10 @@ export class DevicePairing implements PairedDevices {
       repeat: (ms, run) => this.repeat(ms, run),
       changed: () => this.changed(),
     });
+    this.added = new PairingAdded(this.dir, write, problem);
+    this.whereFound.offerAdded(() => this.added.targets());
     this.load();
+    this.added.load();
     this.loadSeen();
     this.hostTrust.load();
     this.loadPackageUpdateAddresses();
@@ -413,11 +419,39 @@ export class DevicePairing implements PairedDevices {
   // Where devices find this computer (`PairingAddresses`, `./pairingAddresses.ts`).
 
   addresses(): DeviceAddresses {
-    return this.whereFound.addresses();
+    return this.withAdded(this.whereFound.addresses());
   }
 
-  addressesAfterLook(): Promise<DeviceAddresses> {
-    return this.whereFound.addressesAfterLook();
+  async addressesAfterLook(): Promise<DeviceAddresses> {
+    return this.withAdded(await this.whereFound.addressesAfterLook());
+  }
+
+  /**
+   * A paired window reached this home at `address` with the home's own key
+   * and gives it (`inf:devices:added-address:add`): kept, at most two,
+   * and offered after this computer's own from now on.
+   */
+  addAddress(address: string, by: string): DeviceAddresses {
+    if (!this.entries.some((entry) => entry.id === by))
+      throw new Error(`Only a device on ${HERE.this}'s list gives it an address.`);
+    if (this.added.add(address, by, this.now(), this.whereFound.ownTargets(false))) this.changed();
+    return this.addresses();
+  }
+
+  /** Remove on an address a window gave, in Settings -> Devices. */
+  removeAddedAddress(address: string): DeviceAddresses {
+    if (this.added.remove(address)) this.changed();
+    return this.addresses();
+  }
+
+  /** The addresses windows gave, as Devices lists them: who gave each by the name it shows. */
+  private withAdded(addresses: DeviceAddresses): DeviceAddresses {
+    const added = this.added.list().map((entry) => {
+      const giver = this.entries.find((each) => each.id === entry.by);
+      const byName = giver ? deviceLabel(this.viewOf(giver)).slice(0, 128) : "";
+      return { ...entry, ...(byName ? { byName } : {}) };
+    });
+    return added.length > 0 ? { ...addresses, added } : addresses;
   }
 
   checkFirewall(): Promise<void> {
@@ -540,6 +574,7 @@ export class DevicePairing implements PairedDevices {
     if (this.systems.delete(deviceId) && !this.systemsUnreadable) this.saveSystems();
     this.names.forget(deviceId);
     this.abilities.forget(deviceId);
+    this.added.forget(deviceId);
     this.phonePushRecords.remove(deviceId);
     this.changed();
     return view;
