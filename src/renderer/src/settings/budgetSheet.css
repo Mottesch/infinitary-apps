@@ -6,6 +6,12 @@
   background: var(--bg-1);
   min-width: 0;
 }
+/* Under an account row the panel draws the frame and padding; a custom
+   connection's sheet, beside its own unframed panels, keeps its own. */
+.fm-subs-panel > .fm-budget-sheet {
+  padding: 0;
+  background: none;
+}
 .fm-budget-title {
   font-size: var(--text-sm);
   font-weight: 600;

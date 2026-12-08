@@ -734,7 +734,11 @@ export function AccountRow({
           />
         </div>
       )}
-      {budgetOpen && budget && <BudgetSheet account={account} save={budget} />}
+      {budgetOpen && budget && (
+        <div className="fm-subs-panel" data-one-active-line={railUnder(seat)}>
+          <BudgetSheet account={account} save={budget} />
+        </div>
+      )}
     </>
   );
 }
