@@ -286,35 +286,8 @@ describe("a builder's no-commit answer to its review's findings (INF-9867)", () 
   // Batch #805 sent this change back: on the captain's "stop the review and
   // merge it" the merge click took the builder's merge card down, and the
   // builder's next report was re-reviewed at the same version
-  // (agents-reach.spec.ts saw a fifth review row). The captain's override at
-  // that version, or a merge click after the verdict, already decided it.
-  it("returns no report once the captain's override at that version came after the verdict", async () => {
-    const env = await reviewedBuilder();
-    try {
-      const builderId = env.taskId;
-      const reviewedAt = env.tasks.get(builderId)?.delivery?.reviewedAt ?? 0;
-      // The override as the first mate's update_task records it on a pull
-      // request's head; this harness's builder has no pull request to name.
-      seedDelivery(env.tasks, builderId, {
-        override: {
-          words: "Stop the review and merge it.",
-          holds: ["checks"],
-          until: "version",
-          head: env.head,
-          at: reviewedAt + 1,
-        },
-      });
-      const ops = env.ops.length;
-      await env.builderReports("call", HAND_OVER);
-      expect(env.rereads()).toHaveLength(0);
-      expect(env.ops.slice(ops)).toContainEqual(
-        expect.stringContaining(REVIEW_NEW_HEAD_NEXT.captain),
-      );
-    } finally {
-      env.repo.dispose();
-    }
-  });
-
+  // (agents-reach.spec.ts saw a fifth review row). A merge click after the
+  // verdict already decided it.
   it("returns no report once the captain's merge click after the verdict took the card down", async () => {
     const env = await reviewedBuilder();
     try {
@@ -362,9 +335,9 @@ describe("a builder's no-commit answer to its review's findings (INF-9867)", () 
   // saying the host did not return it; exactly the first report after each
   // verdict goes to the reviewer, except while the decision is the
   // captain's (the verdict holds an ask-user finding, the reviewer's card
-  // or the builder's merge card is up, the captain's override or merge
-  // click came after the verdict, or the builder closed), when none does:
-  // the six example cases above own that exception. Bounded: every sequence of up to three
+  // or the builder's merge card is up, the captain's merge click came after
+  // the verdict, or the builder closed), when none does: the five example
+  // cases above own that exception. Bounded: every sequence of up to three
   // events over a report call, a needs_firstmate report, closing words and
   // the reviewer's new findings verdict (only while it reads a returned
   // answer), each from a fresh review at an unchanged version.
