@@ -101,8 +101,8 @@ export type PlacedHost = {
   /** These tasks' computer is in reach and caught up: their lanes go on, and a waiting start may start. */
   caughtUp(taskIds: readonly string[]): void;
   /**
-   * The task's conversation opened here, or opened there again after its
-   * turn's end: what waited on its lane for that open goes now, once its
+   * The task's conversation opened here, or its reopen there at a turn's
+   * end settled: what waited on its lane for that open goes now, once its
    * computer is caught up. It puts back no row in flight, which the sweep
    * that asked for the open may still be delivering.
    */
