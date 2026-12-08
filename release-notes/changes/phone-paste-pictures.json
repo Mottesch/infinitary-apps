@@ -1,0 +1,20 @@
+{
+  "entries": [
+    {
+      "id": "phone-paste-pictures",
+      "kind": "fix",
+      "area": "message-box",
+      "title": "Paste a copied picture on your iPhone and iPad",
+      "body": "With a screenshot or another picture copied, the message box on your iPhone and iPad offered no Paste. Now Paste adds the picture beside your words, as Photos does, in the message box, a card's reply box and a task's Crewmate box. Copied words paste as before.",
+      "picture": {
+        "dark": "phone-paste-pictures-dark.webp",
+        "light": "phone-paste-pictures-light.webp",
+        "alt": "Paste offered in the menu above an iPhone's message box while a screenshot is copied"
+      },
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}
