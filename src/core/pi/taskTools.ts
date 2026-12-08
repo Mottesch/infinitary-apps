@@ -162,8 +162,12 @@ export type TaskToolsDelegate = {
    * its project's or the app's again.
    */
   costLimit?(input: { task: string; limit: CostLimit | null }): string;
-  /** A queued row starts now, past any reasoning re-ask (P0, WI-3). Refusals are text. */
-  startNow(input: { task: string }): Promise<string>;
+  /**
+   * A queued row starts now, past any reasoning re-ask (P0, WI-3). Refusals are text.
+   * A task the crew stopped starts on the captain's words (`from`, or this
+   * turn's) or the reason its stop's wait cleared (INF-10347's plan, part crew-stop).
+   */
+  startNow(input: { task: string; from?: string; reason?: string }): Promise<string>;
   startAgain(input: { task: string }): Promise<string>;
   link(input: { from: string; to: string; type: TaskLinkType; remove?: boolean }): string;
   /** One card as it stands, before a revision or an answer on it (docs/card-threads.md). */
@@ -507,6 +511,12 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
       // What start_again and start_now do is said once, in the description above.
       start_again: Type.Optional(Type.Boolean()),
       start_now: Type.Optional(Type.Boolean()),
+      from: Type.Optional(
+        Type.String({
+          description:
+            "With start_now on a task its crew stopped: where the captain's words to start it are (as override's from); omit for this turn's, or pass reason naming how what the stop waited for cleared instead.",
+        }),
+      ),
       // The description says how to drop a task (drop true with reason), and the
       // refusal says a drop needs its reason, so drop is served bare.
       drop: Type.Optional(Type.Boolean()),
@@ -857,7 +867,13 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
       // After the other edits: a move to another project drops the task's tags first.
       const tagged = params.tags !== undefined ? tagsOf(params.task, params.tags) : undefined;
       if (params.start_now) {
-        const started = await delegate.startNow({ task: params.task });
+        const started = await delegate.startNow({
+          task: params.task,
+          ...(params.from?.trim() ? { from: params.from.trim() } : {}),
+          ...(params.reason?.trim() && !params.start_policy
+            ? { reason: params.reason.trim() }
+            : {}),
+        });
         return { text: [updated?.text, tagged, started].filter(Boolean).join("\n") };
       }
       return { text: [updated?.text, tagged].filter(Boolean).join("\n") };
