@@ -171,36 +171,42 @@ function bindHelloKeys(): WindowsHelloApi {
     koffi.out(voidPtrPtr),
   ]);
   const taskFree = ole.func("CoTaskMemFree", "void", ["void *"]);
-  const Release = koffi.proto("uint32 InfinitaryKeyRelease(void *self)");
-  const QueryInterface = koffi.proto(
-    "int32 InfinitaryKeyQueryInterface(void *self, void *iid, _Out_ void **out)",
-  );
-  const NoArgOperation = koffi.proto(
-    "int32 InfinitaryKeyNoArgOperation(void *self, _Out_ void **operation)",
-  );
-  const NamedOperation = koffi.proto(
-    "int32 InfinitaryKeyNamedOperation(void *self, void *name, _Out_ void **operation)",
-  );
-  const CreateOperation = koffi.proto(
-    "int32 InfinitaryKeyCreateOperation(void *self, void *name, int32 option, _Out_ void **operation)",
-  );
-  const SignOperation = koffi.proto(
-    "int32 InfinitaryKeySignOperation(void *self, void *data, _Out_ void **operation)",
-  );
-  const GetObject = koffi.proto("int32 InfinitaryKeyGetObject(void *self, _Out_ void **out)");
-  const GetInt = koffi.proto("int32 InfinitaryKeyGetInt(void *self, _Out_ int32 *out)");
-  const GetBool = koffi.proto("int32 InfinitaryKeyGetBool(void *self, _Out_ uint8 *out)");
-  const PublicKey = koffi.proto(
-    "int32 InfinitaryKeyPublicKey(void *self, int32 blobType, _Out_ void **buffer)",
-  );
-  const FromBytes = koffi.proto(
-    "int32 InfinitaryKeyFromBytes(void *self, uint32 size, void *bytes, _Out_ void **buffer)",
-  );
-  const ToBytes = koffi.proto(
-    "int32 InfinitaryKeyToBytes(void *self, void *buffer, _Out_ uint32 *size, _Out_ void **bytes)",
-  );
-  const GetStatus = koffi.proto("int32 InfinitaryKeyGetStatus(void *self, _Out_ int32 *status)");
-  const Close = koffi.proto("int32 InfinitaryKeyClose(void *self)");
+  // i18n-exempt: C signatures koffi reads, never shown
+  const SIGNATURES = {
+    Release: "uint32 InfinitaryKeyRelease(void *self)",
+    QueryInterface: "int32 InfinitaryKeyQueryInterface(void *self, void *iid, _Out_ void **out)",
+    NoArgOperation: "int32 InfinitaryKeyNoArgOperation(void *self, _Out_ void **operation)",
+    NamedOperation:
+      "int32 InfinitaryKeyNamedOperation(void *self, void *name, _Out_ void **operation)",
+    CreateOperation:
+      "int32 InfinitaryKeyCreateOperation(void *self, void *name, int32 option, _Out_ void **operation)",
+    SignOperation:
+      "int32 InfinitaryKeySignOperation(void *self, void *data, _Out_ void **operation)",
+    GetObject: "int32 InfinitaryKeyGetObject(void *self, _Out_ void **out)",
+    GetInt: "int32 InfinitaryKeyGetInt(void *self, _Out_ int32 *out)",
+    GetBool: "int32 InfinitaryKeyGetBool(void *self, _Out_ uint8 *out)",
+    PublicKey: "int32 InfinitaryKeyPublicKey(void *self, int32 blobType, _Out_ void **buffer)",
+    FromBytes:
+      "int32 InfinitaryKeyFromBytes(void *self, uint32 size, void *bytes, _Out_ void **buffer)",
+    ToBytes:
+      "int32 InfinitaryKeyToBytes(void *self, void *buffer, _Out_ uint32 *size, _Out_ void **bytes)",
+    GetStatus: "int32 InfinitaryKeyGetStatus(void *self, _Out_ int32 *status)",
+    Close: "int32 InfinitaryKeyClose(void *self)",
+  };
+  const Release = koffi.proto(SIGNATURES.Release);
+  const QueryInterface = koffi.proto(SIGNATURES.QueryInterface);
+  const NoArgOperation = koffi.proto(SIGNATURES.NoArgOperation);
+  const NamedOperation = koffi.proto(SIGNATURES.NamedOperation);
+  const CreateOperation = koffi.proto(SIGNATURES.CreateOperation);
+  const SignOperation = koffi.proto(SIGNATURES.SignOperation);
+  const GetObject = koffi.proto(SIGNATURES.GetObject);
+  const GetInt = koffi.proto(SIGNATURES.GetInt);
+  const GetBool = koffi.proto(SIGNATURES.GetBool);
+  const PublicKey = koffi.proto(SIGNATURES.PublicKey);
+  const FromBytes = koffi.proto(SIGNATURES.FromBytes);
+  const ToBytes = koffi.proto(SIGNATURES.ToBytes);
+  const GetStatus = koffi.proto(SIGNATURES.GetStatus);
+  const Close = koffi.proto(SIGNATURES.Close);
 
   const method = (object: unknown, slot: number) =>
     (koffi.decode(koffi.decode(object, "void *"), koffi.array("void *", slot + 1)) as unknown[])[
