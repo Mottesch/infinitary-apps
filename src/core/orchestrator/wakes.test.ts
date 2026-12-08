@@ -596,6 +596,12 @@ describe("renderWake", () => {
     expect(SETTLED_FINDINGS_RULES).toContain(
       "except while the captain decides, when you restate it after their answer;",
     );
+    // Batch #805's send-back: the merge click already decided, with the
+    // merge card down, and the captain chose that only it, the card or a
+    // closed task stops the return, never an override.
+    expect(REVIEW_HANDOFF_NEXT.fix).toContain(
+      "Once the captain's merge click came after that verdict, it returns to no reviewer either.",
+    );
   });
 
   /** A Firstmate lane holding one raw payload, as a build wrote it to the column. */
