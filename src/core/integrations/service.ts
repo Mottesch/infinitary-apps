@@ -237,6 +237,7 @@ export class IntegrationsService {
       kind: view.kind,
       ...(view.renamed ? { renamed: view.renamed } : {}),
       ...(view.account ? { account: view.account } : {}),
+      ...(view.asker ? { asks: placeAsksWords(view.asker) } : {}),
       health: view.health,
       ...(view.paused ? { paused: true } : {}),
       actions: row.connection.actions.map((spec) =>
@@ -551,7 +552,9 @@ export class IntegrationsService {
   /**
    * Whether an unsafe data reader's call runs without the captain's click:
    * only a read the captain set to Always allow, on a kind other than an MCP
-   * server, which receives what the call asks and may pass it on. Every
+   * server, which receives what the call asks and may pass it on, and other
+   * than a place that asks the person itself, whose question no reader's card
+   * would carry. Every
    * change or send waits, whatever its rule, and no allowance for the rest
    * of a task covers a reader.
    */

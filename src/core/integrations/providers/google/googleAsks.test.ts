@@ -69,6 +69,12 @@ describe("Google asks alone before its reads and changes", () => {
     expect(label.refused).toBeUndefined();
     expect(world.google.mail.get(id)?.labelIds?.length).toBeGreaterThan(0);
     expect(asksOf(world)).toEqual([]);
+    // The crewmate's list says Google asks itself, so a call held on Google's question is expected.
+    const [listed] = await task.list();
+    expect(listed).toMatchObject({
+      name: "Google",
+      asks: expect.stringContaining("Google asks the captain itself"),
+    });
 
     await task.call(
       "Google",
