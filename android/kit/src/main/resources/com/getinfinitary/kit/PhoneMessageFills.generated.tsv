@@ -1878,12 +1878,16 @@ integrationsAsksAlwaysHereLine
 integrationsClientFileNotTaken	name	
 integrationsConfirmKeeps	asker	
 integrationsConfirmNotNow		
-integrationsConfirmSendAllowed	action,asker	
+integrationsConfirmNothingAsks	action,asker	
 integrationsConfirmSendAsks	action,asker	
 integrationsConfirmStepLine	action,asker,step	
 integrationsConfirmStepTitle	action,asker,step	
 integrationsConfirmTitle	action,asker	
+integrationsConfirmWhyCrewmate		
+integrationsConfirmWhyFirstmate		
+integrationsConfirmWhyPanel		
 integrationsConnectOfferBody	name	
+integrationsConnectOfferBodyGoogle		
 integrationsConnectOfferButton		
 integrationsConnectOfferNotNow		
 integrationsConnectOfferOpen	name	
@@ -4652,6 +4656,7 @@ settingsGeneralYourPanelsSafeMode
 settingsIntegrationsActionCount	count	count
 settingsIntegrationsActionsLabel	name	
 settingsIntegrationsAs	account	
+settingsIntegrationsAskerLine	asker	
 settingsIntegrationsCheckNow		
 settingsIntegrationsCommandIntro	computer	
 settingsIntegrationsCommandOff		
@@ -4665,7 +4670,7 @@ settingsIntegrationsPauseDetail
 settingsIntegrationsPaused		
 settingsIntegrationsPlace		
 settingsIntegrationsPlaceKept	asker	
-settingsIntegrationsPlaceKeptAllowed	asker,choice,date	
+settingsIntegrationsPlaceKeptAllowed	asker,choice,date,rule	
 settingsIntegrationsPlaceKeptAsks	asker,choice,date	
 settingsIntegrationsPlaceKeptOff	asker,choice,date	
 settingsIntegrationsPlaceRemove		
@@ -4673,7 +4678,9 @@ settingsIntegrationsPlaceRemoveLabel	place
 settingsIntegrationsQuiet		
 settingsIntegrationsRowCollapsed	name	
 settingsIntegrationsRowExpanded	name	
+settingsIntegrationsRuleAsker	asker	
 settingsIntegrationsRuleNote		
+settingsIntegrationsRuleNoteAsker	asker	
 settingsIntegrationsRuleOff		
 settingsIntegrationsSignInAgain		
 settingsIntegrationsSignOutRemove		
