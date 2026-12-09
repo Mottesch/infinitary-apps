@@ -1066,7 +1066,7 @@ export class LoadLine {
    */
   private async peak(taskId: string, caller: number): Promise<LoadPeak> {
     this.check();
-    const rows = await this.rowsFor(caller);
+    const rows = await this.rowsFor();
     this.check();
     // The wrapper asks while it lives, so its birth stamp tells its run from an
     // earlier one whose caller had the same number; an unreadable table cannot.

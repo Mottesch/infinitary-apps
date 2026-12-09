@@ -33,7 +33,7 @@ export type CpuWindow = { epoch: string; start: number; end: number };
 async function beforeCutoff<T>(promise: Promise<T>, cutoff: number): Promise<T | undefined> {
   const remaining = cutoff - performance.now();
   if (remaining <= 0) return undefined;
-  let timer: ReturnType<typeof setTimeout> | undefined;
+  let timer: ReturnType<typeof setTimeout> | number | undefined;
   const timedOut = new Promise<undefined>((resolve) => {
     timer = setTimeout(resolve, remaining);
   });
