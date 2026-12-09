@@ -7,8 +7,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import * as platform from "../platform";
 import { DISK_BRAKE_SCAN_MS } from "./diskBrakeWindow";
 import { DiskPauses } from "./diskPauses";
-import type { ProcessPass } from "./processResources";
-import { type CpuWindow, type ProcessWindow, ResourceSampler } from "./resourceSampler";
+import { type ProcessPass, processResources } from "./processResources";
+import { processWindow } from "./resourceAttribution";
+import { type CpuWindow, ResourceSampler } from "./resourceSampler";
 
 /**
  * INF-213: the memory seam is asynchronous because a Mac sample reads vm_stat
@@ -300,8 +301,6 @@ describe("which computers check writers at the disk floor", () => {
  */
 describe("a process window measured from its passes", () => {
   it("runs from the first pass's end to the last's, with births compared to the first's start", async () => {
-    let clock = 0;
-    let reads = 0;
     const row = (cpuMs: number) => ({
       pid: 4173,
       parent: 4168,
@@ -317,34 +316,16 @@ describe("a process window measured from its passes", () => {
       { rows: [row(1310)], began: 3_000, ended: 3_100, beganWall: 1_796_687_300_000 },
       { rows: [row(1810)], began: 6_250, ended: 6_350, beganWall: 1_796_687_303_250 },
     ];
-    const windows: (ProcessWindow | undefined)[] = [];
-    const sampler = new ResourceSampler({
-      memory: () => ({ totalBytes: 8 * 1024 ** 3, freeBytes: 3 * 1024 ** 3 }),
-      cpus: () => [
-        {
-          model: "Recorded CPU",
-          speed: 0,
-          times: { user: ++reads * 70, nice: 0, sys: reads * 120, idle: reads * 60, irq: 0 },
-        },
-      ],
-      processes: async () => {
-        const pass = passes.shift();
-        if (!pass) throw new Error("No pass left");
-        clock = pass.ended + (passes.length ? 400 : 1_900);
-        return pass;
-      },
-      now: () => clock,
-      wait: async (ms) => {
-        clock += ms;
-      },
-      observed: (_observation, _processes, _started, window) => windows.push(window),
-    });
-    const observation = await sampler.read();
-    expect(windows[0]?.firstAt).toBe(1_796_687_300_000);
-    expect(windows[0]?.elapsedMs).toBe(3_250);
-    if (observation.status !== "sampled" || observation.processes?.status !== "sampled")
-      throw new Error("Process observation unavailable");
+    const first = passes[0];
+    const last = passes[1];
+    if (!first || !last?.rows) throw new Error("Recorded process passes are unavailable");
+    const window = processWindow(first, last);
+    expect(window?.firstAt).toBe(1_796_687_300_000);
+    expect(window?.elapsedMs).toBe(3_250);
+    if (!window) throw new Error("Process window unavailable");
+    const observation = processResources(window.first, last.rows, new Map(), window.elapsedMs, window.firstAt);
+    if (observation.status !== "sampled") throw new Error("Process observation unavailable");
     // 500 ms of processor time over the passes' 3.25 s.
-    expect(observation.processes.other.cpuCores).toBeCloseTo(500 / 3_250, 10);
+    expect(observation.other.cpuCores).toBeCloseTo(500 / 3_250, 10);
   });
 });

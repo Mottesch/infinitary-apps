@@ -30,6 +30,7 @@ import { hostPlatform } from "../platform";
 import { memoryUsedBytes } from "./memoryUsed";
 import { type ProcessReading, readProcesses, readReceiptProcess } from "./processResources";
 import { processRoots } from "./processRoots";
+import { ATTRIBUTION_BUDGET_MS, type ProcessBounds } from "./resourceAttribution";
 import { emptyCapacity, pressureBlocksAdmission, resourceCapacity } from "./resourceCapacity";
 import type { CpuWindow, ProcessWindow } from "./resourceSampler";
 import { windowsJobs } from "./windowsProcesses";
@@ -364,11 +365,6 @@ export class LoadLine {
   private room: { id: string; free: LoadDemand } | undefined;
   private failure: unknown;
   private stopped = false;
-  /**
-   * The sampler's newest process table and when its reading began, so a
-   * claim verifies a caller it already lists without another listing.
-   */
-  private table: { rows: ProcessReading[]; at: number } | undefined;
   /** Held claims, each told when the line changes so it can see whether its run did. */
   private readonly listeners = new Set<() => void>();
 
@@ -500,8 +496,23 @@ export class LoadLine {
     started = this.now(),
     _window?: ProcessWindow,
     cpuWindow?: CpuWindow,
+    processBounds?: ProcessBounds,
   ): void {
     if (this.stopped || this.failure) return;
+    if (
+      processBounds &&
+      (!Number.isFinite(processBounds.began) ||
+        !Number.isFinite(processBounds.ended) ||
+        !Number.isFinite(processBounds.memoryStarted) ||
+        !Number.isFinite(processBounds.memoryEnded) ||
+        processBounds.began < started ||
+        processBounds.ended < processBounds.began ||
+        processBounds.memoryStarted < processBounds.ended ||
+        processBounds.memoryEnded < processBounds.memoryStarted ||
+        processBounds.memoryEnded - processBounds.ended > ATTRIBUTION_BUDGET_MS ||
+        processBounds.memoryEnded > this.now())
+    )
+      processes = null;
     // A repeated endpoint is not a new interval. Never let an old lifetime or
     // out-of-order reply replace current capacity or advance startup coverage.
     if (cpuWindow) {
@@ -530,8 +541,6 @@ export class LoadLine {
       this.cpuSequence = observation.sequence;
     }
     this.latest = { observation, at: cpuWindow ? Math.min(started, cpuWindow.end) : started };
-    // An unreadable table leaves no older one to verify callers by.
-    this.table = processes ? { rows: processes, at: this.latest.at } : undefined;
     try {
       if (processes) {
         const byPid = new Map(processes.map((row) => [row.pid, row]));
@@ -557,6 +566,8 @@ export class LoadLine {
         this.exited = new Set(
           this.held.filter((held) => this.programExited(held, byPid)).map((held) => held.id),
         );
+      } else {
+        this.exited.clear();
       }
       if (cpuWindow && observation.status === "sampled") {
         for (const held of this.held) {
@@ -771,20 +782,7 @@ export class LoadLine {
     for (const listener of [...this.listeners]) listener();
   }
 
-  /**
-   * The sampler's table when it is fresh and lists the caller; otherwise a
-   * new listing, as for a wrapper born after the sampler's last reading.
-   */
-  private async rowsFor(pid: number): Promise<ProcessReading[] | null> {
-    const table = this.table;
-    const age = table ? this.now() - table.at : Number.NaN;
-    if (
-      table &&
-      age >= 0 &&
-      age <= RESOURCE_MAX_AGE_MS &&
-      table.rows.some((row) => row.pid === pid)
-    )
-      return table.rows;
+  private async rowsFor(): Promise<ProcessReading[] | null> {
     return (this.options.processes ?? readProcesses)();
   }
 
@@ -795,10 +793,8 @@ export class LoadLine {
       throw new Error("The run has no process identity.");
     // Before the table read, so an unreadable table cannot keep the wrapper waiting.
     if (!input.parent && this.leavesForMove(taskId, input.pid)) throw this.moveRefusal();
-    const rows = await this.rowsFor(input.pid);
+    const rows = await this.rowsFor();
     this.check();
-    // A Windows leader's group is set below in the sampler's shared table too,
-    // which is what the job it now leads makes true for later readings.
     const row = rows?.find((row) => row.pid === input.pid);
     if (!row) {
       // The move may have been asked during the read; a claim not yet told to start leaves.
