@@ -323,7 +323,13 @@ describe("a process window measured from its passes", () => {
     expect(window?.firstAt).toBe(1_796_687_300_000);
     expect(window?.elapsedMs).toBe(3_250);
     if (!window) throw new Error("Process window unavailable");
-    const observation = processResources(window.first, last.rows, new Map(), window.elapsedMs, window.firstAt);
+    const observation = processResources(
+      window.first,
+      last.rows,
+      new Map(),
+      window.elapsedMs,
+      window.firstAt,
+    );
     if (observation.status !== "sampled") throw new Error("Process observation unavailable");
     // 500 ms of processor time over the passes' 3.25 s.
     expect(observation.other.cpuCores).toBeCloseTo(500 / 3_250, 10);

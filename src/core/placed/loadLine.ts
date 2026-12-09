@@ -501,7 +501,7 @@ export class LoadLine {
     if (this.stopped || this.failure) return;
     if (
       !processBounds ||
-      (!Number.isFinite(processBounds.began) ||
+      !Number.isFinite(processBounds.began) ||
         !Number.isFinite(processBounds.ended) ||
         !Number.isFinite(processBounds.memoryStarted) ||
         !Number.isFinite(processBounds.memoryEnded) ||
@@ -510,7 +510,7 @@ export class LoadLine {
         processBounds.memoryStarted < processBounds.ended ||
         processBounds.memoryEnded < processBounds.memoryStarted ||
         processBounds.memoryEnded - processBounds.ended > ATTRIBUTION_BUDGET_MS ||
-        processBounds.memoryEnded > this.now())
+      processBounds.memoryEnded > this.now()
     )
       processes = null;
     // A repeated endpoint is not a new interval. Never let an old lifetime or

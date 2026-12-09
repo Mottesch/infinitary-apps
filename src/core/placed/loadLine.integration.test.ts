@@ -404,7 +404,10 @@ describe("the declared heavy-run line through its native command", () => {
       const processes = await readProcesses();
       expect(processes?.some((row) => row.pid === pid)).toBe(true);
       line.observe(reading, processes, 0, undefined, undefined, {
-        began: 0, ended: 0, memoryStarted: 0, memoryEnded: 0,
+        began: 0,
+        ended: 0,
+        memoryStarted: 0,
+        memoryEnded: 0,
       });
       expect(
         new ProcessAttribution()

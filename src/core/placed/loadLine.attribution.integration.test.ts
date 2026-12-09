@@ -25,7 +25,12 @@ it("retains reservations when a fresh reading cannot confirm an earlier exit", a
     status: "sampled",
     sampleMs: 2000,
     cpu: { logicalCpus: 2, idleFraction: 0 },
-    memory: { totalBytes: 8 * 1024 ** 3, freeBytes: 0, availableBytes: 0, memoryPressure: "normal" },
+    memory: {
+      totalBytes: 8 * 1024 ** 3,
+      freeBytes: 0,
+      availableBytes: 0,
+      memoryPressure: "normal",
+    },
   };
   const observePaired = (observation: ResourceObservation) => {
     const started = performance.now() - 10;
@@ -38,8 +43,17 @@ it("retains reservations when a fresh reading cannot confirm an earlier exit", a
   };
   try {
     observePaired(sample);
-    expect((await line.forTask("first").claim({ pid: 4302, demand: { cpu: 2, memoryBytes: 1024 ** 3 } })).state).toBe("running");
-    expect((await line.forTask("second").claim({ pid: 4403, demand: { cpu: 2, memoryBytes: 1024 ** 3 } })).state).toBe("waiting");
+    expect(
+      (await line.forTask("first").claim({ pid: 4302, demand: { cpu: 2, memoryBytes: 1024 ** 3 } }))
+        .state,
+    ).toBe("running");
+    expect(
+      (
+        await line
+          .forTask("second")
+          .claim({ pid: 4403, demand: { cpu: 2, memoryBytes: 1024 ** 3 } })
+      ).state,
+    ).toBe("waiting");
     rows = [...initial.filter((row) => row.pid !== 4302), ...helper];
     observePaired({ ...sample, memory: { ...sample.memory, memoryPressure: "warning" } });
     expect(line.snapshot().runs.find((run) => run.taskId === "second")?.state).toBe("waiting");

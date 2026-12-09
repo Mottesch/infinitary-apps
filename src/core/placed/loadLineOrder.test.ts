@@ -74,7 +74,10 @@ function line(
   const observe = (observation: ResourceObservation, processes: ProcessReading[]) => {
     const at = now();
     created.observe(observation, processes, at, undefined, undefined, {
-      began: at, ended: at, memoryStarted: at, memoryEnded: at,
+      began: at,
+      ended: at,
+      memoryStarted: at,
+      memoryEnded: at,
     });
   };
   return { line: created, observe, journal, folder };
@@ -784,7 +787,10 @@ ${pid}  ${pid - 1}  ${pid} 0:00.03  3100 Tue Nov  3 21:25:10 2026
       const pass = (ms: number) => {
         clock.now += ms;
         created.observe(busy, rows, clock.now, undefined, undefined, {
-          began: clock.now, ended: clock.now, memoryStarted: clock.now, memoryEnded: clock.now,
+          began: clock.now,
+          ended: clock.now,
+          memoryStarted: clock.now,
+          memoryEnded: clock.now,
         });
       };
       const set = (next: ProcessReading[]) => {

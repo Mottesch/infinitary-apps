@@ -227,7 +227,9 @@ describe("live task process observation", () => {
           ...(taskFolders ? { disk: { roots: [], tasks: taskFolders } } : {}),
         }).read();
         if (observation.status !== "sampled" || observation.processes?.status !== "sampled")
-          throw new Error(`Process observation unavailable: ${JSON.stringify({ observation, durations })}`);
+          throw new Error(
+            `Process observation unavailable: ${JSON.stringify({ observation, durations })}`,
+          );
         return observation.processes;
       };
       const unclaimed = await shares();

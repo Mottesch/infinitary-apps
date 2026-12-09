@@ -137,6 +137,9 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "a part past twice its recorded time fails naming itself; a part that grew records its new time in scripts/phone-part-times.json",
     ),
   },
+  "src/core/placed/resourceAttribution.ts": {
+    ATTRIBUTION_BUDGET_MS: record("a process pass paired more than one second before its memory reading is rejected; the next sample can provide a fresh pair"),
+  },
   "src/core/placed/diskBrakeWindow.ts": {
     DISK_BRAKE_FLOOR_BYTES: physical("the approved free disk space floor for pausing a sustained writer"),
   },

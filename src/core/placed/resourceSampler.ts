@@ -24,7 +24,13 @@ import {
   processResources,
 } from "./processResources";
 import { processRoots } from "./processRoots";
-import { ATTRIBUTION_BUDGET_MS, type ProcessBounds, type ProcessWindow, processWindow } from "./resourceAttribution";
+import {
+  ATTRIBUTION_BUDGET_MS,
+  ATTRIBUTION_DEADLINE_MS,
+  type ProcessBounds,
+  type ProcessWindow,
+  processWindow,
+} from "./resourceAttribution";
 export type { ProcessWindow } from "./resourceAttribution";
 import { folderOwners, readWorkingFolders } from "./workingFolders";
 
@@ -89,7 +95,9 @@ export class ResourceSampler {
   private processBounds: ProcessBounds | undefined;
   private rawPending: Promise<ProcessPass | undefined> | undefined;
   private foldersPending: Promise<Map<number, string> | undefined> | undefined;
-  private pairedMemoryPending: Promise<{ memory: ResourceMemory | null; started: number; ended: number }> | undefined;
+  private pairedMemoryPending:
+    | Promise<{ memory: ResourceMemory | null; started: number; ended: number }>
+    | undefined;
   private generation = 0;
   private processBaseline: ProcessPass | undefined;
   private baseline: { cpus: CpuInfo[]; at: number } | undefined;
@@ -316,7 +324,9 @@ export class ResourceSampler {
     }
   }
 
-  private readPairedMemory(): Promise<{ memory: ResourceMemory | null; started: number; ended: number }> | undefined {
+  private readPairedMemory():
+    | Promise<{ memory: ResourceMemory | null; started: number; ended: number }>
+    | undefined {
     if (this.pairedMemoryPending) return undefined;
     const pending = this.readMemory();
     this.pairedMemoryPending = pending;
@@ -347,7 +357,7 @@ export class ResourceSampler {
       const readProcess = this.options.processes;
       const generation = ++this.generation;
       const began = performance.now();
-      const cutoff = began + ATTRIBUTION_BUDGET_MS;
+      const cutoff = began + ATTRIBUTION_DEADLINE_MS;
       const previous = this.baseline;
       this.baseline = undefined;
       const elapsed = previous ? now() - previous.at : -1;
@@ -388,7 +398,8 @@ export class ResourceSampler {
         const nextPass = next ? await beforeCutoff(next, cutoff) : undefined;
         if (validPass(nextPass)) lastPass = nextPass;
       }
-      const pairedPending = lastPass && performance.now() < cutoff ? this.readPairedMemory() : undefined;
+      const pairedPending =
+        lastPass && performance.now() < cutoff ? this.readPairedMemory() : undefined;
       const folderPending = lastPass?.rows
         ? this.acquireFolders(lastPass.rows, diskTasks, lastPass.folders)
         : undefined;
@@ -414,7 +425,12 @@ export class ResourceSampler {
       this.baseline = { cpus: last, at };
       if (lastPass && paired) {
         this.processBaseline = lastPass;
-        this.processBounds = { began: lastPass.began, ended: lastPass.ended, memoryStarted: paired.started, memoryEnded: paired.ended };
+        this.processBounds = {
+          began: lastPass.began,
+          ended: lastPass.ended,
+          memoryStarted: paired.started,
+          memoryEnded: paired.ended,
+        };
       }
       const firstProcesses = firstPass?.rows ?? null;
       const firstAt = firstPass?.beganWall ?? 0;
@@ -433,7 +449,7 @@ export class ResourceSampler {
         : new Map<number, string>();
       const processes = lastProcesses
         ? processResources(
-            firstPass !== lastPass ? firstProcesses ?? [] : [],
+            firstPass !== lastPass ? (firstProcesses ?? []) : [],
             lastProcesses,
             diskAndProcessOwners,
             processMs,
