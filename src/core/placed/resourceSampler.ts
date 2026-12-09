@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { type CpuInfo, cpus } from "node:os";
+import { clearTimeout, setTimeout } from "node:timers";
 import { setTimeout as wait } from "node:timers/promises";
 import type { DiskObservation, DiskReceipt } from "@shared/diskResources";
 import {

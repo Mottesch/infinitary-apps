@@ -500,7 +500,7 @@ export class LoadLine {
   ): void {
     if (this.stopped || this.failure) return;
     if (
-      processBounds &&
+      !processBounds ||
       (!Number.isFinite(processBounds.began) ||
         !Number.isFinite(processBounds.ended) ||
         !Number.isFinite(processBounds.memoryStarted) ||

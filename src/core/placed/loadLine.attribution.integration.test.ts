@@ -27,12 +27,21 @@ it("retains reservations when a fresh reading cannot confirm an earlier exit", a
     cpu: { logicalCpus: 2, idleFraction: 0 },
     memory: { totalBytes: 8 * 1024 ** 3, freeBytes: 0, availableBytes: 0, memoryPressure: "normal" },
   };
+  const observePaired = (observation: ResourceObservation) => {
+    const started = performance.now() - 10;
+    line.observe(observation, rows, started, undefined, undefined, {
+      began: started,
+      ended: started + 1,
+      memoryStarted: started + 2,
+      memoryEnded: started + 3,
+    });
+  };
   try {
-    line.observe(sample, rows);
+    observePaired(sample);
     expect((await line.forTask("first").claim({ pid: 4302, demand: { cpu: 2, memoryBytes: 1024 ** 3 } })).state).toBe("running");
     expect((await line.forTask("second").claim({ pid: 4403, demand: { cpu: 2, memoryBytes: 1024 ** 3 } })).state).toBe("waiting");
     rows = [...initial.filter((row) => row.pid !== 4302), ...helper];
-    line.observe({ ...sample, memory: { ...sample.memory, memoryPressure: "warning" } }, rows);
+    observePaired({ ...sample, memory: { ...sample.memory, memoryPressure: "warning" } });
     expect(line.snapshot().runs.find((run) => run.taskId === "second")?.state).toBe("waiting");
     line.observe(sample, null);
     expect(line.snapshot().runs.find((run) => run.taskId === "second")?.state).toBe("waiting");
@@ -45,6 +54,8 @@ it("retains reservations when a fresh reading cannot confirm an earlier exit", a
     });
     expect(line.snapshot().runs.find((run) => run.taskId === "second")?.state).toBe("waiting");
     line.observe(sample, rows);
+    expect(line.snapshot().runs.find((run) => run.taskId === "second")?.state).toBe("waiting");
+    observePaired(sample);
     expect(line.snapshot().runs.find((run) => run.taskId === "second")?.state).toBe("running");
     expect(line.snapshot().runs.find((run) => run.taskId === "first")?.state).toBe("running");
   } finally {
