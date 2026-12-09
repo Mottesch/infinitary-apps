@@ -6,7 +6,7 @@ import { LoadLine } from "./loadLine";
 import { processesFromPs } from "./processResources";
 
 it("retains reservations when a fresh reading cannot confirm an earlier exit", async () => {
-  // INA-9's exit carry-over reproduction uses recorded process identities and a surviving helper.
+  // The recorded process identities include a helper that outlives its leader.
   const initial = processesFromPs(`  4301  4210  4210 0:00.02  2800 Tue Nov  3 16:25:01 2026
   4302  4301  4302 0:00.04  3120 Tue Nov  3 16:25:01 2026
   4402  4210  4210 0:00.02  2800 Tue Nov  3 21:25:10 2026

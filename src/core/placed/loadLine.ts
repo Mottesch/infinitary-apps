@@ -365,6 +365,10 @@ export class LoadLine {
   private room: { id: string; free: LoadDemand } | undefined;
   private failure: unknown;
   private stopped = false;
+  /**
+   * The sampler's newest process table and when its reading began, so a
+   * claim verifies a caller it already lists without another listing.
+   */
   private table: { rows: ProcessReading[]; at: number } | undefined;
   /** Held claims, each told when the line changes so it can see whether its run did. */
   private readonly listeners = new Set<() => void>();
@@ -542,6 +546,7 @@ export class LoadLine {
       this.cpuSequence = observation.sequence;
     }
     this.latest = { observation, at: cpuWindow ? Math.min(started, cpuWindow.end) : started };
+    // An unreadable table leaves no older one to verify callers by.
     this.table = processes ? { rows: processes, at: this.latest.at } : undefined;
     try {
       if (processes) {
@@ -784,6 +789,10 @@ export class LoadLine {
     for (const listener of [...this.listeners]) listener();
   }
 
+  /**
+   * The sampler's table when it is fresh and lists the caller; otherwise a
+   * new listing, as for a wrapper born after the sampler's last reading.
+   */
   private async rowsFor(pid: number): Promise<ProcessReading[] | null> {
     const table = this.table;
     const age = table ? this.now() - table.at : Number.NaN;
@@ -806,6 +815,8 @@ export class LoadLine {
     if (!input.parent && this.leavesForMove(taskId, input.pid)) throw this.moveRefusal();
     const rows = await this.rowsFor(input.pid);
     this.check();
+    // A Windows leader's group is set below in the sampler's shared table too,
+    // which is what the job it now leads makes true for later readings.
     const row = rows?.find((row) => row.pid === input.pid);
     if (!row) {
       // The move may have been asked during the read; a claim not yet told to start leaves.

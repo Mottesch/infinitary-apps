@@ -329,7 +329,7 @@ describe("a process window measured from its passes", () => {
       processes: async () => {
         const pass = passes.shift();
         if (!pass) throw new Error("No pass left");
-        clock = pass.ended;
+        clock = pass.ended + (pass.began === 100 ? 30 : 150);
         return pass;
       },
       now: () => clock,
