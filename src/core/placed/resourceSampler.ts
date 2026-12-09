@@ -31,7 +31,9 @@ import {
   type ProcessWindow,
   processWindow,
 } from "./resourceAttribution";
+
 export type { ProcessWindow } from "./resourceAttribution";
+
 import { folderOwners, readWorkingFolders } from "./workingFolders";
 
 export type CpuWindow = { epoch: string; start: number; end: number };

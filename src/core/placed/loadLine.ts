@@ -502,14 +502,14 @@ export class LoadLine {
     if (
       !processBounds ||
       !Number.isFinite(processBounds.began) ||
-        !Number.isFinite(processBounds.ended) ||
-        !Number.isFinite(processBounds.memoryStarted) ||
-        !Number.isFinite(processBounds.memoryEnded) ||
-        processBounds.began < started ||
-        processBounds.ended < processBounds.began ||
-        processBounds.memoryStarted < processBounds.ended ||
-        processBounds.memoryEnded < processBounds.memoryStarted ||
-        processBounds.memoryEnded - processBounds.ended > ATTRIBUTION_BUDGET_MS ||
+      !Number.isFinite(processBounds.ended) ||
+      !Number.isFinite(processBounds.memoryStarted) ||
+      !Number.isFinite(processBounds.memoryEnded) ||
+      processBounds.began < started ||
+      processBounds.ended < processBounds.began ||
+      processBounds.memoryStarted < processBounds.ended ||
+      processBounds.memoryEnded < processBounds.memoryStarted ||
+      processBounds.memoryEnded - processBounds.ended > ATTRIBUTION_BUDGET_MS ||
       processBounds.memoryEnded > this.now()
     )
       processes = null;
