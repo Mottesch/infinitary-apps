@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import { type ResourceObservation } from "@shared/resources";
+import type { ResourceObservation } from "@shared/resources";
 import { expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { LoadLine } from "./loadLine";
