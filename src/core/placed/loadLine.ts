@@ -365,6 +365,7 @@ export class LoadLine {
   private room: { id: string; free: LoadDemand } | undefined;
   private failure: unknown;
   private stopped = false;
+  private table: { rows: ProcessReading[]; at: number } | undefined;
   /** Held claims, each told when the line changes so it can see whether its run did. */
   private readonly listeners = new Set<() => void>();
 
@@ -541,6 +542,7 @@ export class LoadLine {
       this.cpuSequence = observation.sequence;
     }
     this.latest = { observation, at: cpuWindow ? Math.min(started, cpuWindow.end) : started };
+    this.table = processes ? { rows: processes, at: this.latest.at } : undefined;
     try {
       if (processes) {
         const byPid = new Map(processes.map((row) => [row.pid, row]));
@@ -782,7 +784,16 @@ export class LoadLine {
     for (const listener of [...this.listeners]) listener();
   }
 
-  private async rowsFor(): Promise<ProcessReading[] | null> {
+  private async rowsFor(pid: number): Promise<ProcessReading[] | null> {
+    const table = this.table;
+    const age = table ? this.now() - table.at : Number.NaN;
+    if (
+      table &&
+      age >= 0 &&
+      age <= RESOURCE_MAX_AGE_MS &&
+      table.rows.some((row) => row.pid === pid)
+    )
+      return table.rows;
     return (this.options.processes ?? readProcesses)();
   }
 
@@ -793,7 +804,7 @@ export class LoadLine {
       throw new Error("The run has no process identity.");
     // Before the table read, so an unreadable table cannot keep the wrapper waiting.
     if (!input.parent && this.leavesForMove(taskId, input.pid)) throw this.moveRefusal();
-    const rows = await this.rowsFor();
+    const rows = await this.rowsFor(input.pid);
     this.check();
     const row = rows?.find((row) => row.pid === input.pid);
     if (!row) {
@@ -1066,7 +1077,7 @@ export class LoadLine {
    */
   private async peak(taskId: string, caller: number): Promise<LoadPeak> {
     this.check();
-    const rows = await this.rowsFor();
+    const rows = await this.rowsFor(caller);
     this.check();
     // The wrapper asks while it lives, so its birth stamp tells its run from an
     // earlier one whose caller had the same number; an unreadable table cannot.

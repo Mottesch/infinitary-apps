@@ -731,7 +731,7 @@ ${pid}  ${pid - 1}  ${pid} 0:00.03  3100 Tue Nov  3 21:25:10 2026
   it("names the empty computer's room to a waiting run that asks more than half of it", async () => {
     const rows = [...leader(4302), ...leader(4403), ...leader(4503), ...leader(4603)];
     const f = line(() => rows);
-    f.line.observe(busy, rows);
+    f.observe(busy, rows);
     const a = await held(
       f.line.forTask("A").claim({ pid: 4302, demand: { cpu: 10, memoryBytes: gib } }),
     );

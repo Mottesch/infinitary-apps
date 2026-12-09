@@ -7,9 +7,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import * as platform from "../platform";
 import { DISK_BRAKE_SCAN_MS } from "./diskBrakeWindow";
 import { DiskPauses } from "./diskPauses";
-import { type ProcessPass, processResources } from "./processResources";
-import { processWindow } from "./resourceAttribution";
-import { type CpuWindow, ResourceSampler } from "./resourceSampler";
+import type { ProcessPass } from "./processResources";
+import { type CpuWindow, type ProcessWindow, ResourceSampler } from "./resourceSampler";
 
 /**
  * INF-213: the memory seam is asynchronous because a Mac sample reads vm_stat
@@ -310,28 +309,45 @@ describe("a process window measured from its passes", () => {
       cpuMs,
       residentBytes: 50136 * 1024,
     });
-    // The first pass began 3 s after the sample asked, as one queued behind another does,
-    // and the sample heard of each later than it ended: 0.4 s, then 1.9 s.
     const passes: ProcessPass[] = [
-      { rows: [row(1310)], began: 3_000, ended: 3_100, beganWall: 1_796_687_300_000 },
-      { rows: [row(1810)], began: 6_250, ended: 6_350, beganWall: 1_796_687_303_250 },
+      { rows: [row(1310)], began: 100, ended: 200, beganWall: 1_796_687_300_000 },
+      { rows: [row(1810)], began: 700, ended: 800, beganWall: 1_796_687_300_600 },
     ];
-    const first = passes[0];
-    const last = passes[1];
-    if (!first || !last?.rows) throw new Error("Recorded process passes are unavailable");
-    const window = processWindow(first, last);
-    expect(window?.firstAt).toBe(1_796_687_300_000);
-    expect(window?.elapsedMs).toBe(3_250);
-    if (!window) throw new Error("Process window unavailable");
-    const observation = processResources(
-      window.first,
-      last.rows,
-      new Map(),
-      window.elapsedMs,
-      window.firstAt,
-    );
-    if (observation.status !== "sampled") throw new Error("Process observation unavailable");
-    // 500 ms of processor time over the passes' 3.25 s.
-    expect(observation.other.cpuCores).toBeCloseTo(500 / 3_250, 10);
+    let clock = 0;
+    let reads = 0;
+    const windows: (ProcessWindow | undefined)[] = [];
+    const performanceClock = vi.spyOn(performance, "now").mockImplementation(() => clock);
+    const sampler = new ResourceSampler({
+      memory: () => ({ totalBytes: 8 * 1024 ** 3, freeBytes: 3 * 1024 ** 3 }),
+      cpus: () => [
+        {
+          model: "Recorded CPU",
+          speed: 0,
+          times: { user: ++reads * 70, nice: 0, sys: reads * 120, idle: reads * 60, irq: 0 },
+        },
+      ],
+      processes: async () => {
+        const pass = passes.shift();
+        if (!pass) throw new Error("No pass left");
+        clock = pass.ended;
+        return pass;
+      },
+      now: () => clock,
+      wait: async (ms) => {
+        clock += ms;
+      },
+      observed: (_observation, _processes, _started, window) => windows.push(window),
+    });
+    try {
+      const observation = await sampler.read();
+      expect(windows[0]?.firstAt).toBe(1_796_687_300_000);
+      expect(windows[0]?.elapsedMs).toBe(600);
+      if (observation.status !== "sampled" || observation.processes?.status !== "sampled")
+        throw new Error("Process observation unavailable");
+      expect(observation.processes.other.cpuCores).toBeCloseTo(500 / 600, 10);
+    } finally {
+      sampler.dispose();
+      performanceClock.mockRestore();
+    }
   });
 });

@@ -87,3 +87,26 @@ it("starts memory while optional folder attribution remains held", async () => {
     sampler.dispose();
   }
 });
+
+it("reports the first timely cold process pass when the second stays held", async () => {
+  const release = deferred<void>();
+  let calls = 0;
+  const sampler = new ResourceSampler({
+    memory: () => ({ totalBytes: totalmem(), freeBytes: freemem() }),
+    processes: async () => {
+      calls++;
+      if (calls === 2) await release.promise;
+      return readProcessPass();
+    },
+  });
+  try {
+    const reading = await sampler.read();
+    expect(calls).toBe(2);
+    if (reading.status !== "sampled" || reading.processes?.status !== "sampled")
+      throw new Error("Process use is unavailable");
+    expect(reading.processes.other.cpuCores).toBeUndefined();
+  } finally {
+    release.resolve();
+    sampler.dispose();
+  }
+});

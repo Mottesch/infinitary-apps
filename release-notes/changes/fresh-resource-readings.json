@@ -5,7 +5,7 @@
       "kind": "fix",
       "area": "crewmates",
       "title": "Work can start when resource readings stay fresh",
-      "body": "A slow process reading could leave a computer's resource readings unavailable and hold work in its queue. Resource readings now continue while process attribution is delayed, without using unpaired process data to admit work.",
+      "body": "Reading which programs run on a computer can be slow and leave work waiting. Resource readings now stay fresh meanwhile, and work still starts only on readings that can be trusted.",
       "noPicture": "This changes resource sampling and work admission, not a screen.",
       "provenance": { "origin": "change" }
     }

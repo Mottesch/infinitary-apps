@@ -394,21 +394,24 @@ export class ResourceSampler {
       let firstPass =
         processAge >= 0 && processAge <= RESOURCE_MAX_SAMPLE_MS ? this.processBaseline : undefined;
       let lastPass = validPass(acquired) ? acquired : undefined;
+      let pairedPending =
+        lastPass && performance.now() < cutoff ? this.readPairedMemory() : undefined;
+      let paired = pairedPending ? await beforeCutoff(pairedPending, cutoff) : undefined;
       if (!firstPass && lastPass) {
         firstPass = lastPass;
         const next = this.acquireProcesses();
         const nextPass = next ? await beforeCutoff(next, cutoff) : undefined;
-        if (validPass(nextPass)) lastPass = nextPass;
+        if (validPass(nextPass)) {
+          lastPass = nextPass;
+          pairedPending = this.readPairedMemory();
+          paired = pairedPending ? await beforeCutoff(pairedPending, cutoff) : undefined;
+        }
       }
-      const pairedPending =
-        lastPass && performance.now() < cutoff ? this.readPairedMemory() : undefined;
-      const folderPending = lastPass?.rows
-        ? this.acquireFolders(lastPass.rows, diskTasks, lastPass.folders)
-        : undefined;
-      const [paired, folders] = await Promise.all([
-        pairedPending ? beforeCutoff(pairedPending, cutoff) : undefined,
-        folderPending ? beforeCutoff(folderPending, cutoff) : undefined,
-      ]);
+      const folderPending =
+        lastPass?.rows && performance.now() < cutoff
+          ? this.acquireFolders(lastPass.rows, diskTasks, lastPass.folders)
+          : undefined;
+      const folders = folderPending ? await beforeCutoff(folderPending, cutoff) : undefined;
       const initial = await initialMemory;
       if (generation !== this.generation) return unknown("interrupted");
       if (paired && (!paired.memory || !validResourceMemory(paired.memory)))
@@ -419,7 +422,7 @@ export class ResourceSampler {
         validResourceMemory(paired.memory) &&
         lastPass.ended <= paired.started &&
         paired.ended - lastPass.ended <= ATTRIBUTION_BUDGET_MS;
-      const memory = validPair ? paired.memory : initial.memory;
+      const memory = validPair && paired ? paired.memory : initial.memory;
       if (!memory || !validResourceMemory(memory)) return unknown("unavailable");
       if (!validPair) lastPass = undefined;
       const lastProcesses = lastPass?.rows ?? null;
