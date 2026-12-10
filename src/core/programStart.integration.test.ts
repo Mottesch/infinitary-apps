@@ -2,6 +2,7 @@ import { ChildProcess } from "node:child_process";
 import { once } from "node:events";
 import {
   chmodSync,
+  existsSync,
   mkdirSync,
   readdirSync,
   readFileSync,
@@ -13,7 +14,7 @@ import { constants as system } from "node:os";
 import { join } from "node:path";
 import { beforeAll, describe, expect, it, onTestFinished, vi } from "vitest";
 import { scratchDir } from "../../tests/helpers/scratchDirs";
-import { readGitHubCliToken } from "./forge/githubCli";
+import { GITHUB_CLI_TIMEOUT_MS, readGitHubCliToken } from "./forge/githubCli";
 import { startProgram, startWithoutCopying } from "./programStart";
 import { runGitProcess } from "./workspace/gitProcess";
 
@@ -33,6 +34,16 @@ function plant(path: string, script: string, mode = 0o755): string {
   return path;
 }
 
+/** A script's words that say its own number and that of the program it started last. */
+const SAY_NUMBERS = `echo $$ $! > ${at("said.new")}; mv ${at("said.new")} ${at("said")}`;
+
+async function numbersSaid(): Promise<[own: number, started: number]> {
+  const said = await vi.waitFor(() => readFileSync(at("said"), "utf8"));
+  rmSync(at("said"));
+  const [own = 0, started = 0] = said.split(" ").map(Number);
+  return [own, started];
+}
+
 /** Two folders for PATH: the first holds a `tool` nobody may run, `link/..` is the second. */
 function plantPrograms(): void {
   for (const name of ["first", "second"]) mkdirSync(at(name));
@@ -48,6 +59,7 @@ function plantPrograms(): void {
 case $4 in
   github.com) echo a_token ;;
   group) echo "in_group_$(cut -d " " -f 5 /proc/$$/stat)" ;;
+  helped) sleep 60 & ${SAY_NUMBERS}; echo a_token ;;
   *) echo "no oauth token found for $4" >&2; exit 1 ;;
 esac
 `,
@@ -152,13 +164,10 @@ const kept: Record<string, () => Promise<unknown>> = {
   "its place among processes, and what a stop ends": async () => {
     const places: unknown[] = [];
     for (const stopAlone of [false, true]) {
-      const said = at("started");
       const asked = new AbortController();
-      const script = `sleep 60 & echo $$ $! > ${said}.new; mv ${said}.new ${said}; wait`;
+      const script = `sleep 60 & ${SAY_NUMBERS}; wait`;
       const run = told("sh", ["-c", script], { signal: asked.signal, stopAlone });
-      const numbers = await vi.waitFor(() => readFileSync(said, "utf8"));
-      rmSync(said);
-      const [outer = 0, inner = 0] = numbers.split(" ").map(Number);
+      const [outer, inner] = await numbersSaid();
       const { parent, group, session } = kin(outer);
       const place = {
         ours: parent === process.pid,
@@ -285,6 +294,34 @@ describe.runIf(process.platform === "linux")("git and GitHub CLI started on Linu
     const { group } = kin(process.pid);
     const answered = await readGitHubCliToken(at("gh"), "group", { PATH });
     expect(answered).toEqual({ token: `in_group_${group}` });
+  });
+
+  // A helper left running holds the output of the program that started it
+  // open, so only the limit ends that run, and by then the program's number
+  // may be another one's.
+  it.each<[string, () => Promise<unknown>, unknown]>([
+    ["GitHub CLI", () => readGitHubCliToken(at("gh"), "helped", { PATH }), { token: "a_token" }],
+    [
+      "git",
+      () => told(at("gh"), ["", "", "", "helped"], { timeoutMs: GITHUB_CLI_TIMEOUT_MS }),
+      "a_token\n",
+    ],
+  ])("gives at its limit what %s said before a helper outlived it", async (_, run, said) => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const signals = vi.spyOn(process, "kill");
+    onTestFinished(() => {
+      vi.useRealTimers();
+      signals.mockRestore();
+    });
+    const answer = run();
+    const [own, helper] = await numbersSaid();
+    onTestFinished(() => {
+      process.kill(helper);
+    });
+    await vi.waitUntil(() => !existsSync(`/proc/${own}`));
+    vi.advanceTimersByTime(GITHUB_CLI_TIMEOUT_MS);
+    expect(await answer).toEqual(said);
+    expect(signals).not.toHaveBeenCalled();
   });
 
   // The system may give a number to another program once an exit is read, and

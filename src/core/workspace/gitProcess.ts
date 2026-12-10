@@ -48,12 +48,15 @@ export function runGitProcess(
     let killed = false;
     let settled = false;
     const stop = (why?: Error): void => {
-      if (killed || child.exitCode !== null || child.signalCode !== null) return;
+      if (killed) return;
       killed = true;
       failure ??= why;
-      // Its helpers hold these pipes too: the run ends when git does.
+      // Its helpers hold these pipes too: the run ends when git does, or now
+      // where git ended and a helper did not.
       child.stdout?.destroy();
       child.stderr?.destroy();
+      // Its number, and its group's, may be another program's by then.
+      if (child.exitCode !== null || child.signalCode !== null) return;
       try {
         if (ownGroup && child.pid !== undefined) process.kill(-child.pid, "SIGTERM");
         else child.kill("SIGTERM");
