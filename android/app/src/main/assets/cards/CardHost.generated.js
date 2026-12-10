@@ -242799,6 +242799,8 @@ ${startersHtml()}`;
       callId: string(),
       toolName: string(),
       isError: boolean(),
+      /** A compaction that failed with every retry of its summary used (`attempts-spent.md`). */
+      attemptsSpent: literal(true).optional(),
       /** Usage reported by model-powered tool work, separate from a conversational turn. */
       usage: usageSchema.optional(),
       observed: observedSchema

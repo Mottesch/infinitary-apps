@@ -93,6 +93,31 @@ describe("CrewSupervisor", () => {
     expect(ops.some((line) => line.includes("may be stuck"))).toBe(true);
   });
 
+  // The ask: while a conversation is being shortened, the quiet notice says attempts are still running.
+  it("says attempts are still running when a quiet turn is shortening its conversation", async () => {
+    const crewmate = fakeCrewmate();
+    const { supervisor, tasks, ops } = setup(crewmate);
+    const { taskId } = await supervisor.intake.commission({
+      title: "Read the big logs",
+      intent: intentOf("read the big logs"),
+    });
+    await tick();
+    crewmate.emit({
+      type: "tool_start",
+      taskId,
+      callId: "t:compaction",
+      toolName: "compact_context",
+    });
+
+    supervisor.watch.checkQuietTasks(Date.now() + QUIET_CARD_MS + 60_000);
+    await tick();
+
+    expect(ops.find((line) => line.includes("may be stuck"))).toContain("still running");
+    expect(
+      tasks.timeline(taskId).find((event) => event.text?.includes("may be stuck"))?.text,
+    ).toContain("attempts still running");
+  });
+
   // INF-2603, the captain's answers "Any open call, including the
   // crewmate's own, such as a test run open for 40 minutes" and "Wake the
   // first mate once, naming what the steer waits behind". A call the

@@ -16,9 +16,9 @@ import { ModelWaitError, NotAcceptedError, OpenedNothingError } from "./taskMove
  */
 export const CONTEXT_CONTINUE_TEXT =
   "Carry on with your task from where its record shows it stands.";
-/** The task's timeline line when a new conversation replaces one over the model's context limit. */
+/** The task's timeline line when a new conversation replaces one a full one (`contextSpent`, or an overflow). */
 const CONTEXT_RENEWED_NOTE =
-  "its conversation reached the model's context limit, so it continues in a new one; the earlier one is kept";
+  "its conversation was full, so it continues in a new one; the earlier one is kept";
 
 /**
  * A crewmate's conversation let go for a fresh one (docs/inbox.md, "Stuck at
@@ -144,7 +144,7 @@ export class CrewRenewals {
    * unstick): `restart` lets the conversation go and opens a fresh one told
    * why, which serves its brief and the kept guidance; `move` moves it to
    * the app's pick off the provider that refused it. A task whose
-   * conversation is over the model's context limit (`contextSpent`) takes
+   * conversation is full (`contextSpent`) takes
    * `restart` too. A `move` that carries the provider's refusal, as the
    * first mate read it in the crewmate's report, moves the task whether or
    * not it is stuck, and holds the account it ran on (`moveOffRefused`).
@@ -375,7 +375,7 @@ export class CrewRenewals {
             task: { id: task.id, title: task.title },
             crewmate: task.crewmate,
             error: capWithOverflow(
-              `its conversation reached the model's context limit, and a new one could not open: ${message}`,
+              `its conversation was full, and a new one could not open: ${message}`,
               "turn-error",
             ),
           },

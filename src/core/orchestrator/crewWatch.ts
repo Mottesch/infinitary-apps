@@ -35,7 +35,7 @@ import { RunWatcher } from "./runWatch";
 import { TAG_LOOK_MS } from "./tagWaits";
 import { ModelWaitError, NotAcceptedError } from "./taskMoves";
 import type { Ticker } from "./ticker";
-import { afterAttempts, type OpenCallFact } from "./turnWakes";
+import { afterAttempts, isShortening, type OpenCallFact } from "./turnWakes";
 import {
   guidanceOf,
   laneText,
@@ -1025,6 +1025,8 @@ export class CrewWatch {
         ...calls.map(
           (call) => `inside ${call.tool} for ${formatDurationShort(Math.max(0, now - call.since))}`,
         ),
+        // i18n-exempt: the quiet note stays English, as its other words do (docs/i18n.md)
+        ...(isShortening(calls) ? ["shortening its conversation, attempts still running"] : []),
         ...(unread.length > 0
           ? [`${unread.length} steer${unread.length === 1 ? "" : "s"} unread`]
           : []),

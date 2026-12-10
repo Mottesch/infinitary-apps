@@ -182,3 +182,65 @@ describe("a crewmate whose fresh conversation overflows too", () => {
     await openedThird(h, before);
   });
 });
+
+/**
+ * A summary that failed on every attempt (the ask: a Codex conversation whose
+ * summary request kept losing its connection started the same round again):
+ * the conversation is marked full, as an overflowing one is.
+ */
+describe("a crewmate whose summary failed on every attempt", () => {
+  const { clockedSetup } = idleLadderHarness();
+  const call = { callId: "t:compaction", toolName: "compact_context" };
+
+  async function summaryFailed() {
+    const first = fakeCrewmate();
+    const fresh = fakeCrewmate({
+      sessionId: "s2",
+      resume: { backend: "pi", sessionFile: "/tmp/s2.jsonl" },
+    });
+    const h = wakesThroughInbox(clockedSetup(first, { crewmates: [fresh] }));
+    const { taskId } = await h.supervisor.intake.commission({
+      title: "Read the big logs",
+      intent: intentOf("read every log part and report"),
+    });
+    await vi.waitFor(() => expect(first.promptCalls).toHaveLength(1));
+    first.emit({ type: "tool_start", taskId, ...call });
+    first.emit({ type: "tool_end", taskId, ...call, isError: true, attemptsSpent: true });
+    const endTurn = async () => {
+      first.emit({ type: "turn_end", taskId });
+      first.finishPrompt();
+      await settle();
+      await vi.advanceTimersByTimeAsync(80);
+    };
+    return { ...h, first, fresh, taskId, endTurn };
+  }
+
+  it("opens a new conversation at its next wake", async () => {
+    const h = await summaryFailed();
+    await h.endTurn();
+    const before = heard(h.first);
+    await h.supervisor.steer.steerInternal(h.taskId, "Checks passed.", SUPERVISOR_STEER);
+    await settle();
+    await vi.waitFor(() => expect(h.fresh.promptCalls).toHaveLength(1));
+    expect(h.fresh.promptCalls[0]).toContain("Checks passed.");
+    expect(heard(h.first)).toBe(before);
+  });
+
+  it("lets the first mate restart it with update_task unstick restart", async () => {
+    const h = await summaryFailed();
+    await h.endTurn();
+    const answer = await h.supervisor.turns.unstick(h.taskId, "restart");
+    expect(answer.ok).toBe(true);
+    await vi.waitFor(() => expect(h.fresh.promptCalls).toHaveLength(1));
+  });
+
+  it("keeps the conversation when a later summary of it goes through", async () => {
+    const h = await summaryFailed();
+    h.first.emit({ type: "context_compacted" });
+    await h.endTurn();
+    await h.supervisor.steer.steerInternal(h.taskId, "Checks passed.", SUPERVISOR_STEER);
+    await settle();
+    await vi.waitFor(() => expect(h.first.promptCalls).toHaveLength(2));
+    expect(h.fresh.promptCalls).toHaveLength(0);
+  });
+});

@@ -510,6 +510,8 @@ export class CrewSessions {
    * cannot say, is steered into that turn at once.
    */
   hearFold(task: TaskRuntime, event: SessionEvent): void {
+    // A summary that went through ends what a failed one marked.
+    if (event.type === "context_compacted") task.contextSpent = undefined;
     const before = task.fold;
     task.fold = heardFold(before, event, task.session?.sessionId);
     if (task.fold === before) return;

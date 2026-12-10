@@ -667,17 +667,33 @@ export function piSessionEvents(
     }
     return { ...combined, requests: each };
   }
+  // A failed summary Pi retried to its last allowed attempt. One it does not
+  // retry, such as a spent allowance, says nothing about the next compaction.
+  let lastAttempt = false;
   return (event) => marked(event, translated(event));
   function translated(event: unknown): SessionEvent[] {
     const type = (event as { type?: unknown } | null)?.type;
     if (type === "agent_start") running = true;
     if (type === "agent_end") running = false;
-    if (type === "compaction_start") compactionEnded = false;
+    if (type === "compaction_start") {
+      compactionEnded = false;
+      lastAttempt = false;
+    }
+    const retry = event as { attempt?: number; maxAttempts?: number };
+    if (type === "summarization_retry_scheduled" && retry.attempt === retry.maxAttempts)
+      lastAttempt = true;
     if (type === "compaction_end") {
       if (compactionEnded) return [];
       compactionEnded = true;
     }
-    const events = seatEventsFromPiEvent(event, taskId, provider?.());
+    let events = seatEventsFromPiEvent(event, taskId, provider?.());
+    if (type === "compaction_end" && lastAttempt) {
+      events = events.map((seat) =>
+        seat.type === "tool_end" && seat.isError && !(event as { aborted?: boolean }).aborted
+          ? { ...seat, attemptsSpent: true as const }
+          : seat,
+      );
+    }
     if (!running) return events;
     // A fold inside the agent's run comes before its next model request
     // (Pi's threshold fold before the next response), so the turn goes on.
