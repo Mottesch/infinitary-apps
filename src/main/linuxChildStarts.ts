@@ -59,6 +59,9 @@ function systemError(refused: number, syscall: string, about: object = {}): Erro
   return Object.assign(error, { errno: -refused, code, syscall }, about);
 }
 
+/** Streams another child reads or writes in this process's place. */
+const handedOn = new WeakSet<object>();
+
 /** ChildProcess's documented members, for a program `start` runs. */
 class StartedChild extends EventEmitter {
   readonly stdio: (Socket | null)[];
@@ -146,7 +149,7 @@ class StartedChild extends EventEmitter {
     else this.emit("exit", code, signal);
     // A stream nobody reads is read to its end, which lets "close" come. The
     // listeners of this exit come first, as one may still start reading.
-    for (const stream of this.stdio) if (stream?.readable) stream.resume();
+    for (const stream of this.stdio) if (stream?.readable && !handedOn.has(stream)) stream.resume();
     this.closeOne();
   }
 
@@ -382,6 +385,9 @@ export function startChildrenWithoutCopying(): void {
         ? requestOf(file, (args ?? []) as readonly unknown[], options ?? {})
         : undefined;
     if (request) return startChild(start, request);
+    const { stdio } = (options ?? {}) as SpawnOptions;
+    if (Array.isArray(stdio))
+      for (const stream of stdio) if (stream instanceof Socket) handedOn.add(stream);
     return Reflect.apply(node.spawn, childProcess, [file, ...given]);
   };
 

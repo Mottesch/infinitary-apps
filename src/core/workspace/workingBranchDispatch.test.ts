@@ -137,6 +137,15 @@ describe("dispatchBase working branch", () => {
       change(dir, origin);
       expect(await look()).toBe(git(dir, ["rev-parse", now]));
     });
+
+    it("reads a branch that stands for another one every time", async () => {
+      const { dir, look } = await looked();
+      git(dir, ["branch", "trunk", "main"]);
+      git(dir, ["symbolic-ref", "refs/heads/main", "refs/heads/trunk"]);
+      for (let times = 0; times < 2; times += 1) await look();
+      git(dir, ["commit", "-q", "--allow-empty", "-m", "on trunk"]);
+      expect(await look()).toBe(git(dir, ["rev-parse", "trunk"]));
+    });
   });
 
   // Work merged into the working branch has landed: the done-close fact and

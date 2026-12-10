@@ -1,4 +1,4 @@
-import { stat } from "node:fs/promises";
+import { readFile, stat } from "node:fs/promises";
 import { join } from "node:path";
 import type { DispatchBase } from "./workspaceService";
 
@@ -37,27 +37,29 @@ export class UnmovedBranches {
  * The state of each file that decides the default branch and its commit,
  * given the ref that answered last; undefined where they are not all known,
  * which leaves every look to git: a commit read from HEAD itself may follow
- * any branch, and a linked working copy keeps its files elsewhere.
+ * any branch, a ref may stand for another one, and a linked working copy
+ * keeps its files elsewhere.
  */
 async function filesBehind(repoDir: string, ref: string): Promise<string | undefined> {
   const gitDir = join(repoDir, ".git");
   const own = await stat(gitDir).catch(() => undefined);
   if (ref === "HEAD" || !own?.isDirectory()) return undefined;
-  // The ref is `origin/<branch>`, or a branch of this computer by its own name.
-  const branches = new Set(["main", "master", ref, ref.replace(/^origin\//, "")]);
-  const names = [
-    "HEAD",
-    "config",
-    "config.worktree",
-    "packed-refs",
-    "reftable/tables.list",
-    "refs/remotes/origin/HEAD",
-    ...[...branches].flatMap((name) => [`refs/heads/${name}`, `refs/remotes/origin/${name}`]),
-  ];
-  const states = names.map(async (name) => {
+  const replaced = ["HEAD", "config", "config.worktree", "packed-refs", "reftable/tables.list"];
+  const states = replaced.map(async (name) => {
     const file = await stat(join(gitDir, name), { bigint: true }).catch(() => undefined);
     // Git replaces each of these files whole, which gives it a new inode.
     return file ? [file.ino, file.size, file.mtimeNs, file.ctimeNs].join(" ") : "none";
   });
-  return (await Promise.all(states)).join("\n");
+  const read = (name: string) => readFile(join(gitDir, name), "utf8").catch(() => "none");
+  // The ref is `origin/<branch>`, or a branch of this computer by its own name.
+  const branches = new Set(["main", "master", ref, ref.replace(/^origin\//, "")]);
+  const refs = await Promise.all(
+    [...branches].flatMap((name) => [
+      read(`refs/heads/${name}`),
+      read(`refs/remotes/origin/${name}`),
+    ]),
+  );
+  if (refs.some((text) => text.startsWith("ref:"))) return undefined;
+  const named = await read("refs/remotes/origin/HEAD");
+  return [...(await Promise.all(states)), named, ...refs].join("\n");
 }

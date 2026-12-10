@@ -9,6 +9,7 @@ import {
   openSync,
   readdirSync,
   readFileSync,
+  symlinkSync,
   writeFileSync,
 } from "node:fs";
 import { join } from "node:path";
@@ -82,13 +83,15 @@ const settled = (work: Promise<unknown>) => work.catch(told);
 const folder = scratchDir("child-starts-");
 const at = (...names: string[]) => join(folder, ...names);
 
-/** Two folders for PATH: the first holds a `tool` nobody may run. */
+/** Two folders for PATH: the first holds a `tool` nobody may run, `link/..` is the second. */
 function plantPrograms(): void {
   for (const name of ["first", "second"]) mkdirSync(at(name));
   writeFileSync(at("first", "tool"), "#!/bin/sh\necho first\n", { mode: 0o644 });
   writeFileSync(at("second", "tool"), '#!/bin/sh\necho "second $0 $1"\n');
   writeFileSync(at("second", "plain"), 'echo "no program named: $1 $#"\n');
   for (const name of ["tool", "plain"]) chmodSync(at("second", name), 0o755);
+  mkdirSync(at("second", "inner"));
+  symlinkSync(at("second", "inner"), at("link"));
 }
 
 /** Writes through the descriptor `use` hands a child, and reads what arrived. */
@@ -139,6 +142,8 @@ const kept: Record<string, () => Promise<unknown>> = {
       seen(() => spawn("plain", ["x y"], both)),
       seen(() => spawn("tool", ["x"], { cwd: folder, env: { PATH: "second" } })),
       seen(() => spawn("tool", ["x"], { cwd: at("second"), env: { PATH: ":/bin" } })),
+      seen(() => spawn("tool", ["x"], { env: { PATH: `${at("link")}/..:/bin` } })),
+      seen(() => spawn("tool", ["x"], { cwd: at("link"), env: { PATH: "..:/bin" } })),
       seen(() => spawn("./tool", ["x"], { cwd: at("second") })),
       seen(() => spawn("sh", ["-c", "echo $0"], { argv0: "another name" })),
       seen(() => spawn("echo $((1 + 1)) | cat", { shell: true })),
@@ -219,6 +224,7 @@ const kept: Record<string, () => Promise<unknown>> = {
         ),
         seen(() => spawn("ls", ["/proc/self/fd"], { stdio: "pipe" })),
         seen(() => spawn("true", { stdio: [9999, "pipe", "pipe"] })),
+        seen(() => spawn("true", { stdio: [2 ** 30, "pipe", "pipe"] })),
       ]),
     ),
 
@@ -272,6 +278,16 @@ const kept: Record<string, () => Promise<unknown>> = {
     child.on("exit", () => child.stdout.on("data", (chunk) => chunks.push(String(chunk))));
     const end = await once(child, "close");
     return { chunks, end, unread: await once(spawn("echo", ["unread"]), "close") };
+  },
+
+  "output handed on to another child": async () => {
+    const first = spawn("echo", ["handed on"]);
+    const end = once(first, "exit");
+    const second = await seen(() =>
+      spawn("sh", ["-c", "sleep 0.1; cat"], { stdio: [first.stdout, "pipe", "pipe"] }),
+    );
+    first.stdout.destroy();
+    return { second, end: await end };
   },
 
   "all of a large output": async () => {

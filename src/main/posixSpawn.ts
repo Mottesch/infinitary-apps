@@ -1,6 +1,5 @@
 import { constants as files } from "node:fs";
 import { constants as system } from "node:os";
-import { resolve } from "node:path";
 import koffi from "koffi";
 
 /**
@@ -170,11 +169,15 @@ function openStreams(
   return ends;
 }
 
-/** The actions that put each stream in its place, then enter the child's folder. */
-function addActions(c: Libc, actions: Buffer, ends: ChildEnds, cwd: string | undefined): void {
+/**
+ * The actions that put each stream in its place, then enter the child's
+ * folder. Answers 0, or the refusal of a descriptor no process can have.
+ */
+function addActions(c: Libc, actions: Buffer, ends: ChildEnds, cwd: string | undefined): number {
   for (const [place, end] of ends.entries()) {
     if (end !== undefined) {
-      c.addDup2(actions, end, place);
+      const refused = c.addDup2(actions, end, place);
+      if (refused) return refused;
       // Programs expect their standard streams to wait. The mode belongs to
       // the open file, not to the descriptor, so it is cleared from here.
       const mode = place <= 2 ? c.control(end, F_GETFL, 0) : 0;
@@ -184,6 +187,7 @@ function addActions(c: Libc, actions: Buffer, ends: ChildEnds, cwd: string | und
     }
   }
   if (cwd) c.addChdir(actions, cwd);
+  return 0;
 }
 
 /** Runs `attempt` on the program as execvp finds it, and answers 0 or the refusal. */
@@ -202,7 +206,9 @@ function searchProgram(
   let denied = false;
   for (const folder of (path ?? DEFAULT_PATH).split(":")) {
     const program = folder ? `${folder}/${file}` : file;
-    const there = c.access(resolve(cwd ?? "", program), files.X_OK) === 0;
+    // Joined as written: the system follows a link before the ".." after it.
+    const fromHere = cwd && !program.startsWith("/") ? `${cwd}/${program}` : program;
+    const there = c.access(fromHere, files.X_OK) === 0;
     answer = there ? attempt(program) : koffi.errno();
     if (answer === errno.EACCES) denied = true;
     else if (!NOT_IN_THIS_FOLDER.includes(answer)) return answer;
@@ -224,7 +230,7 @@ function start(c: Libc, program: ProgramStart): ProgramStarted {
   const signals = Buffer.alloc(STRUCT_BYTES);
   c.initActions(actions);
   c.initAttributes(attributes);
-  addActions(c, actions, ends, program.cwd);
+  const unplaced = addActions(c, actions, ends, program.cwd);
   // Handled signals reset by themselves; the ones this process ignores, as
   // Node ignores a broken pipe, would stay ignored in the child.
   c.fillSignals(signals);
@@ -235,13 +241,14 @@ function start(c: Libc, program: ProgramStart): ProgramStarted {
   c.setFlags(attributes, POSIX_SPAWN_SETSIGDEF | POSIX_SPAWN_SETSIGMASK | session);
   const pid: [number] = [0];
   const env = [...program.env, null];
-  const refused = searchProgram(c, program, (path) => {
+  const attempt = (path: string) => {
     const answer = c.spawn(pid, path, actions, attributes, [...program.argv, null], env);
     if (answer !== errno.ENOEXEC) return answer;
     // A script that names no program of its own runs in the system's shell.
     const script = ["/bin/sh", path, ...program.argv.slice(1), null];
     return c.spawn(pid, "/bin/sh", actions, attributes, script, env);
-  });
+  };
+  const refused = unplaced || searchProgram(c, program, attempt);
   c.destroyActions(actions);
   c.destroyAttributes(attributes);
   for (const fd of made) c.close(fd);
