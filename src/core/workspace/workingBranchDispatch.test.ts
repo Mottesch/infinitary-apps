@@ -67,7 +67,7 @@ describe("dispatchBase working branch", () => {
       pool: false,
       workingBranch: () => "staging",
     });
-    expect(await service.projectFilesHead(dir, false)).toBe(main);
+    expect(await service.projectFilesHead(dir, false)).toMatchObject({ sha: main });
   });
 
   // Each registered repository is looked at every minute, and the main thread
@@ -89,7 +89,7 @@ describe("dispatchBase working branch", () => {
       git(dir, ["pack-refs", "--all"]);
       before(dir);
       const service = new WorkspaceService({} as never, { pool: false });
-      const look = () => service.projectFilesHead(dir, false, true);
+      const look = async () => (await service.projectFilesHead(dir, false, true)).sha;
       for (let times = 0; times < 2; times += 1) await look();
       return { origin, dir, look, service };
     }

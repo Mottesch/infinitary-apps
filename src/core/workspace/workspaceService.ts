@@ -836,13 +836,17 @@ export class WorkspaceService {
   /**
    * The commit a project's own `.infinitary` files are read at: the host's
    * default branch even while a working branch is set (docs/forge.md, "The
-   * working branch").
+   * working branch"), and whether a look finds it `stayed` (`UnmovedBranches`).
    */
-  async projectFilesHead(repoDir: string, fetch: boolean, look = false): Promise<string> {
+  async projectFilesHead(
+    repoDir: string,
+    fetch: boolean,
+    look = false,
+  ): Promise<{ sha: string; stayed: boolean }> {
     const ask = () => this.dispatchBase(repoDir, "origin", { fetch, hostDefault: true });
     if (look && !fetch) return this.unmoved.defaultCommit(repoDir, ask);
     this.unmoved.forget(repoDir);
-    return (await ask()).sha;
+    return { sha: (await ask()).sha, stayed: false };
   }
 
   /**

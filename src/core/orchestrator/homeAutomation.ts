@@ -8,7 +8,7 @@ import { INBOX_EVENT, INBOX_ID } from "../integrations";
 import type { Inbox } from "../integrations/providers/inbox";
 import type { IntegrationsService } from "../integrations/service";
 import { captainMergeCommits } from "../projectFiles/captainMerges";
-import { ProjectFileRules } from "../projectFiles/projectFileRules";
+import { ProjectFileRules, type ProjectFileRulesOptions } from "../projectFiles/projectFileRules";
 import type { Runbooks } from "../runbooks/runbooks";
 import { ChangeStore } from "../storage/changeStore";
 import type { AppDatabase } from "../storage/db";
@@ -69,7 +69,7 @@ export function startHomeAutomation({
     "list" | "get" | "projectOf" | "fileSettings" | "applyFileSettings" | "waitFileSettings"
   >;
   /** A repository folder's default-branch commit (`ProjectFileRulesOptions.head`). */
-  defaultBranchHead: (repoDir: string, fetch: boolean, look: boolean) => Promise<string>;
+  defaultBranchHead: ProjectFileRulesOptions["head"];
   offerAnswers?: Pick<OfferAnswers, "isDeclined">;
 }) {
   const scheduleStore = new ScheduleStore(db);

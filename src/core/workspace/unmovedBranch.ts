@@ -19,16 +19,20 @@ import type { DispatchBase } from "./workspaceService";
 export class UnmovedBranches {
   private readonly answers = new Map<string, { sha: string; ref: string; files?: string }>();
 
-  async defaultCommit(repoDir: string, ask: () => Promise<DispatchBase>): Promise<string> {
+  /** The commit, and whether it stayed: nothing git answers from changed since the last look. */
+  async defaultCommit(
+    repoDir: string,
+    ask: () => Promise<DispatchBase>,
+  ): Promise<{ sha: string; stayed: boolean }> {
     const last = this.answers.get(repoDir);
     // Read before git is asked: a branch that moves meanwhile then differs
     // from what is kept here, and the next look asks again.
     const files = last && (await filesBehind(repoDir, last.ref));
-    if (last?.files !== undefined && last.files === files) return last.sha;
+    if (last?.files !== undefined && last.files === files) return { sha: last.sha, stayed: true };
     const { sha, ref, ahead } = await ask();
     const known = files !== undefined && last?.ref === ref && !ahead;
     this.answers.set(repoDir, { sha, ref, ...(known ? { files } : {}) });
-    return sha;
+    return { sha, stayed: false };
   }
 
   forget(repoDir: string): void {

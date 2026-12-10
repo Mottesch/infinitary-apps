@@ -12,21 +12,23 @@
  * Each rule is checked over seeded sequences of commits and reads.
  */
 import { execFileSync } from "node:child_process";
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { Scheduler } from "@core/orchestrator/scheduler";
 import type { TypedWake } from "@core/orchestrator/wakes";
 import { ScheduleStore } from "@core/storage/scheduleStore";
-import { afterEach, describe, expect, it } from "vitest";
+import { WorkspaceService } from "@core/workspace/workspaceService";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { freshDatabase } from "../../../tests/helpers/database";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { pickFrom, seededRandom } from "../../../tests/helpers/seededRandom";
-import { ProjectFileRules } from "./projectFileRules";
+import { ProjectFileRules, type ProjectFileRulesOptions } from "./projectFileRules";
 
 const ZONE = "America/Los_Angeles";
 const NOW = Date.parse("2026-12-01T12:00:00Z");
 const cleanups: (() => void)[] = [];
 afterEach(() => {
+  vi.unstubAllEnvs();
   for (const cleanup of cleanups.splice(0)) cleanup();
 });
 
@@ -106,8 +108,7 @@ function world(
   projects: Map<string, string>,
   hooks: {
     captainMerges?: (repoId: string) => readonly string[];
-    /** What the minute's look is told instead of the branch's commit. */
-    lastLook?: () => string | undefined;
+    head?: ProjectFileRulesOptions["head"];
   } = {},
 ) {
   let now = NOW;
@@ -133,10 +134,12 @@ function world(
       const project = projects.get(repoId);
       return project ? { id: project, key: project.toUpperCase(), name: project } : undefined;
     },
-    head: async (dir, fetch, look) => {
-      fetches.push(fetch);
-      return (look && hooks.lastLook?.()) || git(dir, "rev-parse", "main");
-    },
+    head:
+      hooks.head ??
+      (async (dir, fetch) => {
+        fetches.push(fetch);
+        return { sha: git(dir, "rev-parse", "main"), stayed: false };
+      }),
     captainMerges:
       hooks.captainMerges ??
       ((repoId) => repos.find((repo) => repo.id === repoId)?.captainMerges ?? []),
@@ -213,7 +216,10 @@ describe("rules from a repository's own files", () => {
     repo.push(ruleFiles("outside-intake", INTAKE));
     let lastLook: string | undefined;
     const { read, ruleOf, reader, scheduler } = world([repo], new Map([["harbour", "har"]]), {
-      lastLook: () => lastLook,
+      head: async (dir, _fetch, look) =>
+        look && lastLook
+          ? { sha: lastLook, stayed: true }
+          : { sha: git(dir, "rev-parse", "main"), stayed: false },
     });
     await read(repo);
     const { id } = ruleOf(repo, "outside-intake") as { id: string };
@@ -233,6 +239,64 @@ describe("rules from a repository's own files", () => {
       );
     }
     expect(ruleOf(repo, "outside-intake")?.prompt).toBe(INTAKE.prompt);
+  });
+
+  // docs/project-files.md, "Reading the files": the look each minute starts no
+  // git while the repository stays, and "Which text runs": a change the
+  // captain merged applies at a read, whenever the merge is told.
+  describe("the look each minute while a change waits for Apply", () => {
+    /** A rule that is on and its new text, which waits, once the repository stayed for a while. */
+    async function waiting(before: (repo: Repository) => void = () => undefined) {
+      const repo = repository("harbour");
+      repo.push(ruleFiles("outside-intake", INTAKE));
+      // A merge whose commit is not in this clone.
+      repo.captainMerges.push("1".repeat(40));
+      const service = new WorkspaceService({} as never, { pool: false });
+      const { read, ruleOf, reader, scheduler } = world([repo], new Map([["harbour", "har"]]), {
+        head: (...ask) => service.projectFilesHead(...ask),
+      });
+      await read(repo);
+      const { id } = ruleOf(repo, "outside-intake") as { id: string };
+      scheduler.update(id, {}, { enable: true });
+      repo.push(ruleFiles("outside-intake", { ...INTAKE, prompt: "Reply twice." }));
+      before(repo);
+      const look = () => reader.read(repo.id, { fetch: false, look: true });
+      for (let looks = 0; looks < 3; looks += 1) await look();
+      const prompt = () => ruleOf(repo, "outside-intake")?.prompt;
+      expect(prompt()).toBe(INTAKE.prompt);
+      return { repo, look, prompt };
+    }
+
+    it("starts no git while the repository stays", async () => {
+      const { look, prompt } = await waiting();
+      const started = join(scratchDir("infinitary-git-starts-"), "starts");
+      vi.stubEnv("GIT_TRACE2_EVENT", started);
+      await look();
+      expect(existsSync(started)).toBe(false);
+      expect(prompt()).toBe(INTAKE.prompt);
+    });
+
+    it("applies the change once the captain's merge of it is told, also after a git that could not start", async () => {
+      const { repo, look, prompt } = await waiting();
+      repo.captainMerges.push(repo.head());
+      vi.stubEnv("PATH", "/nowhere");
+      await look();
+      expect(prompt()).toBe(INTAKE.prompt);
+      vi.unstubAllEnvs();
+      await look();
+      expect(prompt()).toBe("Reply twice.");
+    });
+
+    it("applies the merged change once the clone holds the history before it", async () => {
+      const cutOff = (repo: Repository) => join(repo.dir, ".git", "shallow");
+      const { repo, look, prompt } = await waiting((each) => {
+        each.captainMerges.push(each.head());
+        writeFileSync(cutOff(each), `${each.head()}\n`);
+      });
+      rmSync(cutOff(repo));
+      await look();
+      expect(prompt()).toBe("Reply twice.");
+    });
   });
 
   it("applies a merge the captain clicked at the next read, its whole branch included", async () => {
