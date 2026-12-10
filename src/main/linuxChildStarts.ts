@@ -144,11 +144,9 @@ class StartedChild extends EventEmitter {
     this.stdin?.destroy();
     if (error) this.emit("error", error);
     else this.emit("exit", code, signal);
-    // A stream nobody reads is read to its end, which lets "close" come; a
-    // listener of this exit may still start reading one first.
-    process.nextTick(() => {
-      for (const stream of this.stdio) if (stream?.readable) stream.resume();
-    });
+    // A stream nobody reads is read to its end, which lets "close" come. The
+    // listeners of this exit come first, as one may still start reading.
+    for (const stream of this.stdio) if (stream?.readable) stream.resume();
     this.closeOne();
   }
 

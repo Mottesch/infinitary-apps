@@ -215,7 +215,7 @@ const kept: Record<string, () => Promise<unknown>> = {
             stdio: ["ignore", "pipe", 1],
           }),
         ),
-        seen(() => spawn("sh", ["-c", "echo $(ls /proc/$$/fd)"], { stdio: "pipe" })),
+        seen(() => spawn("ls", ["/proc/self/fd"], { stdio: "pipe" })),
         seen(() => spawn("true", { stdio: [9999, "pipe", "pipe"] })),
       ]),
     ),
@@ -348,7 +348,8 @@ const kept: Record<string, () => Promise<unknown>> = {
     return Promise.all([
       answer.then(([said]) => said),
       once(other, "close"),
-      seen(() => spawn("id", ["-u"], { uid: process.getuid?.() })),
+      // Another user: the system lets only root become one.
+      seen(() => spawn("id", ["-u"], { uid: (process.getuid?.() ?? 0) + 1 })),
     ]);
   },
 };
