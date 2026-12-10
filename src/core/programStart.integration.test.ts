@@ -162,8 +162,14 @@ const kept: Record<string, () => Promise<unknown>> = {
     return places;
   },
 
-  "its own exit among many that end together": () =>
-    Promise.all(Array.from({ length: 60 }, (_, code) => told("sh", ["-c", `exit ${code}`]))),
+  "its own exit among many, while another still runs": async () => {
+    const asked = new AbortController();
+    const other = told("sleep", UNTIL_STOPPED, { signal: asked.signal });
+    const ends = Array.from({ length: 60 }, (_, code) => told("sh", ["-c", `exit ${code}`]));
+    const all = await Promise.all(ends);
+    asked.abort();
+    return [...all, await other];
+  },
 
   "what GitHub CLI answers": () =>
     Promise.all([
