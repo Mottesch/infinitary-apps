@@ -89,7 +89,8 @@ It reads at start, once a minute when the default branch moved, and before each 
 The look each minute starts no git while the files in the repository's `.git` folder that git would answer from are unchanged (`UnmovedBranches`, `src/core/workspace/unmovedBranch.ts`); any change to one asks git again.
 While a change waits for Apply, each look decides it again from what git last said, so a merge of the captain's told late still applies it.
 Such a look starts git only for what it has no answer to: a merge told since, one whose commit is not in this clone, and a question git failed at.
-It asks git every time in a registered folder with no commit yet, with no `.git` folder of its own (a linked working copy, or a folder inside a repository), whose default branch is read from `HEAD` or stands for another branch, or whose default branch is ahead of origin's, since git's configuration then decides which of the two counts.
+It asks git every time in a registered folder with no commit yet, with no `.git` folder of its own (a linked working copy, or a folder inside a repository), or whose default branch is read from `HEAD` or stands for another branch.
+It also asks every time where configuration outside that folder can decide which commit counts: while the default branch is ahead of origin's, and while the two differ in a repository whose own configuration file does not name `origin`.
 Every other read, such as an Apply or one before a run, asks git itself.
 A read runs in the background and never holds up the Scheduler's tick: a due file rule waits for a read of its repository that fetched first since it came due (`SchedulerOptions.fileRuleReady`), then runs, with what it last applied when the fetch failed.
 A repository whose folder or default branch cannot be read changes nothing: its rules keep what they last applied.

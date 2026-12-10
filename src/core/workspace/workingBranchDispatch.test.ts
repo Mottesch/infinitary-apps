@@ -181,6 +181,41 @@ describe("dispatchBase working branch", () => {
       expect(await look()).toBe(git(dir, ["rev-parse", "main"]));
     });
 
+    // Where origin is named in a file this repository's own configuration only
+    // includes, nothing in its folder tells that the name came or went.
+    it("reads the branch again when a configuration file elsewhere names origin or stops to", async () => {
+      const shared = join(isolated(), "shared-config");
+      const { dir, look } = await looked((clone) => {
+        const url = git(clone, ["remote", "get-url", "origin"]);
+        git(clone, ["update-ref", "refs/remotes/origin/main", "refs/remotes/origin/next"]);
+        git(clone, ["config", "--remove-section", "remote.origin"]);
+        git(clone, ["config", "include.path", shared]);
+        git(clone, ["config", "--file", shared, "remote.origin.url", url]);
+      });
+      for (let times = 0; times < 2; times += 1) {
+        expect(await look()).toBe(git(dir, ["rev-parse", "origin/next"]));
+        git(dir, ["config", "--file", shared, "--rename-section", "remote.origin", "remote.other"]);
+        expect([await look(), await look()]).toEqual(
+          Array(2).fill(git(dir, ["rev-parse", "main"])),
+        );
+        git(dir, ["config", "--file", shared, "--rename-section", "remote.other", "remote.origin"]);
+      }
+    });
+
+    it.each<[string, (dir: string) => void]>([
+      [
+        "the branch here is behind origin's, which the repository itself names",
+        (dir) => git(dir, ["update-ref", "refs/remotes/origin/main", "refs/remotes/origin/next"]),
+      ],
+      ["there is no origin", (dir) => git(dir, ["remote", "remove", "origin"])],
+    ])("starts no git while %s", async (_, before) => {
+      const { look } = await looked(before);
+      const started = join(isolated(), "git-starts");
+      vi.stubEnv("GIT_TRACE2_EVENT", started);
+      await look();
+      expect(existsSync(started)).toBe(false);
+    });
+
     it("asks git for every other read, however little changed", async () => {
       const { dir, service } = await looked();
       const started = join(isolated(), "git-starts");
