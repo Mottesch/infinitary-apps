@@ -166,6 +166,11 @@ export class CrewRenewals {
         text: `A provider's refusal goes with unstick move, which moves ${handle} off that provider; nothing changed.`,
       };
     if (words) return this.moveOffRefused(record, words);
+    if (TaskService.isClosed(record)) {
+      this.core.sessions.fullConversations.delete(record.sessionFile ?? "");
+      // i18n-exempt: a tool answer served to the agent, not shown to a person
+      return { ok: false, text: `${handle} is closed, so nothing changed.` };
+    }
     const full =
       how === "restart" &&
       (this.core.tasks.get(taskId)?.contextSpent === true ||

@@ -601,7 +601,9 @@ export class CrewWatch {
     if (this.core.facts.laneHeld(taskId)) return;
     // A task in the backlog takes its rows only once its conversation is open, as
     // `CrewSteer.handOverEnded` serves them, so a stop while it opens leaves them for Start.
-    if (backlog) {
+    // So does one whose reopen restores the full mark: its rows go to the conversation that
+    // replaces it, never into this one (`deliverPendingToTask`).
+    if (backlog || this.core.sessions.fullConversations.has(record.sessionFile)) {
       try {
         this.core.turns.deliverPendingToTask(await this.core.sessions.resumeTask(taskId));
       } catch {

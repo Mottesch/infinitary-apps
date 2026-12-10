@@ -225,6 +225,13 @@ describe("a crewmate whose summary failed on every attempt", () => {
         h.supervisor.steer.steerInternal(h.taskId, "Checks passed.", SUPERVISOR_STEER),
     },
     {
+      wake: "the inbox sweep of a queued wake",
+      run: (h: Awaited<ReturnType<typeof summaryFailed>>) => {
+        h.inbox.enqueue(h.taskId, "Checks passed.");
+        return h.supervisor.watch.sweepTaskLane(h.taskId, Date.now());
+      },
+    },
+    {
       wake: "unstick restart",
       run: (h: Awaited<ReturnType<typeof summaryFailed>>) =>
         h.supervisor.turns.unstick(h.taskId, "restart"),
@@ -239,6 +246,23 @@ describe("a crewmate whose summary failed on every attempt", () => {
     const later = () => [...h.reopened.promptCalls, ...h.fresh.promptCalls];
     await vi.waitFor(() => expect(later()).toHaveLength(1));
     expect(later()[0]).toContain("your earlier conversation was full");
+  });
+
+  // The review: recovery must not change a closed record.
+  it.each([
+    { session: "released", release: true },
+    { session: "still held", release: false },
+  ])("refuses to restart a closed task whose session was $session", async ({ release }) => {
+    const h = await summaryFailed();
+    await h.endTurn();
+    if (release) await h.supervisor.sessions.releaseConversation(h.taskId);
+    h.tasks.close(h.taskId, { status: "done", reason: "merged", actor: "host" });
+    const written = h.tasks.timeline(h.taskId).length;
+    const answer = await h.supervisor.turns.unstick(h.taskId, "restart");
+    expect(answer).toMatchObject({ ok: false, text: expect.stringContaining("is closed") });
+    expect(h.tasks.timeline(h.taskId)).toHaveLength(written);
+    expect(h.inbox.allFor(h.taskId)).toEqual([]);
+    expect(h.fresh.promptCalls).toHaveLength(0);
   });
 
   it("opens a new conversation at its next wake", async () => {
