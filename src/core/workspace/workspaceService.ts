@@ -60,6 +60,7 @@ import {
   workTips,
   worktreeTree,
 } from "./unmergedWork";
+import { UnmovedBranches } from "./unmovedBranch";
 import { WorktreePool, type WorktreePoolOptions } from "./worktreePool";
 
 const execFileAsync = promisify(execFile);
@@ -299,6 +300,7 @@ export class WorkspaceService {
   private readonly refreshQueues = new Map<string, Promise<unknown>>();
   /** One fetch from `origin` at a time per repository (`fetchDefaultBranch`). */
   private readonly fetchQueues = new Map<string, Promise<unknown>>();
+  private readonly unmoved = new UnmovedBranches();
 
   constructor(
     private readonly paths: WorkspacePaths,
@@ -835,7 +837,10 @@ export class WorkspaceService {
    * working branch").
    */
   async projectFilesHead(repoDir: string, fetch: boolean): Promise<string> {
-    return (await this.dispatchBase(repoDir, "origin", { fetch, hostDefault: true })).sha;
+    const ask = () => this.dispatchBase(repoDir, "origin", { fetch, hostDefault: true });
+    if (!fetch) return this.unmoved.commit(repoDir, ask);
+    this.unmoved.forget(repoDir);
+    return (await ask()).sha;
   }
 
   /**

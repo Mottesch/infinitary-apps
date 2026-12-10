@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -68,6 +68,75 @@ describe("dispatchBase working branch", () => {
       workingBranch: () => "staging",
     });
     expect(await service.projectFilesHead(dir, false)).toBe(main);
+  });
+
+  // Each registered repository is looked at every minute, and the main thread
+  // paid for each git that look started (docs/project-files.md, "Reading the files").
+  describe("the look for a moved default branch", () => {
+    /** A clone one commit ahead of its origin, every branch packed, and the look at it. */
+    async function looked() {
+      const origin = isolated();
+      git(origin, ["init", "-q", "-b", "main"]);
+      git(origin, ["commit", "-q", "--allow-empty", "-m", "first"]);
+      git(origin, ["checkout", "-q", "-b", "next"]);
+      git(origin, ["commit", "-q", "--allow-empty", "-m", "next"]);
+      git(origin, ["checkout", "-q", "main"]);
+      const dir = isolated();
+      git(dir, ["clone", "-q", origin, "."]);
+      git(dir, ["commit", "-q", "--allow-empty", "-m", "here"]);
+      git(dir, ["pack-refs", "--all"]);
+      const service = new WorkspaceService({} as never, { pool: false });
+      const look = () => service.projectFilesHead(dir, false);
+      for (let times = 0; times < 2; times += 1) await look();
+      return { origin, dir, look };
+    }
+
+    it("starts no git while the branch stays", async () => {
+      const { dir, look } = await looked();
+      const head = git(dir, ["rev-parse", "main"]);
+      const started = join(isolated(), "git-starts");
+      vi.stubEnv("GIT_TRACE2_EVENT", started);
+      expect([await look(), await look()]).toEqual([head, head]);
+      expect(existsSync(started)).toBe(false);
+    });
+
+    it.each<[string, (dir: string, origin: string) => void, string]>([
+      [
+        "a fetch brings a commit",
+        (dir, origin) => {
+          git(origin, ["commit", "-q", "--allow-empty", "-m", "second"]);
+          git(dir, ["fetch", "-q"]);
+        },
+        "origin/main",
+      ],
+      [
+        "a commit is made here",
+        (dir) => git(dir, ["commit", "-q", "--allow-empty", "-m", "more here"]),
+        "main",
+      ],
+      [
+        "it moves and is packed before the next look",
+        (dir) => {
+          git(dir, ["update-ref", "refs/remotes/origin/main", "refs/remotes/origin/next"]);
+          git(dir, ["pack-refs", "--all"]);
+        },
+        "origin/main",
+      ],
+      [
+        "another branch becomes the default",
+        (dir) => git(dir, ["remote", "set-head", "origin", "next"]),
+        "origin/next",
+      ],
+      [
+        "the branch here may no longer push where it came from",
+        (dir) => git(dir, ["config", "remote.origin.pushurl", "/somewhere/else"]),
+        "origin/main",
+      ],
+    ])("reads the branch again when %s", async (_, change, now) => {
+      const { dir, origin, look } = await looked();
+      change(dir, origin);
+      expect(await look()).toBe(git(dir, ["rev-parse", now]));
+    });
   });
 
   // Work merged into the working branch has landed: the done-close fact and

@@ -1137,3 +1137,16 @@ The page learns its desktop from a preload argument marked on the document as `d
 Speech follows what the computer can do, not its name: whether it has a graphics card and what its speech library lists (section 8, "Where speech runs").
 Words and installers are separate adapters added in their respective Linux pieces.
 The source lint refuses direct platform reads elsewhere in production code.
+
+### Starting a child on Linux
+
+Node starts a program with a fork, and on Linux the main thread stands still while the kernel copies the page tables of all the memory the app holds outside V8, which grows with its database and its libraries.
+So the main entry replaces `spawn` and `execFile` of `node:child_process` there, and `exec` with them, before the app's code loads (`src/main/linuxChildStarts.ts`).
+Each program then starts through the C library's `posix_spawn` (`src/main/posixSpawn.ts`), which shares the app's memory until the program runs, so a start costs the same however large the app is.
+
+- A child stays the app's own direct child, with the streams, environment, folder, signals, exit, errors, time limit and cancellation Node gives it: `linuxChildStarts.integration.test.ts` compares each with Node's own answer.
+- Node keeps what that start does not do: `fork`, a start as another user, arguments beside `shell`, a folder given as a URL, a stream object with no descriptor, and the functions that wait for their program.
+  A program the app starts often uses none of them.
+- A child on a worker thread is Node's too, since only the main thread hears the signal that tells of an exit.
+- Electron starts a utility process with a fork of its own, which this does not reach.
+- A module loaded before the replacement must not keep a copy of these functions, as `promisify(execFile)` at its top level does.

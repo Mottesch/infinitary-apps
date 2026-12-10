@@ -1,0 +1,63 @@
+import { stat } from "node:fs/promises";
+import { join } from "node:path";
+import type { DispatchBase } from "./workspaceService";
+
+/**
+ * Git's last answer to where a repository's default branch stands, given
+ * again without starting git while the files git answers from are unchanged.
+ * The look for a moved branch runs every minute for every registered
+ * repository, and takes git several starts.
+ *
+ * Git stays the only reader of those files: here they are only compared, so
+ * any change to one, even one that moves nothing, asks git. What git reads
+ * outside the repository, such as the person's own git configuration, is not
+ * compared; it can only matter while this computer's branch is ahead of
+ * origin's, and the next fetch or move of the branch reads it.
+ */
+export class UnmovedBranches {
+  private readonly answers = new Map<string, { sha: string; ref: string; files?: string }>();
+
+  async commit(repoDir: string, ask: () => Promise<DispatchBase>): Promise<string> {
+    const last = this.answers.get(repoDir);
+    // Read before git is asked: a branch that moves meanwhile then differs
+    // from what is kept here, and the next look asks again.
+    const files = last && (await filesBehind(repoDir, last.ref));
+    if (last?.files !== undefined && last.files === files) return last.sha;
+    const { sha, ref } = await ask();
+    this.answers.set(repoDir, { sha, ref, ...(files && last.ref === ref ? { files } : {}) });
+    return sha;
+  }
+
+  forget(repoDir: string): void {
+    this.answers.delete(repoDir);
+  }
+}
+
+/**
+ * The state of each file that decides the default branch and its commit,
+ * given the ref that answered last; undefined where they are not all known,
+ * which leaves every look to git: a commit read from HEAD itself may follow
+ * any branch, and a linked working copy keeps its files elsewhere.
+ */
+async function filesBehind(repoDir: string, ref: string): Promise<string | undefined> {
+  const gitDir = join(repoDir, ".git");
+  const own = await stat(gitDir).catch(() => undefined);
+  if (ref === "HEAD" || !own?.isDirectory()) return undefined;
+  // The ref is `origin/<branch>`, or a branch of this computer by its own name.
+  const branches = new Set(["main", "master", ref, ref.replace(/^origin\//, "")]);
+  const names = [
+    "HEAD",
+    "config",
+    "config.worktree",
+    "packed-refs",
+    "reftable/tables.list",
+    "refs/remotes/origin/HEAD",
+    ...[...branches].flatMap((name) => [`refs/heads/${name}`, `refs/remotes/origin/${name}`]),
+  ];
+  const states = names.map(async (name) => {
+    const file = await stat(join(gitDir, name), { bigint: true }).catch(() => undefined);
+    // Git replaces each of these files whole, which gives it a new inode.
+    return file ? [file.ino, file.size, file.mtimeNs, file.ctimeNs].join(" ") : "none";
+  });
+  return (await Promise.all(states)).join("\n");
+}

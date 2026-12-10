@@ -1,0 +1,407 @@
+import { AsyncLocalStorage } from "node:async_hooks";
+import { type ChildProcess, exec, execFile, execFileSync, fork, spawn } from "node:child_process";
+import { once } from "node:events";
+import {
+  chmodSync,
+  closeSync,
+  constants,
+  mkdirSync,
+  openSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
+import { join } from "node:path";
+import { promisify } from "node:util";
+import { setFlagsFromString } from "node:v8";
+import { runInNewContext } from "node:vm";
+import { beforeAll, describe, expect, it } from "vitest";
+import { scratchDir } from "../../tests/helpers/scratchDirs";
+import { startChildrenWithoutCopying } from "./linuxChildStarts";
+
+// Integration budget (docs/test-cohorts.md): small system programs, each case
+// run twice, once by Node's own start and once by the module's.
+
+const PAGE_BYTES = 4096;
+
+/** How long a program waits that a case stops; none of them runs this long. */
+const UNTIL_STOPPED = ["60"];
+
+/**
+ * The page faults this process takes writing to memory it already wrote to,
+ * after `between`. Copying a process write-protects each of its pages, so a
+ * copy costs one fault per page, however fast or busy the computer is.
+ */
+function faultsWritingAgain(memory: Buffer, between: () => void): number {
+  const write = () => {
+    for (let at = 0; at < memory.length; at += PAGE_BYTES) memory[at] = (memory[at] ?? 0) + 1;
+  };
+  write();
+  write();
+  const before = process.resourceUsage().minorPageFault;
+  between();
+  write();
+  return process.resourceUsage().minorPageFault - before;
+}
+
+const told = (error: unknown) =>
+  error instanceof Error ? { ...error, name: error.name, message: error.message } : error;
+
+/** Everything a caller sees of a child, from its start to its "close". */
+async function seen(start: () => ChildProcess, act: (child: ChildProcess) => void = () => {}) {
+  let child: ChildProcess;
+  try {
+    child = start();
+  } catch (error) {
+    return { thrown: told(error) };
+  }
+  const events: unknown[] = [];
+  for (const name of ["spawn", "error", "exit", "close"])
+    child.on(name, (...heard) => events.push([name, ...heard.map(told)]));
+  const closed = new Promise((close) => child.on("close", close));
+  const output = child.stdio.map((stream, place) => {
+    const chunks: Buffer[] = [];
+    if (place > 0) stream?.on("data", (chunk) => chunks.push(chunk));
+    return chunks;
+  });
+  act(child);
+  await closed;
+  const { exitCode, signalCode, killed, spawnfile, spawnargs } = child;
+  return {
+    started: child.pid !== undefined,
+    output: output.map((chunks) => Buffer.concat(chunks).toString()),
+    events,
+    ...{ exitCode, signalCode, killed, spawnfile, spawnargs },
+    stoppedAfterItsEnd: child.kill(),
+  };
+}
+
+const settled = (work: Promise<unknown>) => work.catch(told);
+
+const folder = scratchDir("child-starts-");
+const at = (...names: string[]) => join(folder, ...names);
+
+/** Two folders for PATH: the first holds a `tool` nobody may run. */
+function plantPrograms(): void {
+  for (const name of ["first", "second"]) mkdirSync(at(name));
+  writeFileSync(at("first", "tool"), "#!/bin/sh\necho first\n", { mode: 0o644 });
+  writeFileSync(at("second", "tool"), '#!/bin/sh\necho "second $0 $1"\n');
+  writeFileSync(at("second", "plain"), 'echo "no program named: $1 $#"\n');
+  for (const name of ["tool", "plain"]) chmodSync(at("second", name), 0o755);
+}
+
+/** Writes through the descriptor `use` hands a child, and reads what arrived. */
+async function throughFile(use: (fd: number) => Promise<unknown>) {
+  const file = at("written");
+  const fd = openSync(file, "w");
+  const result = await use(fd);
+  closeSync(fd);
+  return { result, written: readFileSync(file, "utf8") };
+}
+
+/** A process's parent, group and session, from the system's record of it. */
+function kin(pid: number) {
+  const record = readFileSync(`/proc/${pid}/stat`, "utf8");
+  const [, parent, group, session] = record.slice(record.lastIndexOf(")") + 2).split(" ");
+  return { parent: Number(parent), group: Number(group), session: Number(session) };
+}
+
+const PATH = process.env.PATH;
+
+/**
+ * What a child keeps from the start it had before, each read the same way
+ * under both. Node's own answer is the expected one, so a Node update that
+ * changes what callers see fails here.
+ */
+const kept: Record<string, () => Promise<unknown>> = {
+  "its input, output, folder, environment and exit code": () =>
+    seen(
+      () =>
+        spawn("sh", ["-c", 'cat; echo "$WORD $(pwd)" >&2; exit 3'], {
+          cwd: folder,
+          env: { PATH, WORD: "grün" },
+        }),
+      (child) => child.stdin?.end("typed"),
+    ),
+
+  "no more than the environment it was given": () =>
+    Promise.all([
+      seen(() => spawn("env", [], { env: { PATH, ONLY: "this", LEFT_OUT: undefined } })),
+      seen(() => spawn("env", [], { env: Object.create({ PATH, FROM: "a prototype" }) })),
+      seen(() => spawn("env", [], { env: { WITHOUT: "a PATH" } })),
+    ]),
+
+  "the search for its program": () => {
+    const both = { env: { PATH: `${at("first")}:${at("second")}:${PATH}` } };
+    return Promise.all([
+      seen(() => spawn("tool", ["x"], both)),
+      seen(() => spawn("plain", ["x y"], both)),
+      seen(() => spawn("tool", ["x"], { cwd: folder, env: { PATH: "second" } })),
+      seen(() => spawn("tool", ["x"], { cwd: at("second"), env: { PATH: ":/bin" } })),
+      seen(() => spawn("./tool", ["x"], { cwd: at("second") })),
+      seen(() => spawn("sh", ["-c", "echo $0"], { argv0: "another name" })),
+      seen(() => spawn("echo $((1 + 1)) | cat", { shell: true })),
+    ]);
+  },
+
+  "the error for a program or folder that cannot be used": () =>
+    Promise.all([
+      seen(() => spawn("no-such-program", ["x"])),
+      seen(() => spawn("tool", ["x"], { env: { PATH: at("first") } })),
+      seen(() => spawn(at("first", "tool"))),
+      seen(() => spawn(folder)),
+      seen(() => spawn("true", [], { cwd: at("gone") })),
+      seen(() => spawn("true", [], { cwd: at("second", "tool") })),
+      seen(() => spawn("true", ["x".repeat(200_000)])).then(({ thrown }) => thrown),
+    ]),
+
+  "the signals it starts with and the ones that end it": () =>
+    Promise.all([
+      seen(() => spawn("grep", ["-E", "Sig(Blk|Ign|Cgt)", "/proc/self/status"])),
+      ...["INT", "ABRT", "PIPE", "USR2", "IO", "KILL"].map((signal) =>
+        seen(() => spawn("sh", ["-c", `kill -${signal} $$; echo survived`])),
+      ),
+    ]),
+
+  "how it is stopped": () =>
+    Promise.all([
+      seen(
+        () => spawn("sleep", UNTIL_STOPPED),
+        (child) => child.kill(),
+      ),
+      seen(
+        () => spawn("sleep", UNTIL_STOPPED),
+        (child) => child.kill("SIGKILL"),
+      ),
+      seen(
+        () => spawn("cat"),
+        (child) => {
+          child.kill(0);
+          expect(() => child.kill("SIGNOPE" as NodeJS.Signals)).toThrow("Unknown signal");
+          child.stdin?.end();
+        },
+      ),
+      seen(
+        () => spawn("sleep", UNTIL_STOPPED),
+        (child) => child[Symbol.dispose](),
+      ),
+    ]),
+
+  "its time limit and its cancellation": () => {
+    const asked = new AbortController();
+    const { signal } = asked;
+    return Promise.all([
+      seen(() => spawn("sleep", UNTIL_STOPPED, { timeout: 20, killSignal: "SIGINT" })),
+      seen(
+        () => spawn("sleep", UNTIL_STOPPED, { signal }),
+        (child) => child.once("spawn", () => asked.abort("no longer needed")),
+      ),
+      seen(() => spawn("sleep", UNTIL_STOPPED, { signal: AbortSignal.abort() })),
+    ]);
+  },
+
+  "the descriptors it was given and no other": () =>
+    throughFile((fd) =>
+      Promise.all([
+        seen(() => spawn("sh", ["-c", "echo out; echo err >&2"], { stdio: ["ignore", fd, fd] })),
+        seen(
+          () =>
+            spawn("sh", ["-c", "cat <&3 >&4; cat"], {
+              stdio: ["ignore", "pipe", 1, "pipe", "pipe"],
+            }),
+          (child) => (child.stdio[3] as NodeJS.WritableStream).end("through"),
+        ),
+        seen(() => spawn("readlink", ["/proc/self/fd/0"], { stdio: ["ignore", "pipe", "pipe"] })),
+        seen(() => spawn("sh", ["-c", "echo $(ls /proc/$$/fd)"], { stdio: "pipe" })),
+        seen(() => spawn("true", { stdio: [9999, "pipe", "pipe"] })),
+      ]),
+    ),
+
+  "streams that wait for it, as programs expect": () => {
+    const pipe = join(scratchDir("child-starts-pipe-"), "named");
+    execFileSync("mkfifo", [pipe]);
+    const fd = openSync(pipe, constants.O_RDWR | constants.O_NONBLOCK);
+    return seen(() =>
+      spawn("grep", ["flags", "/proc/self/fdinfo/0", "/proc/self/fdinfo/1"], {
+        stdio: [fd, "pipe", "pipe"],
+      }),
+    ).finally(() => closeSync(fd));
+  },
+
+  "the end of its input while another child runs": async () => {
+    const reader = spawn("cat");
+    const other = spawn("sleep", UNTIL_STOPPED);
+    reader.stdin.end("last words");
+    const heard = await seen(() => reader);
+    const otherRuns = other.exitCode === null && other.signalCode === null;
+    other.kill();
+    await once(other, "close");
+    return { heard, otherRuns };
+  },
+
+  "its place among processes, detached or not": async () => {
+    const places: unknown[] = [];
+    for (const detached of [false, true]) {
+      const child = spawn("sh", ["-c", "sleep 60 & echo $!; wait"], { detached });
+      const [line] = await once(child.stdout, "data");
+      const inner = Number(line);
+      const { parent, group, session } = kin(child.pid ?? 0);
+      const own = kin(process.pid);
+      places.push({
+        ours: parent === process.pid,
+        sharesGroup: group === own.group,
+        leadsGroup: group === child.pid && kin(inner).group === child.pid,
+        leadsSession: session === child.pid,
+      });
+      if (detached) process.kill(-(child.pid ?? 0), "SIGTERM");
+      else for (const pid of [inner, child.pid ?? 0]) process.kill(pid, "SIGTERM");
+      // The inner program holds the output open, so "close" tells both ended.
+      places.push(await once(child, "close"));
+    }
+    return places;
+  },
+
+  "output nobody reads before its exit": async () => {
+    const child = spawn("echo", ["late"]);
+    const chunks: string[] = [];
+    child.on("exit", () => child.stdout.on("data", (chunk) => chunks.push(String(chunk))));
+    const end = await once(child, "close");
+    return { chunks, end };
+  },
+
+  "all of a large output": async () => {
+    const child = spawn("head", ["-c", "20000000", "/dev/zero"]);
+    let bytes = 0;
+    child.stdout.on("data", (chunk: Buffer) => {
+      bytes += chunk.length;
+    });
+    const end = await once(child, "close");
+    return { bytes, end };
+  },
+
+  "the asynchronous context it was started in": () => {
+    const context = new AsyncLocalStorage<string>();
+    return context.run(
+      "the caller's",
+      () => new Promise((done) => spawn("true").on("exit", () => done(context.getStore()))),
+    );
+  },
+
+  "its own exit among many that end together": () =>
+    Promise.all(
+      Array.from({ length: 60 }, (_, code) =>
+        once(spawn("sh", ["-c", `exit ${code}`], { stdio: "ignore" }), "close"),
+      ),
+    ),
+
+  "what execFile and exec tell": () => {
+    const run = promisify(execFile);
+    const limits = { timeout: 20, killSignal: "SIGKILL" } as const;
+    return Promise.all([
+      settled(run("sh", ["-c", "echo out; echo err >&2"])),
+      settled(run("sh", ["-c", "echo out; echo err >&2; exit 4"])),
+      settled(run("no-such-program", ["x"])),
+      settled(run("printf", ["grün"], { encoding: "buffer" })),
+      settled(run("head", ["-c", "5000", "/dev/zero"], { maxBuffer: 100 })),
+      settled(run("sh", ["-c", "head -c 5000 /dev/zero >&2"], { maxBuffer: 100 })),
+      settled(run("sleep", UNTIL_STOPPED, limits)),
+      settled(run("sleep", UNTIL_STOPPED, { signal: AbortSignal.abort() })),
+      settled(promisify(exec)("echo $WORD", { env: { PATH, WORD: "shell" } })),
+      settled(promisify(exec)("exit 5")),
+      new Promise((done) => execFile("env", { env: { ONLY: "this" } }, (...heard) => done(heard))),
+      new Promise((done) => execFile("true", (...heard) => done(heard))),
+    ]);
+  },
+
+  "the errors for arguments Node refuses": () => {
+    const refused: [string, string[], object][] = [
+      ["", [], {}],
+      ["a\0b", [], {}],
+      ["true", ["a\0b"], {}],
+      ["true", [], { env: { A: "\0" } }],
+      ["true", [], { cwd: 5 }],
+      ["true", [], { timeout: -1 }],
+      ["true", [], { killSignal: "SIGNOPE" }],
+      ["true", [], { signal: {} }],
+      ["true", [], { stdio: "nope" }],
+      ["true", [], { stdio: [{}] }],
+      ["true", [], { detached: 1 }],
+    ];
+    return Promise.all([
+      ...refused.map(([file, args, options]) => seen(() => spawn(file, args, options))),
+      seen(() => execFile("true", [], { maxBuffer: -1 })),
+    ]);
+  },
+
+  "what only Node starts": async () => {
+    const script = at("answer.mjs");
+    writeFileSync(
+      script,
+      'process.on("message", (said) => process.send(said, () => process.disconnect()));',
+    );
+    const other = fork(script, { execArgv: [] });
+    const answer = once(other, "message");
+    other.send("over the channel");
+    return Promise.all([
+      answer.then(([said]) => said),
+      once(other, "close"),
+      seen(() => spawn("id", ["-u"], { uid: process.getuid?.() })),
+    ]);
+  },
+};
+
+// The main thread stood still for each program the app started on Linux, as
+// long as the kernel took to copy the app's page tables. Started another way,
+// a child must be to its caller what it was before.
+describe.runIf(process.platform === "linux")("a child started on Linux", () => {
+  const nodes = new Map<string, unknown>();
+
+  beforeAll(async () => {
+    plantPrograms();
+    for (const [name, see] of Object.entries(kept)) nodes.set(name, await see());
+    startChildrenWithoutCopying();
+  });
+
+  it("starts without copying this process", async () => {
+    const pages = 16_384;
+    const memory = Buffer.alloc(pages * PAGE_BYTES);
+    const ended: Promise<unknown>[] = [];
+    const faults = faultsWritingAgain(memory, () => {
+      ended.push(once(spawn("true"), "close"));
+    });
+    await Promise.all(ended);
+    expect(faults).toBeLessThan(pages / 4);
+  });
+
+  it.each(Object.entries(kept))("keeps %s", async (name, see) => {
+    expect(await see()).toEqual(nodes.get(name));
+  });
+
+  it("leaves nothing behind once it ended", async () => {
+    setFlagsFromString("--expose-gc");
+    const collectGarbage = runInNewContext("gc") as () => void;
+    const open = () => readdirSync("/proc/self/fd").length;
+    const before = open();
+    let freed = 0;
+    const registry = new FinalizationRegistry(() => {
+      freed += 1;
+    });
+    const programs = ["true", "no-such-program"].flatMap((name) => Array(10).fill(name));
+    const runAll = () =>
+      Promise.all(
+        programs.map((program: string) => {
+          const child = spawn(program);
+          registry.register(child, undefined);
+          child.on("error", () => undefined);
+          return new Promise((closed) => child.on("close", closed));
+        }),
+      );
+    await runAll();
+    await expect
+      .poll(() => {
+        collectGarbage();
+        return { freed, open: open() };
+      })
+      .toEqual({ freed: programs.length, open: before });
+  });
+});
