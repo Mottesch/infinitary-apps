@@ -1138,17 +1138,12 @@ Speech follows what the computer can do, not its name: whether it has a graphics
 Words and installers are separate adapters added in their respective Linux pieces.
 The source lint refuses direct platform reads elsewhere in production code.
 
-### Starting a child on Linux
+### Starting git on Linux
 
 Node starts a program with a fork, and on Linux the main thread stands still while the kernel copies the page tables of all the memory the app holds outside V8, which grows with its database and its libraries.
-So the main entry replaces `spawn` and `execFile` of `node:child_process` there, and `exec` with them, before the app's code loads (`src/main/linuxChildStarts.ts`).
-Each program then starts through the C library's `posix_spawn` (`src/main/posixSpawn.ts`), which shares the app's memory until the program runs.
-The main thread still waits that long, a short time that does not grow with the app; a start Node keeps is still a fork.
+Git and GitHub CLI are what the app starts again and again on its own, so the main process starts them through the C library's `posix_spawn`, which shares the app's memory until the program runs (`src/core/programStart.ts`, set up by `src/main/index.ts` and used by `runGitProcess`).
+The main thread still waits that long, a short time that does not grow with the app.
 
-- A child stays the app's own direct child, with the streams, environment, folder, signals, exit, errors, time limit and cancellation Node gives it: `linuxChildStarts.integration.test.ts` compares each with Node's own answer.
-- Node keeps what that start does not do: `fork`, a start as another user, arguments beside `shell`, a folder given as a URL, a stream object with no descriptor, and the functions that wait for their program.
-  The programs the app starts often use none of them.
-  It also keeps every start of a run that records coverage, and of a system where koffi does not load or whose C library lacks one of the calls.
-- A child on a worker thread is Node's too, since only the main thread hears the signal that tells of an exit.
-- Electron starts a utility process with a fork of its own, which this does not reach.
-- A module loaded before the replacement must not keep a copy of these functions, as `promisify(execFile)` at its top level does.
+- Such a program stays the app's own direct child, with the streams, environment, signals, exit and process group Node gives it: `programStart.integration.test.ts` compares what `runGitProcess` tells with Node's own start.
+- Node starts everything else, and these too where koffi does not load, where the C library lacks one of the calls, and where a start meets any refusal, so a failure keeps Node's words.
+- Only the main thread hears the signal that tells of an exit, so git started on another thread is Node's.

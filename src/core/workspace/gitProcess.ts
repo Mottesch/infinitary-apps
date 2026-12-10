@@ -1,12 +1,13 @@
-import { spawn } from "node:child_process";
 import { hostPlatform } from "../platform";
+import { startProgram } from "../programStart";
 
 /**
- * One git process the host runs (`git.ts`), and its output: the whole of
- * stdout, at most `maxBuffer` bytes a stream. A failure carries `stdout`,
- * `stderr`, `cmd`, the exit `code`, the `signal` that ended it and
- * `killed` once the time limit stopped it, as `execFile`'s did; an abort
- * rejects with an `AbortError`.
+ * One git process the host runs (`git.ts`), or GitHub CLI asked for git's
+ * sign-in (`githubCli.ts`), and its output: the whole of stdout, at most
+ * `maxBuffer` bytes a stream. A failure carries `stdout`, `stderr`, `cmd`,
+ * the exit `code`, the `signal` that ended it and `killed` once the time
+ * limit stopped it, as `execFile`'s did; an abort rejects with an
+ * `AbortError`.
  *
  * A run that can be stopped - a time limit or an abort signal - leads a
  * process group of its own, and a stop ends the whole group. Git starts
@@ -26,17 +27,20 @@ export function runGitProcess(
     maxBuffer: number;
     timeoutMs?: number;
     signal?: AbortSignal;
+    /** The run leads no group, and a stop ends it alone, not what it started. */
+    stopAlone?: boolean;
   },
 ): Promise<string> {
-  const { maxBuffer, timeoutMs, signal } = options;
+  const { maxBuffer, timeoutMs, signal, stopAlone = false } = options;
   const cmd = [file, ...args].join(" ");
-  const ownGroup = (Boolean(timeoutMs) || signal !== undefined) && hostPlatform() !== "win32";
+  const stoppable = Boolean(timeoutMs) || signal !== undefined;
+  const ownGroup = stoppable && !stopAlone && hostPlatform() !== "win32";
   return new Promise((resolve, reject) => {
     if (signal?.aborted) {
       reject(Object.assign(abortError(signal), { cmd, stdout: "", stderr: "" }));
       return;
     }
-    const child = spawn(file, args, { env: options.env, detached: ownGroup });
+    const child = startProgram(file, args, { env: options.env, detached: ownGroup });
     const output = { stdout: [] as Buffer[], stderr: [] as Buffer[] };
     const bytes = { stdout: 0, stderr: 0 };
     let failure: Error | undefined;
