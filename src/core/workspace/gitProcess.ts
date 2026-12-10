@@ -11,7 +11,8 @@ import { startProgram } from "../programStart";
  *
  * A run that can be stopped - a time limit or an abort signal - leads a
  * process group of its own, and a stop ends the whole group, except where
- * `stopAlone` asks otherwise. Git starts
+ * `stopAlone` asks otherwise, or git ended before and only a helper holds its
+ * output: that stop ends the run alone, with what git said. Git starts
  * its remote helpers as its own children: `git remote-http` and the
  * `git-remote-http` under it for an http origin, `ssh` for an ssh one.
  * Stopping git alone left them running with no parent, holding the host's
@@ -52,10 +53,10 @@ export function runGitProcess(
       killed = true;
       failure ??= why;
       // Its helpers hold these pipes too: the run ends when git does, or now
-      // where git ended and a helper did not.
+      // where a helper outlived it.
       child.stdout?.destroy();
       child.stderr?.destroy();
-      // Its number, and its group's, may be another program's by then.
+      // With none of its group left, the number may be another program's.
       if (child.exitCode !== null || child.signalCode !== null) return;
       try {
         if (ownGroup && child.pid !== undefined) process.kill(-child.pid, "SIGTERM");

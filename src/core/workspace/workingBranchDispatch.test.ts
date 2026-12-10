@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdtempSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -210,29 +210,46 @@ describe("dispatchBase working branch", () => {
         "origin/main",
       ],
     ])("reads the branch again once git can read %s", async (_, prepare, without, now) => {
-      let hidden = "";
+      let damaged = "";
       const { dir, look } = await looked((clone) => {
         const commit = git(clone, ["rev-parse", prepare(clone)]);
-        hidden = join(clone, ".git", "objects", commit.slice(0, 2), commit.slice(2));
-        renameSync(hidden, `${hidden}-hidden`);
+        damaged = join(clone, ".git", "objects", commit.slice(0, 2), commit.slice(2));
+        renameSync(damaged, `${damaged}-whole`);
+        const whole = readFileSync(`${damaged}-whole`);
+        writeFileSync(damaged, whole.subarray(0, whole.length / 2));
       });
       expect(await look()).toBe(git(dir, ["rev-parse", without]));
-      renameSync(`${hidden}-hidden`, hidden);
+      renameSync(`${damaged}-whole`, damaged);
       expect(await look()).toBe(git(dir, ["rev-parse", now]));
     });
 
-    it("reads the branch again when a tag takes the name origin's has", async () => {
+    it("reads the branch again once git can list the remotes", async () => {
+      const shared = join(isolated(), "shared-config");
       const { dir, look } = await looked((clone) => {
-        git(clone, ["remote", "set-head", "origin", "next"]);
+        git(clone, ["update-ref", "refs/remotes/origin/main", "refs/remotes/origin/next"]);
+        git(clone, ["config", "include.path", shared]);
+        git(clone, ["config", "--file", shared, "remote.origin.prune", "neither yes nor no"]);
       });
-      expect(await look()).toBe(git(dir, ["rev-parse", "origin/next"]));
-      git(dir, ["tag", "origin/next", "main"]);
+      expect(await look()).toBe(git(dir, ["rev-parse", "main"]));
+      git(dir, ["config", "--file", shared, "--unset", "remote.origin.prune"]);
       expect(await look()).toBe(git(dir, ["rev-parse", "origin/main"]));
-      await look();
-      // Deleting it as a tag would write packed-refs again too.
-      git(dir, ["update-ref", "-d", "refs/tags/origin/next"]);
-      expect(await look()).toBe(git(dir, ["rev-parse", "origin/next"]));
     });
+
+    it.each(["refs/tags/origin/next", "refs/origin/next"])(
+      "reads the branch again when %s takes the name origin's has",
+      async (taking) => {
+        const { dir, look } = await looked((clone) => {
+          git(clone, ["remote", "set-head", "origin", "next"]);
+        });
+        expect(await look()).toBe(git(dir, ["rev-parse", "origin/next"]));
+        git(dir, ["update-ref", taking, "main"]);
+        expect(await look()).toBe(git(dir, ["rev-parse", "origin/main"]));
+        await look();
+        // Deleting it as a tag would write packed-refs again too.
+        git(dir, ["update-ref", "-d", taking]);
+        expect(await look()).toBe(git(dir, ["rev-parse", "origin/next"]));
+      },
+    );
 
     // Whether a branch ahead of origin's is where work goes is for git's
     // configuration to say, which may lie in any file.
@@ -272,7 +289,7 @@ describe("dispatchBase working branch", () => {
     });
 
     // The same for whether git reads the commits that replace others.
-    it("asks git every time while the two differ beside a replaced commit", async () => {
+    it("asks git every time beside a replaced commit", async () => {
       const shared = join(isolated(), "shared-config");
       const { dir, look } = await looked((clone) => {
         commitHere(clone);

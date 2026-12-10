@@ -15,8 +15,8 @@ import type { DispatchBase } from "./workspaceService";
  * Git stays the only reader of those files: here they are only compared, so
  * any change to one, even one that moves nothing, asks git. No answer is kept
  * while configuration git may read from any other file, such as one the
- * repository's includes, could change it, nor one given without a commit git
- * could not read.
+ * repository's includes, could change it, nor one given after git failed at a
+ * question.
  */
 export class UnmovedBranches {
   private readonly answers = new Map<string, { sha: string; ref: string; files?: string }>();
@@ -37,7 +37,7 @@ export class UnmovedBranches {
       last?.ref === ref &&
       // Where origin's pushes go says then which of the two counts.
       !ahead &&
-      (await restsOnFiles(repoDir, ref).catch(() => false));
+      (await restsOnFiles(repoDir, { sha, ref }).catch(() => false));
     this.answers.set(repoDir, { sha, ref, ...(known ? { files } : {}) });
     return { sha, stayed: false };
   }
@@ -47,40 +47,50 @@ export class UnmovedBranches {
   }
 }
 
+/** The branches the ref that answered was chosen from. */
+const branchesFor = (ref: string) => [
+  ...new Set([...USUAL_DEFAULT_BRANCHES, ref.replace(/^origin\//, "")]),
+];
+
 /**
- * Whether only the files `filesBehind` compares can change the commit, which
- * git showed by reading all it rests on. A commit git could not read counted
- * as none on the way to the answer, and here it fails.
+ * Whether only the files `filesBehind` compares can change the commit. A
+ * question git failed at counted as a no on the way to the answer, so git
+ * shows here that it can read each tip the answer was chosen from, and a
+ * failure is a no, too.
  *
- * Never where commits or files replace others, because any configuration file
- * may say whether git reads those. Else it is so where origin's branch is
- * missing or at the same commit. Where the two differ, git must say that the
- * one here is not ahead, and the repository's own file must name origin, whose
- * branch counts only while git has one: no other file takes that back.
+ * It is never so where commits or files replace others, because any
+ * configuration file may say whether git reads those. Else it is where
+ * origin's branch is missing or at the same commit. Where the two differ, git
+ * must say that the one here is not ahead, and the repository's own file must
+ * name origin, whose branch counts only while git has one: no other file takes
+ * that back.
  */
-async function restsOnFiles(repoDir: string, ref: string): Promise<boolean> {
-  const name = ref.replace(/^origin\//, "");
-  const [here, there] = [`refs/heads/${name}`, `refs/remotes/origin/${name}`];
-  const usual = USUAL_DEFAULT_BRANCHES.flatMap((branch) => [
-    `refs/heads/${branch}`,
-    `refs/remotes/origin/${branch}`,
-  ]);
-  // Git reads each commit to tell its type.
-  const format = "--format=%(refname) %(objectname) %(objecttype)";
+async function restsOnFiles(
+  repoDir: string,
+  { sha, ref }: { sha: string; ref: string },
+): Promise<boolean> {
+  // Git reads the whole commit to tell its tree, and fails where it cannot.
+  const format = "--format=%(refname) %(objectname) %(tree)";
   const listed = await git(repoDir, [
     ...["for-each-ref", format, "refs/replace"],
-    ...new Set([here, there, ...usual]),
+    ...branchesFor(ref).flatMap((name) => [`refs/heads/${name}`, `refs/remotes/origin/${name}`]),
   ]);
-  const tips = new Map(listed.split("\n").map((line) => line.split(" ") as [string, string]));
-  if ([...tips.keys()].some((tip) => tip.startsWith("refs/replace/"))) return false;
-  const [local, remote] = [tips.get(here), tips.get(there)];
-  if (remote === undefined || remote === local) return true;
+  const tips = new Map<string, string | undefined>();
+  for (const line of listed.split("\n")) {
+    const [tip = "", commit] = line.split(" ");
+    if (tip.startsWith("refs/replace/")) return false;
+    tips.set(tip, commit);
+  }
+  const name = ref.replace(/^origin\//, "");
+  const [here, there] = [tips.get(`refs/heads/${name}`), tips.get(`refs/remotes/origin/${name}`)];
+  if (sha !== (there ?? here)) return false;
+  if (there === undefined || there === here) return true;
   // --local reads that one file, without those it includes, and fails where it
   // does not name origin.
   await git(repoDir, ["config", "--local", "--get-regexp", "^remote\\.origin\\."]);
   return (
-    local === undefined ||
-    git(repoDir, ["merge-base", "--is-ancestor", remote, local]).then(() => false, saidNo)
+    here === undefined ||
+    git(repoDir, ["merge-base", "--is-ancestor", there, here]).then(() => false, saidNo)
   );
 }
 
@@ -109,12 +119,13 @@ async function filesBehind(repoDir: string, ref: string): Promise<string | undef
   const read = (name: string) => readFile(join(gitDir, name), "utf8").catch(() => "none");
   const named = await read("refs/remotes/origin/HEAD");
   // The ref is `origin/<branch>`, or a branch of this computer by its own name.
-  const branches = new Set([...USUAL_DEFAULT_BRANCHES, ref, ref.replace(/^origin\//, "")]);
-  // Git passes over the branch origin names where a tag or a branch here has
-  // the same short name.
+  const branches = new Set([...branchesFor(ref), ref]);
+  // Git passes over the branch origin names where a tag, a branch here or a
+  // ref of no kind has the same short name.
   branches.add(named.trim().replace(/^ref: refs\/remotes\//, ""));
   const refs = await Promise.all(
     [...branches].flatMap((name) => [
+      read(`refs/${name}`),
       read(`refs/heads/${name}`),
       read(`refs/tags/${name}`),
       read(`refs/remotes/origin/${name}`),
