@@ -37,9 +37,8 @@ function faultsWritingAgain(memory: Buffer, between: () => void): number {
     for (let at = 0; at < memory.length; at += PAGE_BYTES) memory[at] = (memory[at] ?? 0) + 1;
   };
   write();
-  write();
-  const before = process.resourceUsage().minorPageFault;
   between();
+  const before = process.resourceUsage().minorPageFault;
   write();
   return process.resourceUsage().minorPageFault - before;
 }
@@ -211,7 +210,11 @@ const kept: Record<string, () => Promise<unknown>> = {
             }),
           (child) => (child.stdio[3] as NodeJS.WritableStream).end("through"),
         ),
-        seen(() => spawn("readlink", ["/proc/self/fd/0"], { stdio: ["ignore", "pipe", "pipe"] })),
+        seen(() =>
+          spawn("readlink", ["/proc/self/fd/0", "/proc/self/fd/2"], {
+            stdio: ["ignore", "pipe", 1],
+          }),
+        ),
         seen(() => spawn("sh", ["-c", "echo $(ls /proc/$$/fd)"], { stdio: "pipe" })),
         seen(() => spawn("true", { stdio: [9999, "pipe", "pipe"] })),
       ]),
