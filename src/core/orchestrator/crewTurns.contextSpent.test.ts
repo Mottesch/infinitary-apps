@@ -248,6 +248,29 @@ describe("a crewmate whose summary failed on every attempt", () => {
     expect(later()[0]).toContain("your earlier conversation was full");
   });
 
+  // The review: a queued captain message brings the full builder back over the repair the
+  // record names (`openChoice`), and must not be sent into it.
+  it("sends a queued message to the replacement when the lane opens the full builder", async () => {
+    const h = await summaryFailed({ reopens: true });
+    await h.endTurn();
+    const builder = h.tasks.get(h.taskId)?.sessionFile as string;
+    expect(await h.supervisor.sessions.releaseConversation(h.taskId)).toBe(true);
+    const repair = "/tmp/repair.jsonl";
+    h.tasks.placement.recordConversation(h.taskId, { sessionFile: repair });
+    h.tasks.turns.setConversations(h.taskId, {
+      builder: { token: builder },
+      repair: { token: repair, level: { model: { provider: "p", id: "m" }, thinkingLevel: "low" } },
+      lastWorked: "repair",
+      next: "builder",
+    });
+    h.inbox.enqueue(h.taskId, "Why not just the first?");
+    await h.supervisor.watch.sweepTaskLane(h.taskId, Date.now());
+    await settle();
+    await vi.waitFor(() => expect(h.fresh.promptCalls).toHaveLength(1));
+    expect(h.fresh.promptCalls[0]).toContain("Why not just the first?");
+    expect(heard(h.reopened)).toBe(0);
+  });
+
   // The review: recovery must not change a closed record.
   it.each([
     { session: "released", release: true },

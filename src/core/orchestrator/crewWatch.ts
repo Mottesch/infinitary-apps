@@ -601,9 +601,7 @@ export class CrewWatch {
     if (this.core.facts.laneHeld(taskId)) return;
     // A task in the backlog takes its rows only once its conversation is open, as
     // `CrewSteer.handOverEnded` serves them, so a stop while it opens leaves them for Start.
-    // So does one whose reopen restores the full mark: its rows go to the conversation that
-    // replaces it, never into this one (`deliverPendingToTask`).
-    if (backlog || this.core.sessions.fullConversations.has(record.sessionFile)) {
+    if (backlog) {
       try {
         this.core.turns.deliverPendingToTask(await this.core.sessions.resumeTask(taskId));
       } catch {
@@ -616,6 +614,13 @@ export class CrewWatch {
     const ids = this.core.turns.deliverRows(taskId, due);
     try {
       const resumed = await this.core.sessions.resumeTask(taskId);
+      // Asked of what opened, not the record: the lane may pick another transcript. A full one
+      // takes no words; its rows go back unspent to the conversation that replaces it.
+      if (resumed.contextSpent) {
+        this.core.options.inbox.reparkUndelivered(ids);
+        this.core.turns.deliverPendingToTask(resumed);
+        return;
+      }
       void this.core.turns.runTurn(resumed, laneTurnText(due), ids, pictures.images, {
         rows: due,
       });
