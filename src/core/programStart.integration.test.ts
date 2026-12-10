@@ -213,8 +213,8 @@ const starts = { env: { PATH }, detached: false };
 async function saying(start: typeof startProgram) {
   const program = start("sh", ["-c", "echo said; exit 3"], starts);
   const output: Buffer[] = [];
-  program.stdout.on("data", (chunk: Buffer) => output.push(chunk));
-  program.stderr.resume();
+  program.stdout?.on("data", (chunk: Buffer) => output.push(chunk));
+  program.stderr?.resume();
   const end = await new Promise((closed) => program.once("close", (...how) => closed(how)));
   return { byNode: program instanceof ChildProcess, output: String(Buffer.concat(output)), end };
 }
@@ -294,7 +294,7 @@ describe.runIf(process.platform === "linux")("git and GitHub CLI started on Linu
     const signals = vi.spyOn(process, "kill");
     onTestFinished(() => signals.mockRestore());
     for (const { stdout, stderr } of programs)
-      for (const stream of [stdout, stderr]) stream.resume();
+      for (const stream of [stdout, stderr]) stream?.resume();
     await Promise.all(programs.map((program) => once(program as never, "close")));
     expect(programs.map((program) => program.kill("SIGKILL"))).toEqual([false, false]);
     expect(signals).not.toHaveBeenCalled();
