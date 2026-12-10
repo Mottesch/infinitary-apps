@@ -1,6 +1,14 @@
 import { ChildProcess } from "node:child_process";
 import { once } from "node:events";
-import { chmodSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  chmodSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { constants as system } from "node:os";
 import { join } from "node:path";
 import { beforeAll, describe, expect, it, onTestFinished, vi } from "vitest";
@@ -25,12 +33,15 @@ function plant(path: string, script: string, mode = 0o755): string {
   return path;
 }
 
-/** Two folders for PATH: the first holds a `tool` nobody may run. */
+/** Two folders for PATH: the first holds a `tool` nobody may run, `link/..` is the second. */
 function plantPrograms(): void {
   for (const name of ["first", "second"]) mkdirSync(at(name));
   plant(at("first", "tool"), "#!/bin/sh\necho first\n", 0o644);
   plant(at("second", "tool"), '#!/bin/sh\necho "second $0 $1"\n');
   plant(at("second", "plain"), 'echo "no program named: $1 $#"\n');
+  mkdirSync(at("second", "inner"));
+  symlinkSync(at("second", "inner"), at("link"));
+  plant(at("tool"), "#!/bin/sh\necho beside the link\n");
   plant(
     at("gh"),
     `#!/bin/sh
@@ -91,6 +102,7 @@ const kept: Record<string, () => Promise<unknown>> = {
     return Promise.all([
       told("tool", ["x"], { env }),
       told("plain", ["x y"], { env }),
+      told("tool", ["x"], { env: { PATH: `${at("link")}/..:/bin` } }),
       told(at("second", "tool"), ["x"]),
       told("/bin/echo", ["x"], { env: {} }),
     ]);
@@ -244,6 +256,28 @@ describe.runIf(process.platform === "linux")("git and GitHub CLI started on Linu
 
   it.each(Object.entries(kept))("keeps %s", async (name, see) => {
     expect(await see()).toEqual(nodes.get(name));
+  });
+
+  // Such a start fails before the program has its streams.
+  it("tells a start refused for want of descriptors, as Node does", async () => {
+    const { default: koffi } = await import("koffi");
+    const libc = koffi.load("libc.so.6");
+    const read = libc.func("int getrlimit(int resource, void *limit)");
+    const set = libc.func("int setrlimit(int resource, void *limit)");
+    const RLIMIT_NOFILE = 7;
+    const [own, none] = [new BigUint64Array(2), new BigUint64Array(2)];
+    read(RLIMIT_NOFILE, own);
+    // Those open stay, and the highest allowed ends while the case runs.
+    none.set([3n, own[1] ?? 0n]);
+    set(RLIMIT_NOFILE, none);
+    const answers = Promise.all([
+      told("true"),
+      readGitHubCliToken(at("gh"), "github.com", { PATH }),
+    ]).finally(() => set(RLIMIT_NOFILE, own));
+    expect(await answers).toMatchObject([
+      { code: "EMFILE" },
+      { problem: "failed", reason: "GitHub CLI exited with EMFILE" },
+    ]);
   });
 
   // A stop ends GitHub CLI alone, so it leads no group a stop could end.

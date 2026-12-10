@@ -4,7 +4,7 @@ import { closeSync } from "node:fs";
 import { Socket } from "node:net";
 import { constants as system } from "node:os";
 import type { Readable } from "node:stream";
-import { findOnPath } from "./userBin";
+import { isExecutable } from "./userBin";
 
 /**
  * The start of git and GitHub CLI, the programs the app starts most
@@ -12,16 +12,20 @@ import { findOnPath } from "./userBin";
  * the main thread while the kernel copies the page tables of all the memory
  * the app holds outside V8. Once `startWithoutCopying` settled there, these
  * start through glibc's posix_spawn, which shares that memory until the
- * program runs (docs/architecture.md, "Starting git on Linux"). Node keeps
- * every start that meets a refusal, so each failure is told in its words.
+ * program runs (docs/architecture.md, "Starting git on Linux", with the two
+ * runs of git that stay with Node). Node keeps every start that meets a
+ * refusal, so each failure is told in its words.
  */
 
 /** What a caller has of a started program; Node's own child has it too. */
 export interface StartedProgram {
   readonly pid?: number;
-  /** Both are to be read or destroyed, or "close" never comes. */
-  readonly stdout: Readable;
-  readonly stderr: Readable;
+  /**
+   * Both are to be read or destroyed, or "close" never comes. Node gives
+   * neither where the app has no descriptor left for them: "error" follows.
+   */
+  readonly stdout?: Readable;
+  readonly stderr?: Readable;
   readonly exitCode: number | null;
   readonly signalCode: NodeJS.Signals | null;
   kill(signal: NodeJS.Signals): boolean;
@@ -107,6 +111,16 @@ function attributesOf(c: Libc, ownSession: boolean): Buffer {
   return attributes;
 }
 
+/**
+ * The program as the C library searches for it: an empty entry is the working
+ * directory, and `..` after a link leads where the link does.
+ */
+const searched = (file: string, path?: string): string | undefined =>
+  path
+    ?.split(":")
+    .map((folder) => `${folder || "."}/${file}`)
+    .find(isExecutable);
+
 class UncopiedProgram extends EventEmitter implements StartedProgram {
   readonly stdout: Socket;
   readonly stderr: Socket;
@@ -157,9 +171,10 @@ class UncopiedProgram extends EventEmitter implements StartedProgram {
 
 /**
  * From when this settles, the main thread of a Linux app starts git and
- * GitHub CLI without copying itself. Node keeps them where koffi does not
- * load or this system's C library lacks one of the calls. No other thread may
- * ask: only the main one hears the signal that tells of an exit.
+ * GitHub CLI without copying itself, wherever it asks `startProgram`. Node
+ * keeps them where koffi does not load or this system's C library lacks one of
+ * the calls. No other thread may ask: only the main one hears the signal that
+ * tells of an exit.
  */
 export async function startWithoutCopying(): Promise<void> {
   let c: Libc;
@@ -185,7 +200,7 @@ export async function startWithoutCopying(): Promise<void> {
   });
 
   uncopied = (file, args, { env, detached }) => {
-    const path = file.includes("/") ? file : findOnPath(file, env);
+    const path = file.includes("/") ? file : searched(file, env.PATH);
     const argv = [file, ...args];
     const given = Object.entries(env).flatMap(([name, value]) =>
       value === undefined ? [] : [`${name}=${value}`],

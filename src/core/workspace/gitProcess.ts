@@ -10,7 +10,8 @@ import { startProgram } from "../programStart";
  * `AbortError`.
  *
  * A run that can be stopped - a time limit or an abort signal - leads a
- * process group of its own, and a stop ends the whole group. Git starts
+ * process group of its own, and a stop ends the whole group, except where
+ * `stopAlone` asks otherwise. Git starts
  * its remote helpers as its own children: `git remote-http` and the
  * `git-remote-http` under it for an http origin, `ssh` for an ssh one.
  * Stopping git alone left them running with no parent, holding the host's
@@ -51,8 +52,8 @@ export function runGitProcess(
       killed = true;
       failure ??= why;
       // Its helpers hold these pipes too: the run ends when git does.
-      child.stdout.destroy();
-      child.stderr.destroy();
+      child.stdout?.destroy();
+      child.stderr?.destroy();
       try {
         if (ownGroup && child.pid !== undefined) process.kill(-child.pid, "SIGTERM");
         else child.kill("SIGTERM");
@@ -84,7 +85,7 @@ export function runGitProcess(
       reject(Object.assign(error, { cmd, stdout, stderr }));
     };
     for (const stream of ["stdout", "stderr"] as const) {
-      child[stream].on("data", (chunk: Buffer) => {
+      child[stream]?.on("data", (chunk: Buffer) => {
         const room = maxBuffer - bytes[stream];
         bytes[stream] += chunk.length;
         output[stream].push(chunk.length > room ? chunk.subarray(0, Math.max(room, 0)) : chunk);
@@ -97,8 +98,8 @@ export function runGitProcess(
     }
     child.on("error", (caught) => {
       failure ??= caught;
-      child.stdout.destroy();
-      child.stderr.destroy();
+      child.stdout?.destroy();
+      child.stderr?.destroy();
       settle(null, null);
     });
     child.once("close", settle);
