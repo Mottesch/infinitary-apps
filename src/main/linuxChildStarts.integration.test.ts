@@ -482,8 +482,16 @@ describe.runIf(process.platform === "linux")("a child started on Linux", () => {
     const stopped: boolean[] = [];
     first.on("exit", () => stopped.push(second.kill()));
     const signals = vi.spyOn(process, "kill");
-    onTestFinished(() => signals.mockRestore());
-    while ([first, second].some(({ pid = 0 }) => kin(pid).state !== "Z"));
+    onTestFinished(() => {
+      signals.mockRestore();
+      for (const child of [first, second]) child.kill("SIGKILL");
+    });
+    // Nothing may hear of an exit before both programs ended, so this holds the
+    // thread, and the test's own time limit with it.
+    const limit = performance.now() + 2_000;
+    const running = () => [first, second].some(({ pid = 0 }) => kin(pid).state !== "Z");
+    while (running() && performance.now() < limit);
+    expect(running()).toBe(false);
     await Promise.all([first, second].map((child) => once(child, "close")));
     expect({ stopped, signals: signals.mock.calls }).toEqual({ stopped: [false], signals: [] });
   });
