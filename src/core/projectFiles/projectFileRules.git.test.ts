@@ -12,17 +12,19 @@
  * Each rule is checked over seeded sequences of commits and reads.
  */
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { Scheduler } from "@core/orchestrator/scheduler";
 import type { TypedWake } from "@core/orchestrator/wakes";
 import { ScheduleStore } from "@core/storage/scheduleStore";
+import { git as askGit } from "@core/workspace/git";
 import { WorkspaceService } from "@core/workspace/workspaceService";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { freshDatabase } from "../../../tests/helpers/database";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { pickFrom, seededRandom } from "../../../tests/helpers/seededRandom";
 import { ProjectFileRules, type ProjectFileRulesOptions } from "./projectFileRules";
+import { commitsLanded } from "./readFolder";
 
 const ZONE = "America/Los_Angeles";
 const NOW = Date.parse("2026-12-01T12:00:00Z");
@@ -249,8 +251,6 @@ describe("rules from a repository's own files", () => {
     async function waiting(before: (repo: Repository) => void = () => undefined) {
       const repo = repository("harbour");
       repo.push(ruleFiles("outside-intake", INTAKE));
-      // A merge whose commit is not in this clone.
-      repo.captainMerges.push("1".repeat(40));
       const service = new WorkspaceService({} as never, { pool: false });
       const { read, ruleOf, reader, scheduler } = world([repo], new Map([["harbour", "har"]]), {
         head: (...ask) => service.projectFilesHead(...ask),
@@ -267,8 +267,15 @@ describe("rules from a repository's own files", () => {
       return { repo, look, prompt };
     }
 
-    it("starts no git while the repository stays", async () => {
-      const { look, prompt } = await waiting();
+    it.each<[string, (repo: Repository) => void]>([
+      ["the repository stays", () => undefined],
+      [
+        "it stays on a branch rewritten without the applied commit",
+        ({ dir }) =>
+          git(dir, "reset", "--soft", git(dir, "commit-tree", "main^{tree}", "-m", "rewritten")),
+      ],
+    ])("starts no git while %s", async (_, before) => {
+      const { look, prompt } = await waiting(before);
       const started = join(scratchDir("infinitary-git-starts-"), "starts");
       vi.stubEnv("GIT_TRACE2_EVENT", started);
       await look();
@@ -287,6 +294,25 @@ describe("rules from a repository's own files", () => {
       expect(prompt()).toBe("Reply twice.");
     });
 
+    // Git gives an error then, which says nothing of the commit itself.
+    it.each<[string, (repo: Repository) => string]>([
+      ["the list of its files", ({ dir }) => git(dir, "rev-parse", "main^{tree}")],
+      ["a file", ({ dir }) => git(dir, "rev-parse", "main:.infinitary/rules/outside-intake.md")],
+      ["a commit before it", ({ dir }) => git(dir, "rev-parse", "main~1")],
+    ])("applies the merged change once git can read %s again", async (_, named) => {
+      let hidden = "";
+      const { look, prompt } = await waiting((repo) => {
+        repo.captainMerges.push(repo.head());
+        repo.push({ "README.md": "more" });
+        const object = named(repo);
+        hidden = join(repo.dir, ".git", "objects", object.slice(0, 2), object.slice(2));
+        renameSync(hidden, `${hidden}-hidden`);
+      });
+      renameSync(`${hidden}-hidden`, hidden);
+      await look();
+      expect(prompt()).toBe("Reply twice.");
+    });
+
     it("applies the merged change once the clone holds the history before it", async () => {
       const cutOff = (repo: Repository) => join(repo.dir, ".git", "shallow");
       const { repo, look, prompt } = await waiting((each) => {
@@ -297,6 +323,19 @@ describe("rules from a repository's own files", () => {
       await look();
       expect(prompt()).toBe("Reply twice.");
     });
+  });
+
+  // What a merge brought is kept for good once read, so a failure is not an
+  // empty list.
+  it("does not know what a merge brought while git cannot list it", async () => {
+    const repo = repository("harbour");
+    repo.captainMerge({ a: "1" }, { b: "2" });
+    const failing: typeof askGit = (dir, args, options) =>
+      args.some((arg) => arg.includes(".."))
+        ? Promise.reject(new Error())
+        : askGit(dir, args, options);
+    expect(await commitsLanded(repo.dir, repo.head(), failing)).toBeUndefined();
+    expect(await commitsLanded(repo.dir, repo.head(), askGit)).toHaveLength(3);
   });
 
   it("applies a merge the captain clicked at the next read, its whole branch included", async () => {

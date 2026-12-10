@@ -13,9 +13,9 @@ import { git } from "../workspace/git";
 
 /**
  * `git` for questions about commits named in full: asked again, it gives its
- * first answer, a refusal included, without starting git. Commits never
- * change, so the answers hold while the rest of what git reads stays, as
- * `UnmovedBranches` tells.
+ * first answer without starting git. Commits never change, so the answers
+ * hold while the rest of what git reads stays, as `UnmovedBranches` tells. A
+ * failure is no answer, and the same question starts git again.
  */
 export function gitAskedOnce(): typeof git {
   const answers = new Map<string, Promise<string>>();
@@ -25,9 +25,10 @@ export function gitAskedOnce(): typeof git {
     if (told) return told;
     const answer = git(...question);
     answers.set(key, answer);
-    // A git that could not start, or was cut short, gave no answer.
-    answer.catch(({ code }: { code?: unknown }) => {
-      if (typeof code !== "number") answers.delete(key);
+    // Git says no with exit code 1. It can end with the same code where it
+    // could not read a commit, and then names that error.
+    answer.catch(({ code, stderr }: { code?: unknown; stderr?: string }) => {
+      if (code !== 1 || stderr) answers.delete(key);
     });
     return answer;
   };
@@ -97,7 +98,8 @@ export async function commitsTouching(
 /**
  * The commits a merge the captain clicked brought onto the default branch:
  * a merge commit's whole second side, or the one commit a squash or a batch
- * landed. Undefined when the commit is not in this clone.
+ * landed. Undefined when the commit is not in this clone, or git could not
+ * read what it brought.
  */
 export async function commitsLanded(
   repoDir: string,
@@ -108,8 +110,8 @@ export async function commitsLanded(
   const [self, first, ...rest] = parents.split(/\s+/).filter(Boolean);
   if (!self) return undefined;
   if (!first || rest.length === 0) return [self];
-  const out = await ask(repoDir, ["rev-list", `${first}..${self}`]).catch(() => "");
-  return out.split("\n").filter(Boolean);
+  const out = await ask(repoDir, ["rev-list", `${first}..${self}`]).catch(() => undefined);
+  return out?.split("\n").filter(Boolean);
 }
 
 /**
