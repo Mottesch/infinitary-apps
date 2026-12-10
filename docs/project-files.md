@@ -87,7 +87,8 @@ Tags, delivery, Ask before merging, Decision cards, the cost limit, the folder, 
 It reads git's object store at the default branch's commit (`git ls-tree`, `git cat-file`), never the checked-out files, so uncommitted edits and other branches never reach a rule.
 It reads at start, once a minute when the default branch moved, and before each run of one of a repository's rules, fetching the default branch first.
 The look each minute starts no git while the files in the repository's `.git` folder that git would answer from are unchanged (`UnmovedBranches`, `src/core/workspace/unmovedBranch.ts`); any change to one asks git again.
-A registered folder with no commit yet, with no `.git` folder of its own (a linked working copy, or a folder inside a repository), or whose default branch is read from `HEAD` or stands for another branch asks git every time.
+It asks git every time in a registered folder with no commit yet, with no `.git` folder of its own (a linked working copy, or a folder inside a repository), whose default branch is read from `HEAD` or stands for another branch, or whose default branch is ahead of origin's, since git's configuration then decides which of the two counts.
+Every other read, such as an Apply or one before a run, asks git itself.
 A read runs in the background and never holds up the Scheduler's tick: a due file rule waits for a read of its repository that fetched first since it came due (`SchedulerOptions.fileRuleReady`), then runs, with what it last applied when the fetch failed.
 A repository whose folder or default branch cannot be read changes nothing: its rules keep what they last applied.
 The personal workspace has no project files.

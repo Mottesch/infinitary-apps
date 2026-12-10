@@ -44,9 +44,11 @@ export type ProjectFileRulesOptions = {
   projectOf: (repoId: string) => { id: string; key: string; name: string } | undefined;
   /**
    * The default branch's commit in a repository's folder; `fetch` first
-   * brings it up to date with where the project lives, as before a run.
+   * brings it up to date with where the project lives, as before a run, and
+   * `look` may answer again what the last look was told while it seems to
+   * have stayed.
    */
-  head: (repoDir: string, fetch: boolean) => Promise<string>;
+  head: (repoDir: string, fetch: boolean, look: boolean) => Promise<string>;
   /** The commits merges the captain clicked landed on the repository's default branch, as receipts name them. */
   captainMerges: (repoId: string) => readonly string[];
   /** Wakes the first mate (the faults wake, once per commit). */
@@ -91,8 +93,11 @@ type Reading = {
   head?: string;
   fetchedAt?: number;
   running?: Promise<void>;
-  /** The read after the running one, shared by its askers; it fetches when any asker wanted it. */
-  again?: { fetch: boolean; done: Promise<void> };
+  /**
+   * The read after the running one, shared by its askers; it fetches when any
+   * asker wanted it, and is a look only when every asker only looks.
+   */
+  again?: { fetch: boolean; look: boolean; done: Promise<void> };
   pending: Map<string, PendingFileRule>;
   settingsPending?: PendingFileSettings;
   faults?: RepositoryFaults;
@@ -131,7 +136,7 @@ export class ProjectFileRules {
       if (repoId && !here.has(repoId)) this.options.scheduler.retireFileRule(record.id);
     }
     for (const repoId of this.readings.keys()) if (!here.has(repoId)) this.readings.delete(repoId);
-    for (const repoId of here) void this.read(repoId, { fetch: false });
+    for (const repoId of here) void this.read(repoId, { fetch: false, look: true });
   }
 
   /**
@@ -197,30 +202,33 @@ export class ProjectFileRules {
    * read after it, which every asker meanwhile shares: the running read may
    * have started before what the asker needs, such as a fetch or a click.
    */
-  read(repoId: string, ask: { fetch: boolean }): Promise<void> {
+  read(repoId: string, ask: { fetch: boolean; look?: boolean }): Promise<void> {
+    const { fetch, look = false } = ask;
     const reading = this.readingOf(repoId);
     if (reading.running) {
       if (reading.again) {
-        reading.again.fetch ||= ask.fetch;
+        reading.again.fetch ||= fetch;
+        reading.again.look &&= look;
         return reading.again.done;
       }
-      const again: { fetch: boolean; done: Promise<void> } = {
-        fetch: ask.fetch,
+      const again: NonNullable<Reading["again"]> = {
+        fetch,
+        look,
         done: reading.running.then(() => {
           reading.again = undefined;
-          return this.read(repoId, { fetch: again.fetch });
+          return this.read(repoId, { fetch: again.fetch, look: again.look });
         }),
       };
       reading.again = again;
       return again.done;
     }
-    const run = this.readOnce(repoId, reading, ask.fetch)
+    const run = this.readOnce(repoId, reading, fetch, look)
       .catch(() => {
         // An unreadable folder or default branch changes nothing; the rules
         // keep what they last applied, and a due rule runs it.
       })
       .finally(() => {
-        if (ask.fetch) reading.fetchedAt = this.options.now();
+        if (fetch) reading.fetchedAt = this.options.now();
         reading.running = undefined;
       });
     reading.running = run;
@@ -236,10 +244,15 @@ export class ProjectFileRules {
     return reading;
   }
 
-  private async readOnce(repoId: string, reading: Reading, fetch: boolean): Promise<void> {
+  private async readOnce(
+    repoId: string,
+    reading: Reading,
+    fetch: boolean,
+    look: boolean,
+  ): Promise<void> {
     const repo = this.options.repositories().find((each) => each.id === repoId);
     if (!repo) return;
-    const head = await this.options.head(repo.path, fetch);
+    const head = await this.options.head(repo.path, fetch, look);
     if (head === reading.head && reading.pending.size === 0 && !reading.settingsPending) {
       this.followProject(repoId);
       return;

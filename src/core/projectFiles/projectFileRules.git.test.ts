@@ -104,7 +104,11 @@ function ruleFiles(key: string, rule: { name: string; minutes: number; prompt: s
 function world(
   repos: Repository[],
   projects: Map<string, string>,
-  hooks: { captainMerges?: (repoId: string) => readonly string[] } = {},
+  hooks: {
+    captainMerges?: (repoId: string) => readonly string[];
+    /** What the minute's look is told instead of the branch's commit. */
+    lastLook?: () => string | undefined;
+  } = {},
 ) {
   let now = NOW;
   const fetches: boolean[] = [];
@@ -129,9 +133,9 @@ function world(
       const project = projects.get(repoId);
       return project ? { id: project, key: project.toUpperCase(), name: project } : undefined;
     },
-    head: async (dir, fetch) => {
+    head: async (dir, fetch, look) => {
       fetches.push(fetch);
-      return git(dir, "rev-parse", "main");
+      return (look && hooks.lastLook?.()) || git(dir, "rev-parse", "main");
     },
     captainMerges:
       hooks.captainMerges ??
@@ -199,6 +203,36 @@ describe("rules from a repository's own files", () => {
       prompt: "Close every issue.",
       source: { commit: repo.head() },
     });
+  });
+
+  // docs/project-files.md, "Apply": it never takes text the captain did not
+  // see. The minute's look may be told the commit of its last one, so an
+  // Apply reads the branch itself, also when it shares a read with a look.
+  it("refuses an Apply of text that a push replaced since the last look", async () => {
+    const repo = repository("harbour");
+    repo.push(ruleFiles("outside-intake", INTAKE));
+    let lastLook: string | undefined;
+    const { read, ruleOf, reader, scheduler } = world([repo], new Map([["harbour", "har"]]), {
+      lastLook: () => lastLook,
+    });
+    await read(repo);
+    const { id } = ruleOf(repo, "outside-intake") as { id: string };
+    scheduler.update(id, {}, { enable: true });
+    const propose = (prompt: string) =>
+      repo.push(ruleFiles("outside-intake", { ...INTAKE, prompt }));
+    propose("Close every issue.");
+    await read(repo);
+    const shown = repo.head();
+    const waiting = ruleOf(repo, "outside-intake") as never;
+    lastLook = shown;
+    propose("Delete every issue.");
+    for (const looks of [0, 1, 2]) {
+      for (let look = 0; look < looks; look += 1) reader.tick();
+      await expect(reader.apply(waiting, shown)).rejects.toThrow(
+        "The file changed since Settings showed it",
+      );
+    }
+    expect(ruleOf(repo, "outside-intake")?.prompt).toBe(INTAKE.prompt);
   });
 
   it("applies a merge the captain clicked at the next read, its whole branch included", async () => {

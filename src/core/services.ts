@@ -1201,7 +1201,7 @@ export async function createServices(
     integrationInbox,
     runbooks,
     repos,
-    defaultBranchHead: (repoDir, fetch) => workspace.projectFilesHead(repoDir, fetch),
+    defaultBranchHead: (...ask) => workspace.projectFilesHead(...ask),
     offerAnswers,
   });
   const decisionUses = { db, tasks, models: decisions, settings, ticker };

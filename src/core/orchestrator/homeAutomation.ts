@@ -68,8 +68,8 @@ export function startHomeAutomation({
     RepoRegistry,
     "list" | "get" | "projectOf" | "fileSettings" | "applyFileSettings" | "waitFileSettings"
   >;
-  /** A repository folder's default-branch commit, fetched first when asked. */
-  defaultBranchHead: (repoDir: string, fetch: boolean) => Promise<string>;
+  /** A repository folder's default-branch commit (`ProjectFileRulesOptions.head`). */
+  defaultBranchHead: (repoDir: string, fetch: boolean, look: boolean) => Promise<string>;
   offerAnswers?: Pick<OfferAnswers, "isDeclined">;
 }) {
   const scheduleStore = new ScheduleStore(db);

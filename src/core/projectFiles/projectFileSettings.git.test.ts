@@ -99,9 +99,10 @@ type Repository = ReturnType<typeof repository>;
 /**
  * The real registry, Scheduler and reader over repositories that share one
  * project, the reader's settings wired to the registry as the home wires
- * them (`startHomeAutomation`).
+ * them (`startHomeAutomation`). `lastLook` is what the minute's look is told
+ * instead of the branch's commit.
  */
-function world(repos: Repository[]) {
+function world(repos: Repository[], lastLook: () => string | undefined = () => undefined) {
   const db = freshDatabase();
   cleanups.push(() => db.close());
   const registry = new RepoRegistry(db, scratchDir("infinitary-fleet-"));
@@ -130,7 +131,7 @@ function world(repos: Repository[]) {
         .filter((repo) => repo.kind !== "personal")
         .map((repo) => ({ id: repo.id, name: repo.name, path: repo.path })),
     projectOf: (repoId) => registry.projectOf(repoId),
-    head: async (dir) => git(dir, "rev-parse", "main"),
+    head: async (dir, _fetch, look) => (look && lastLook()) || git(dir, "rev-parse", "main"),
     captainMerges: (repoId) => repos.find((repo) => repo.id === repoId)?.captainMerges ?? [],
     notify: () => {},
     now: () => Date.parse("2026-12-01T12:00:00Z"),
@@ -268,6 +269,26 @@ describe("settings from a repository's own files", () => {
     await reader.applySettings(repo.id, repo.head());
     expect(view(repo)).toMatchObject({ rigor: "reviewed", noChecks: { at: expect.any(Number) } });
     expect(view(repo).fileSettings?.pending).toBeUndefined();
+  });
+
+  // docs/project-files.md, "Apply": it never takes settings the captain did
+  // not see, so it reads the branch itself, not what the last look was told.
+  it("refuses an Apply of settings that a push replaced since the last look", async () => {
+    const repo = repository("harbour");
+    let lastLook: string | undefined;
+    const { read, view, reader } = world([repo], () => lastLook);
+    await read(repo);
+    repo.push({ rigor: "reviewed" });
+    await read(repo);
+    const shown = repo.head();
+    lastLook = shown;
+    repo.push({ rigor: "quick" });
+    reader.tick();
+    reader.tick();
+    await expect(reader.applySettings(repo.id, shown)).rejects.toThrow(
+      "The file changed since Settings showed it",
+    );
+    expect(view(repo).rigor).toBe("quick");
   });
 
   // The review of part 3 found each unrelated push announcing a waiting

@@ -73,8 +73,11 @@ describe("dispatchBase working branch", () => {
   // Each registered repository is looked at every minute, and the main thread
   // paid for each git that look started (docs/project-files.md, "Reading the files").
   describe("the look for a moved default branch", () => {
-    /** A clone one commit ahead of its origin, every branch packed, and the look at it. */
-    async function looked() {
+    const commitHere = (dir: string) =>
+      git(dir, ["commit", "-q", "--allow-empty", "-m", "made here"]);
+
+    /** A clone, every branch packed, then what `before` makes of it, and the look at it. */
+    async function looked(before: (dir: string) => void = () => undefined) {
       const origin = isolated();
       git(origin, ["init", "-q", "-b", "main"]);
       git(origin, ["commit", "-q", "--allow-empty", "-m", "first"]);
@@ -83,12 +86,12 @@ describe("dispatchBase working branch", () => {
       git(origin, ["checkout", "-q", "main"]);
       const dir = isolated();
       git(dir, ["clone", "-q", origin, "."]);
-      git(dir, ["commit", "-q", "--allow-empty", "-m", "here"]);
       git(dir, ["pack-refs", "--all"]);
+      before(dir);
       const service = new WorkspaceService({} as never, { pool: false });
-      const look = () => service.projectFilesHead(dir, false);
+      const look = () => service.projectFilesHead(dir, false, true);
       for (let times = 0; times < 2; times += 1) await look();
-      return { origin, dir, look };
+      return { origin, dir, look, service };
     }
 
     it("starts no git while the branch stays", async () => {
@@ -109,11 +112,7 @@ describe("dispatchBase working branch", () => {
         },
         "origin/main",
       ],
-      [
-        "a commit is made here",
-        (dir) => git(dir, ["commit", "-q", "--allow-empty", "-m", "more here"]),
-        "main",
-      ],
+      ["a commit is made here", (dir) => commitHere(dir), "main"],
       [
         "it moves and is packed before the next look",
         (dir) => {
@@ -127,15 +126,66 @@ describe("dispatchBase working branch", () => {
         (dir) => git(dir, ["remote", "set-head", "origin", "next"]),
         "origin/next",
       ],
-      [
-        "the branch here may no longer push where it came from",
-        (dir) => git(dir, ["config", "remote.origin.pushurl", "/somewhere/else"]),
-        "origin/main",
-      ],
     ])("reads the branch again when %s", async (_, change, now) => {
       const { dir, origin, look } = await looked();
       change(dir, origin);
       expect(await look()).toBe(git(dir, ["rev-parse", now]));
+    });
+
+    // A commit made here counts once git sees that origin's is behind it, and
+    // these are the files, beside the commits, that tell git so.
+    it.each<[string, (dir: string) => void, (dir: string) => void]>([
+      [
+        "a shallow boundary",
+        (dir) =>
+          writeFileSync(join(dir, ".git", "shallow"), `${git(dir, ["rev-parse", "main"])}\n`),
+        (dir) => rmSync(join(dir, ".git", "shallow")),
+      ],
+      [
+        "a replaced commit",
+        (dir) => git(dir, ["replace", "--graft", "main"]),
+        (dir) => git(dir, ["replace", "-d", git(dir, ["rev-parse", "main"])]),
+      ],
+      [
+        "a graft",
+        (dir) =>
+          writeFileSync(
+            join(dir, ".git", "info", "grafts"),
+            `${git(dir, ["rev-parse", "main"])}\n`,
+          ),
+        (dir) => rmSync(join(dir, ".git", "info", "grafts")),
+      ],
+    ])("reads the branch again when %s no longer hides its history", async (_, hide, show) => {
+      const { dir, look } = await looked((clone) => {
+        commitHere(clone);
+        hide(clone);
+      });
+      expect(await look()).toBe(git(dir, ["rev-parse", "origin/main"]));
+      show(dir);
+      expect(await look()).toBe(git(dir, ["rev-parse", "main"]));
+    });
+
+    // Whether a branch ahead of origin's is where work goes is for git's
+    // configuration to say, which may lie in any file.
+    it("asks git every time while the branch here is ahead", async () => {
+      const shared = join(isolated(), "shared-config");
+      const { dir, look } = await looked((clone) => {
+        commitHere(clone);
+        git(clone, ["config", "include.path", shared]);
+      });
+      expect(await look()).toBe(git(dir, ["rev-parse", "main"]));
+      git(dir, ["config", "--file", shared, "remote.origin.pushurl", "/somewhere/else"]);
+      expect(await look()).toBe(git(dir, ["rev-parse", "origin/main"]));
+      git(dir, ["config", "--file", shared, "--unset", "remote.origin.pushurl"]);
+      expect(await look()).toBe(git(dir, ["rev-parse", "main"]));
+    });
+
+    it("asks git for every other read, however little changed", async () => {
+      const { dir, service } = await looked();
+      const started = join(isolated(), "git-starts");
+      vi.stubEnv("GIT_TRACE2_EVENT", started);
+      await service.projectFilesHead(dir, false);
+      expect(existsSync(started)).toBe(true);
     });
 
     it("reads a branch that stands for another one every time", async () => {

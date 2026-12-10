@@ -5,14 +5,16 @@ import type { DispatchBase } from "./workspaceService";
 /**
  * Git's last answer to where a repository's default branch stands, given
  * again without starting git while the files git answers from are unchanged.
- * The look for a moved branch runs every minute for every registered
- * repository, and takes git several starts.
+ * Only the look for a moved branch takes it, which runs every minute for
+ * every registered repository and takes git several starts; a read that
+ * something is decided on asks git.
  *
  * Git stays the only reader of those files: here they are only compared, so
- * any change to one, even one that moves nothing, asks git. What git reads
- * outside the repository, such as the person's own git configuration, is not
- * compared; it can only matter while this computer's branch is ahead of
- * origin's, and the next fetch or move of the branch reads it.
+ * any change to one, even one that moves nothing, asks git. No answer is kept
+ * while this computer's branch is ahead of origin's: configuration says then
+ * which of the two counts, and it may lie in any file, such as one the
+ * repository's includes. Only a look can miss that such a file no longer
+ * names origin at all, and only until the branch moves or is fetched.
  */
 export class UnmovedBranches {
   private readonly answers = new Map<string, { sha: string; ref: string; files?: string }>();
@@ -23,8 +25,9 @@ export class UnmovedBranches {
     // from what is kept here, and the next look asks again.
     const files = last && (await filesBehind(repoDir, last.ref));
     if (last?.files !== undefined && last.files === files) return last.sha;
-    const { sha, ref } = await ask();
-    this.answers.set(repoDir, { sha, ref, ...(files && last.ref === ref ? { files } : {}) });
+    const { sha, ref, ahead } = await ask();
+    const known = files !== undefined && last?.ref === ref && !ahead;
+    this.answers.set(repoDir, { sha, ref, ...(known ? { files } : {}) });
     return sha;
   }
 
@@ -44,10 +47,15 @@ async function filesBehind(repoDir: string, ref: string): Promise<string | undef
   const gitDir = join(repoDir, ".git");
   const own = await stat(gitDir).catch(() => undefined);
   if (ref === "HEAD" || !own?.isDirectory()) return undefined;
-  const replaced = ["HEAD", "config", "config.worktree", "packed-refs", "reftable/tables.list"];
+  const replaced = [
+    ...["HEAD", "config", "config.worktree", "packed-refs", "reftable/tables.list"],
+    // What a commit's history is, which says whether a branch is ahead.
+    ...["shallow", "info/grafts", "refs/replace"],
+  ];
   const states = replaced.map(async (name) => {
     const file = await stat(join(gitDir, name), { bigint: true }).catch(() => undefined);
-    // Git replaces each of these files whole, which gives it a new inode.
+    // Git replaces each of these files whole, which gives it a new inode, and
+    // a file replaced in a folder changes the folder's times.
     return file ? [file.ino, file.size, file.mtimeNs, file.ctimeNs].join(" ") : "none";
   });
   const read = (name: string) => readFile(join(gitDir, name), "utf8").catch(() => "none");

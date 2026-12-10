@@ -109,6 +109,8 @@ export type DispatchBase = {
   ref: string;
   fetch: "fetched" | "failed" | "none";
   fetchError?: string;
+  /** This computer's branch is ahead of origin's, so git's configuration chose between them. */
+  ahead?: true;
 };
 
 /** A warm tree from the pool, or a new one; with the base and the time it took. */
@@ -836,9 +838,9 @@ export class WorkspaceService {
    * default branch even while a working branch is set (docs/forge.md, "The
    * working branch").
    */
-  async projectFilesHead(repoDir: string, fetch: boolean): Promise<string> {
+  async projectFilesHead(repoDir: string, fetch: boolean, look = false): Promise<string> {
     const ask = () => this.dispatchBase(repoDir, "origin", { fetch, hostDefault: true });
-    if (!fetch) return this.unmoved.defaultCommit(repoDir, ask);
+    if (look && !fetch) return this.unmoved.defaultCommit(repoDir, ask);
     this.unmoved.forget(repoDir);
     return (await ask()).sha;
   }
@@ -918,14 +920,14 @@ export class WorkspaceService {
           ),
       );
     const localAhead =
-      samePush &&
       local !== null &&
       remote !== null &&
       local !== remote &&
       (await isAncestor(repo, remote, local));
-    if (remote && !localAhead)
-      return { sha: remote, ref: `${remoteName}/${name}`, fetch, ...failure };
-    if (local) return { sha: local, ref: name, fetch, ...failure };
+    const ahead = localAhead ? { ahead: true as const } : {};
+    if (remote && !(localAhead && samePush))
+      return { sha: remote, ref: `${remoteName}/${name}`, fetch, ...failure, ...ahead };
+    if (local) return { sha: local, ref: name, fetch, ...failure, ...ahead };
     if (configured) throw new Error(m.projectsWorkingBranchMissing({ branch: configured }));
     return {
       sha: await git(repo, ["rev-parse", "--verify", "HEAD^{commit}"]),
