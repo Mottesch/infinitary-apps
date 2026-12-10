@@ -11,10 +11,11 @@ import koffi from "koffi";
  * search for its program - is as libuv leaves it.
  */
 
-// i18n-exempt: libc's name and the C declarations koffi reads
 const LIBC = "libc.so.6";
+// i18n-exempt: a C declaration koffi reads
 const POSIX_SPAWN =
   "int posix_spawn(_Out_ int *pid, const char *path, void *actions, void *attributes, const char **argv, const char **envp)";
+// i18n-exempt: a C declaration koffi reads
 const ADD_OPEN =
   "int posix_spawn_file_actions_addopen(void *actions, int fd, const char *path, int flags, unsigned int mode)";
 
@@ -86,6 +87,7 @@ type Libc = ReturnType<typeof openLibc>;
 
 function openLibc() {
   const library = koffi.load(LIBC);
+  // i18n-exempt: C declarations koffi reads
   return {
     spawn: library.func(POSIX_SPAWN),
     initActions: library.func("int posix_spawn_file_actions_init(void *actions)"),

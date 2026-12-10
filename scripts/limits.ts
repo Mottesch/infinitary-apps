@@ -853,6 +853,11 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     CARD_MOUNT_CAP: physical("refused in words naming the cap: unmount one first"),
     PANEL_MOUNT_CAP: physical("refused in words naming the cap: unmount one first"),
   },
+  "src/main/linuxChildStarts.ts": {
+    MAX_BUFFER_BYTES: outside(
+      "Node's own default, kept as it is: the program is stopped and its caller gets Node's error with the output so far; a caller that expects more passes its own maxBuffer",
+    ),
+  },
   "src/main/host/claudeKeychainTool.ts": {
     MAX_OUTPUT: physical("the read counts as incomplete or untrusted; the next refresh retries"),
   },
