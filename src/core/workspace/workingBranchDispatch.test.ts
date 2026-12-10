@@ -166,61 +166,67 @@ describe("dispatchBase working branch", () => {
     });
 
     // Git's failure to read a commit leaves the answer it gives without it,
-    // and no file beside the commits tells that git can read it again.
-    it.each<[string, (dir: string) => string, string, string]>([
-      [
-        "a commit on the way from origin's to the one here",
-        (dir) => {
-          commitHere(dir);
-          commitHere(dir);
-          return "main~1";
-        },
-        "origin/main",
-        "main",
-      ],
-      [
-        "the commit here",
-        (dir) => {
-          commitHere(dir);
-          return "main";
-        },
-        "origin/main",
-        "main",
-      ],
-      [
-        "origin's commit",
-        (dir) => {
-          git(dir, ["update-ref", "refs/remotes/origin/main", "refs/remotes/origin/next"]);
-          return "origin/main";
-        },
-        "main",
-        "origin/main",
-      ],
-      [
-        "the branch it passed over for another usual one",
-        (dir) => {
-          git(dir, ["update-ref", "refs/remotes/origin/master", "main"]);
-          git(dir, ["update-ref", "refs/remotes/origin/main", "refs/remotes/origin/next"]);
-          git(dir, ["remote", "set-head", "origin", "--delete"]);
-          git(dir, ["checkout", "-q", "--detach"]);
-          git(dir, ["branch", "-q", "-D", "main"]);
-          return "origin/main";
-        },
-        "origin/master",
-        "origin/main",
-      ],
-    ])("reads the branch again once git can read %s", async (_, prepare, without, now) => {
-      let damaged = "";
-      const { dir, look } = await looked((clone) => {
-        const commit = git(clone, ["rev-parse", prepare(clone)]);
-        damaged = join(clone, ".git", "objects", commit.slice(0, 2), commit.slice(2));
-        renameSync(damaged, `${damaged}-whole`);
-        const whole = readFileSync(`${damaged}-whole`);
-        writeFileSync(damaged, whole.subarray(0, whole.length / 2));
+    // and no file beside the commits tells that git can read it again. Git
+    // ends with another code where a commit is missing than where it is damaged.
+    describe.each([
+      ["missing", 0],
+      ["cut short", 0.5],
+    ])("where a commit is %s", (_, left) => {
+      it.each<[string, (dir: string) => string, string, string]>([
+        [
+          "a commit on the way from origin's to the one here",
+          (dir) => {
+            commitHere(dir);
+            commitHere(dir);
+            return "main~1";
+          },
+          "origin/main",
+          "main",
+        ],
+        [
+          "the commit here",
+          (dir) => {
+            commitHere(dir);
+            return "main";
+          },
+          "origin/main",
+          "main",
+        ],
+        [
+          "origin's commit",
+          (dir) => {
+            git(dir, ["update-ref", "refs/remotes/origin/main", "refs/remotes/origin/next"]);
+            return "origin/main";
+          },
+          "main",
+          "origin/main",
+        ],
+        [
+          "the branch it passed over for another usual one",
+          (dir) => {
+            git(dir, ["update-ref", "refs/remotes/origin/master", "main"]);
+            git(dir, ["update-ref", "refs/remotes/origin/main", "refs/remotes/origin/next"]);
+            git(dir, ["remote", "set-head", "origin", "--delete"]);
+            git(dir, ["checkout", "-q", "--detach"]);
+            git(dir, ["branch", "-q", "-D", "main"]);
+            return "origin/main";
+          },
+          "origin/master",
+          "origin/main",
+        ],
+      ])("reads the branch again once git can read %s", async (_, prepare, without, now) => {
+        let damaged = "";
+        const { dir, look } = await looked((clone) => {
+          const commit = git(clone, ["rev-parse", prepare(clone)]);
+          damaged = join(clone, ".git", "objects", commit.slice(0, 2), commit.slice(2));
+          renameSync(damaged, `${damaged}-whole`);
+          const whole = readFileSync(`${damaged}-whole`);
+          if (left) writeFileSync(damaged, whole.subarray(0, whole.length * left));
+        });
+        expect(await look()).toBe(git(dir, ["rev-parse", without]));
+        renameSync(`${damaged}-whole`, damaged);
+        expect(await look()).toBe(git(dir, ["rev-parse", now]));
       });
-      expect(await look()).toBe(git(dir, ["rev-parse", without]));
-      renameSync(`${damaged}-whole`, damaged);
-      expect(await look()).toBe(git(dir, ["rev-parse", now]));
     });
 
     it("reads the branch again once git can list the remotes", async () => {
