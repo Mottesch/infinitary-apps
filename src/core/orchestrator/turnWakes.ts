@@ -335,8 +335,10 @@ function openCallsText(calls: readonly OpenCallFact[] | undefined): string {
   return calls?.length ? ` It is inside ${callsList(calls)}.` : "";
 }
 
+const [COMPACTION_TOOL] = PROGRESS_TOOL_NAMES;
+
 export function isShortening(calls: readonly OpenCallFact[] | undefined): boolean {
-  return calls?.some((call) => call.tool === PROGRESS_TOOL_NAMES[0]) === true;
+  return calls?.some((call) => call.tool === COMPACTION_TOOL) === true;
 }
 
 /** A quiet compaction is not a hung call: its backend retries the summary by itself. */

@@ -138,6 +138,6 @@ That conversation is marked full (`TaskRuntime.contextSpent`): whatever next wak
 The wake says the conversation has to be replaced and names `update_task unstick restart`, which replaces it at once (`CrewRenewals.unstick`), and the crewmate's failure line on the feed, the task record and the stall card says it goes on in a new conversation (`crewProblem`); the first mate's own failure line keeps "try again", since its full conversation stays.
 Each fresh conversation waits for something to wake it, so a brief that alone overflows fails once per wake, never in a loop.
 A compaction that fails with every retry of its summary used marks a crewmate's conversation full the same way (`attemptsSpent` on the compaction's `tool_end`, `piEvents.ts`): the turn under way goes on, and its next wake or `unstick restart` opens a new conversation.
-A failure Pi does not retry, such as a spent allowance or a refused sign-in, marks nothing, and a later compaction that goes through clears the mark.
+A summary Pi gives up on before its last retry, such as one refused for a spent allowance or a sign-in, marks nothing, and a later compaction that goes through clears the mark.
 While a compaction is open, the quiet check says its attempts are still running.
 The mark lives in memory: after an app restart the full conversation reopens unmarked, and its next overflow is recovered as a first one.

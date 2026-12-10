@@ -24,7 +24,7 @@ const CONTEXT_RENEWED_NOTE =
  * A crewmate's conversation let go for a fresh one (docs/inbox.md, "Stuck at
  * its provider"; docs/firstmate-runaway-hardening.md, "Conversation length"):
  * the first mate told once of a task stuck at its provider, its `unstick`
- * answer, and a conversation over the model's context limit renewed so the
+ * answer, and a full conversation renewed so the
  * task carries on. The fresh conversation's turn runs through `CrewTurns`;
  * shares the crew's state through `CrewCore`.
  */
@@ -328,7 +328,7 @@ export class CrewRenewals {
   }
 
   /**
-   * A conversation over the model's context limit is let go, and the
+   * A full conversation is let go, and the
    * crewmate opens a fresh one through the restart path, which tells it why
    * and serves its brief and where the earlier transcript is kept. It runs
    * for two callers: a turn the limit failed in a conversation that is not
