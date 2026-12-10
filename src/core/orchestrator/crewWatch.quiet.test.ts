@@ -97,33 +97,35 @@ describe("CrewSupervisor", () => {
   it.each([
     { backend: "a Codex", provider: "openai-codex", says: true },
     { backend: "a Claude", provider: "anthropic-claude", says: false },
-  ])("says attempts are still running only where retries are known: $backend conversation", async ({
-    provider,
-    says,
-  }) => {
-    const crewmate = fakeCrewmate({ model: { provider, id: "mock-1" } });
-    const { supervisor, tasks, ops } = setup(crewmate);
-    const { taskId } = await supervisor.intake.commission({
-      title: "Read the big logs",
-      intent: intentOf("read the big logs"),
-    });
-    await tick();
-    crewmate.emit({
-      type: "tool_start",
-      taskId,
-      callId: "t:compaction",
-      toolName: "compact_context",
-    });
+  ])(
+    "says attempts are still running only where retries are known: $backend conversation",
+    async ({ provider, says }) => {
+      const crewmate = fakeCrewmate({ model: { provider, id: "mock-1" } });
+      const { supervisor, tasks, ops } = setup(crewmate);
+      const { taskId } = await supervisor.intake.commission({
+        title: "Read the big logs",
+        intent: intentOf("read the big logs"),
+      });
+      await tick();
+      crewmate.emit({
+        type: "tool_start",
+        taskId,
+        callId: "t:compaction",
+        toolName: "compact_context",
+      });
 
-    supervisor.watch.checkQuietTasks(Date.now() + QUIET_CARD_MS + 60_000);
-    await tick();
+      supervisor.watch.checkQuietTasks(Date.now() + QUIET_CARD_MS + 60_000);
+      await tick();
 
-    const wake = ops.find((line) => line.includes("may be stuck")) ?? "";
-    const note = tasks.timeline(taskId).find((event) => event.text?.includes("may be stuck"))?.text;
-    expect(wake.includes("attempts are still running")).toBe(says);
-    expect(note?.includes("attempts still running")).toBe(says);
-    expect(note).toContain(says ? "shortening its conversation" : "inside compact_context");
-  });
+      const wake = ops.find((line) => line.includes("may be stuck")) ?? "";
+      const note = tasks
+        .timeline(taskId)
+        .find((event) => event.text?.includes("may be stuck"))?.text;
+      expect(wake.includes("attempts are still running")).toBe(says);
+      expect(note?.includes("attempts still running")).toBe(says);
+      expect(note).toContain(says ? "shortening its conversation" : "inside compact_context");
+    },
+  );
 
   // INF-2603, the captain's answers "Any open call, including the
   // crewmate's own, such as a test run open for 40 minutes" and "Wake the
