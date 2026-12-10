@@ -1146,5 +1146,5 @@ The main thread still waits that long, a short time that does not grow with the 
 
 - Such a program stays the app's own direct child, with the streams, environment, signals, exit and process group Node gives it: `programStart.integration.test.ts` compares what `runGitProcess` tells with Node's own start.
 - Node starts everything else, the two runs of git that write straight to a file or a program among them: a file's bytes for a card (`writeGitBlob`) and a commit's files for another computer (`sourceArchive.ts`).
-- Node also starts git and GitHub CLI where koffi does not load, where the C library lacks one of the calls, and where a start meets any refusal, so a failure keeps Node's words.
+- Node also starts git and GitHub CLI where koffi does not load, where the C library lacks one of the calls, and where a start meets any refusal, so a failure keeps Node's words; each of those starts waits as long as a fork takes.
 - Only the main thread hears the signal that tells of an exit, so git started on another thread is Node's.
