@@ -672,8 +672,9 @@ export function piSessionEvents(
   // summary call after this has used up its retries.
   let beforeLastRetry: number | undefined;
   const attemptsUsedUp = (): boolean => {
-    if (beforeLastRetry === undefined) return false;
-    const since = clock?.requests?.().filter((sent) => sent.summary && sent.seq > beforeLastRetry!);
+    const from = beforeLastRetry;
+    if (from === undefined) return false;
+    const since = clock?.requests?.().filter((sent) => sent.summary && sent.seq > from);
     return since?.length === 1 && failedRequest(since[0]?.message);
   };
   return (event) => marked(event, translated(event));

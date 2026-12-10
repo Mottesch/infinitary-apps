@@ -107,11 +107,7 @@ export class CrewSessions {
   private readonly carries = new WeakMap<ModelSession, () => void>();
   /** Tasks let go for Use on (`releaseLeftOut`): the wait is said once, if their reopen finds none. */
   readonly leftOutUnsaid = new Set<string>();
-  /**
-   * Transcripts whose session was let go while marked full
-   * (`TaskRuntime.contextSpent`): reopening one restores the mark. In memory,
-   * as the mark itself is.
-   */
+  /** Transcripts let go while marked full (`contextSpent`): reopening one restores the mark. In memory, as the mark is. */
   readonly fullConversations = new Set<string>();
 
   private readonly handover: CrewHandover;

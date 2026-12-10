@@ -1037,7 +1037,7 @@ export class CrewWatch {
         const quiet = saidPart("crewmateQuietShortening", { count: minutes });
         const line = saidLine(
           unread.length > 0
-            ? said("crewmateQuietShorteningUnread", { quiet, steers: unread.length })
+            ? said("crewmateQuietShorteningUnread", { quiet, steers: String(unread.length) })
             : said("crewmateQuietShortening", { count: minutes }),
         );
         this.core.options.tasks.note(task.id, line.text, { news: true, data: { said: line.said } });

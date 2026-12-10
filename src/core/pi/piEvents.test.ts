@@ -848,47 +848,47 @@ describe("what each Pi request was", () => {
   it.each([
     { prefix: "fails at once", retried: false, spent: false },
     { prefix: "uses up its own retries", retried: true, spent: true },
-  ])("a split summary whose prefix $prefix, after the history took its last retry, is spent: $spent", ({
-    retried,
-    spent,
-  }) => {
-    const calls: ObservedRequest[] = [];
-    const { translate } = conversation({ requests: calls });
-    const call = (stopReason: "stop" | "error") =>
-      calls.push({
-        seq: calls.length,
-        lifetimeMs: "off",
-        summary: true,
-        endedAt: START,
-        message: { role: "assistant", stopReason },
-      });
-    const lastRetry = () =>
-      translate({
-        type: "summarization_retry_scheduled",
-        attempt: 1,
-        maxAttempts: 1,
-        delayMs: 2_000,
-        errorMessage: "terminated",
-      });
-    translate({ type: "compaction_start", reason: "threshold" });
-    call("error");
-    lastRetry();
-    call("stop");
-    call("error");
-    if (retried) {
-      lastRetry();
+  ])(
+    "a split summary whose prefix $prefix, after the history took its last retry, is spent: $spent",
+    ({ retried, spent }) => {
+      const calls: ObservedRequest[] = [];
+      const { translate } = conversation({ requests: calls });
+      const call = (stopReason: "stop" | "error") =>
+        calls.push({
+          seq: calls.length,
+          lifetimeMs: "off",
+          summary: true,
+          endedAt: START,
+          message: { role: "assistant", stopReason },
+        });
+      const lastRetry = () =>
+        translate({
+          type: "summarization_retry_scheduled",
+          attempt: 1,
+          maxAttempts: 1,
+          delayMs: 2_000,
+          errorMessage: "terminated",
+        });
+      translate({ type: "compaction_start", reason: "threshold" });
       call("error");
-    }
-    const ended = translate({
-      type: "compaction_end",
-      reason: "threshold",
-      aborted: false,
-      willRetry: false,
-      errorMessage: "Auto-compaction failed: Turn prefix summarization failed: terminated",
-    });
-    expect(ended.find((event) => event.type === "tool_end")).toMatchObject({ isError: true });
-    expect(ended.some((event) => event.type === "tool_end" && event.attemptsSpent === true)).toBe(
-      spent,
-    );
-  });
+      lastRetry();
+      call("stop");
+      call("error");
+      if (retried) {
+        lastRetry();
+        call("error");
+      }
+      const ended = translate({
+        type: "compaction_end",
+        reason: "threshold",
+        aborted: false,
+        willRetry: false,
+        errorMessage: "Auto-compaction failed: Turn prefix summarization failed: terminated",
+      });
+      expect(ended.find((event) => event.type === "tool_end")).toMatchObject({ isError: true });
+      expect(ended.some((event) => event.type === "tool_end" && event.attemptsSpent === true)).toBe(
+        spent,
+      );
+    },
+  );
 });
