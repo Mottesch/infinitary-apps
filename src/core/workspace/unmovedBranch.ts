@@ -70,14 +70,14 @@ async function restsOnFiles(
   { sha, ref }: { sha: string; ref: string },
 ): Promise<boolean> {
   // Git reads the whole commit to tell its tree, and fails where it cannot.
-  const format = "--format=%(refname) %(objectname) %(tree)";
+  const format = "--format=%(refname):%(objectname):%(tree)";
   const listed = await git(repoDir, [
     ...["for-each-ref", format, "refs/replace"],
     ...branchesFor(ref).flatMap((name) => [`refs/heads/${name}`, `refs/remotes/origin/${name}`]),
   ]);
   const tips = new Map<string, string | undefined>();
   for (const line of listed.split("\n")) {
-    const [tip = "", commit] = line.split(" ");
+    const [tip = "", commit] = line.split(":");
     if (tip.startsWith("refs/replace/")) return false;
     tips.set(tip, commit);
   }
