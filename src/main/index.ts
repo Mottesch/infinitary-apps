@@ -47,9 +47,10 @@ installMainProcessErrorHandlers();
 // freeze it at full processor use instead.
 keepFaultSignalsFatal();
 
-// On Linux the programs every mode starts no longer hold its main thread
-// (./linuxChildStarts.ts). It comes before the modules that keep a copy of
-// node:child_process's functions, and loads the C library's binding there alone.
+// On Linux a program started with a fork holds the main thread longer the more
+// memory the app has, so most start without one (./linuxChildStarts.ts). This
+// comes before the modules that keep a copy of node:child_process's functions,
+// and loads the C library's binding there alone.
 if (hostPlatform() === "linux")
   await (await import("./linuxChildStarts")).startChildrenWithoutCopying();
 

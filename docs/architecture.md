@@ -1142,7 +1142,8 @@ The source lint refuses direct platform reads elsewhere in production code.
 
 Node starts a program with a fork, and on Linux the main thread stands still while the kernel copies the page tables of all the memory the app holds outside V8, which grows with its database and its libraries.
 So the main entry replaces `spawn` and `execFile` of `node:child_process` there, and `exec` with them, before the app's code loads (`src/main/linuxChildStarts.ts`).
-Each program then starts through the C library's `posix_spawn` (`src/main/posixSpawn.ts`), which shares the app's memory until the program runs, so a start costs the same however large the app is.
+Each program then starts through the C library's `posix_spawn` (`src/main/posixSpawn.ts`), which shares the app's memory until the program runs.
+The main thread still waits that long, a short time that does not grow with the app; a start Node keeps is still a fork.
 
 - A child stays the app's own direct child, with the streams, environment, folder, signals, exit, errors, time limit and cancellation Node gives it: `linuxChildStarts.integration.test.ts` compares each with Node's own answer.
 - Node keeps what that start does not do: `fork`, a start as another user, arguments beside `shell`, a folder given as a URL, a stream object with no descriptor, and the functions that wait for their program.

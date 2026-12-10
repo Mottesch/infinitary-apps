@@ -85,8 +85,14 @@ class StartedChild extends EventEmitter {
     super();
     this.spawnfile = request.file;
     this.spawnargs = [...request.argv];
-    // Its listeners run where the child was started, as with Node's own handle.
-    const end = AsyncResource.bind(this.end.bind(this));
+    // Its listeners run where the child was started, as with Node's own handle,
+    // and in a turn of their own: one that throws keeps no other child's exit
+    // from being read.
+    const tell = AsyncResource.bind(this.tellEnd.bind(this));
+    const end = (...how: Parameters<typeof this.tellEnd>) => {
+      this.ended = true;
+      process.nextTick(tell, ...how);
+    };
     const { pid, refused, pipes } = start({ ...request, onEnd: end });
     this.pid = pid;
     this.stdio = request.streams.map((_, place) => {
@@ -112,7 +118,7 @@ class StartedChild extends EventEmitter {
     }
     const about = { path: request.file, spawnargs: request.argv.slice(1) };
     const error = systemError(refused, `spawn ${request.file}`, about);
-    process.nextTick(end, -refused, null, error);
+    end(-refused, null, error);
   }
 
   kill(signal?: NodeJS.Signals | number): boolean {
@@ -139,8 +145,7 @@ class StartedChild extends EventEmitter {
     this.alive.unref();
   }
 
-  private end(code: number | null, signal: NodeJS.Signals | null, error?: Error): void {
-    this.ended = true;
+  private tellEnd(code: number | null, signal: NodeJS.Signals | null, error?: Error): void {
     clearInterval(this.alive);
     this.exitCode = code;
     this.signalCode = signal;
@@ -182,26 +187,40 @@ function streamOf(asked: unknown, place: number): ChildStream | undefined {
   return typeof fd === "number" && fd >= 0 ? fd : undefined;
 }
 
+/** The options Node reads from an argument, its own ones only; undefined for one it refuses. */
+function optionsOf<Options extends object>(asked: unknown): Options | undefined {
+  if (asked === undefined) return {} as Options;
+  if (asked === null || typeof asked !== "object" || Array.isArray(asked)) return undefined;
+  return { ...asked } as Options;
+}
+
 /** What Node would start for these arguments, or undefined to leave them to Node. */
 function requestOf(
   file: unknown,
   args: readonly unknown[],
   options: SpawnOptions,
 ): ChildRequest | undefined {
-  const { cwd, detached, shell, argv0, timeout, signal, killSignal, stdio } = options;
-  if (!whole(file) || file === "") return undefined;
+  const { cwd, detached, shell, argv0, timeout, signal, killSignal } = options;
+  if (!whole(file) || file === "" || ![...args].every(whole)) return undefined;
   if (options.uid != null || options.gid != null) return undefined;
   if (cwd != null && !whole(cwd)) return undefined;
-  if (detached != null && typeof detached !== "boolean") return undefined;
+  const switches = [detached, options.windowsHide, options.windowsVerbatimArguments];
+  if (!switches.every((on) => on == null || typeof on === "boolean")) return undefined;
+  if (options.serialization !== undefined) return undefined;
   if (argv0 != null && !whole(argv0)) return undefined;
   if (!counts(timeout) || !knownSignal(killSignal)) return undefined;
   if (signal !== undefined && !(signal instanceof AbortSignal)) return undefined;
+  if (shell != null && typeof shell !== "boolean" && !whole(shell)) return undefined;
   // Node warns of arguments a shell reads unescaped.
-  if (shell && (args.length > 0 || (shell !== true && !whole(shell)))) return undefined;
+  if (shell && args.length > 0) return undefined;
   // Node hands a coverage run's folder to children given another environment.
   if (process.env.NODE_V8_COVERAGE) return undefined;
 
-  const asked = Array.isArray(stdio) ? [...stdio] : Array(3).fill(stdio || "pipe");
+  const stdio: unknown = options.stdio || "pipe";
+  if (!Array.isArray(stdio) && typeof stdio !== "string") return undefined;
+  // Node passes over a gap in the list, and so gives the child one stream less.
+  if (Array.isArray(stdio) && Object.keys(stdio).length < stdio.length) return undefined;
+  const asked: unknown[] = Array.isArray(stdio) ? [...stdio] : Array(3).fill(stdio);
   while (asked.length < 3) asked.push(undefined);
   const streams = asked.map(streamOf);
   if (!streams.every((stream) => stream !== undefined)) return undefined;
@@ -214,8 +233,8 @@ function requestOf(
     if (value !== undefined) env.push(`${name}=${value}`);
   }
   const program = shell ? (shell === true ? "/bin/sh" : shell) : file;
-  const words = shell ? ["-c", file] : args.map(String);
-  if (![...words, ...env].every(whole)) return undefined;
+  const words = shell ? ["-c", file] : args;
+  if (!env.every(whole)) return undefined;
   return {
     file: program,
     argv: [argv0 ?? program, ...words],
@@ -352,10 +371,10 @@ function tellWhenDone(
   });
 }
 
-/** Node's optional arguments, in each order it takes them. */
+/** Node's optional arguments, in each order it takes them; no options where it refuses them. */
 function execFileArguments(given: readonly unknown[]): {
   args: readonly unknown[];
-  options: ExecFileOptions;
+  options: ExecFileOptions | undefined;
   done: ExecFileDone | undefined;
 } {
   const [first] = given;
@@ -363,9 +382,32 @@ function execFileArguments(given: readonly unknown[]): {
   const told = typeof left[0] === "function";
   return {
     args: Array.isArray(first) ? first : [],
-    options: (told ? {} : (left[0] ?? {})) as ExecFileOptions,
+    options: optionsOf<ExecFileOptions>(told ? undefined : (left[0] ?? undefined)),
     done: ((told ? left[0] : left[1]) ?? undefined) as ExecFileDone | undefined,
   };
+}
+
+/** Whether Node takes what execFile reads itself; the rest is for spawn to refuse. */
+function understands(
+  { argv0, maxBuffer, timeout, killSignal }: ExecFileOptions,
+  done: unknown,
+): boolean {
+  return (
+    (done === undefined || typeof done === "function") &&
+    (argv0 == null || whole(argv0)) &&
+    (maxBuffer === undefined || (typeof maxBuffer === "number" && maxBuffer >= 0)) &&
+    counts(timeout) &&
+    knownSignal(killSignal)
+  );
+}
+
+/** execFile hands spawn these options alone, and keeps the time limit and its signal. */
+function execFileRequest(
+  file: unknown,
+  args: readonly unknown[],
+  { cwd, env, gid, uid, shell, signal }: ExecFileOptions,
+): ChildRequest | undefined {
+  return requestOf(file, args, { cwd, env, gid, uid, shell, signal });
 }
 
 /**
@@ -380,13 +422,11 @@ export async function startChildrenWithoutCopying(): Promise<void> {
   const node = { spawn: childProcess.spawn, execFile: childProcess.execFile };
 
   const spawn = (file: unknown, ...given: unknown[]): ChildProcess => {
-    const [args, options] = Array.isArray(given[0]) || given[0] == null ? given : [[], given[0]];
-    const request =
-      options == null || typeof options === "object"
-        ? requestOf(file, (args ?? []) as readonly unknown[], options ?? {})
-        : undefined;
+    const [args, asked] = Array.isArray(given[0]) || given[0] == null ? given : [[], given[0]];
+    const options = optionsOf<SpawnOptions>(asked);
+    const request = options && requestOf(file, (args ?? []) as readonly unknown[], options);
     if (request) return startChild(start, request);
-    const { stdio } = (options ?? {}) as SpawnOptions;
+    const stdio = options?.stdio;
     if (Array.isArray(stdio))
       for (const stream of stdio) if (stream instanceof Socket) handedOn.add(stream);
     return Reflect.apply(node.spawn, childProcess, [file, ...given]);
@@ -394,18 +434,7 @@ export async function startChildrenWithoutCopying(): Promise<void> {
 
   const execFile = (file: unknown, ...given: unknown[]): ChildProcess => {
     const { args, options, done } = execFileArguments(given);
-    const understood =
-      typeof options === "object" &&
-      (done === undefined || typeof done === "function") &&
-      (options.maxBuffer === undefined || options.maxBuffer >= 0) &&
-      counts(options.timeout) &&
-      knownSignal(options.killSignal);
-    // The rest of what spawn takes is not execFile's to choose, and the time
-    // limit and its signal are kept here.
-    const { cwd, env, gid, uid, shell, signal } = options;
-    const request = understood
-      ? requestOf(file, args, { cwd, env, gid, uid, shell, signal })
-      : undefined;
+    const request = options && understands(options, done) && execFileRequest(file, args, options);
     if (!request) return Reflect.apply(node.execFile, childProcess, [file, ...given]);
     const child = startChild(start, request);
     tellWhenDone(child, [file, ...args].join(" "), options, done);

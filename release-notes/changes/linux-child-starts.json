@@ -4,9 +4,9 @@
       "id": "linux-starts-without-pauses",
       "kind": "fix",
       "area": "other",
-      "title": "Infinitary on Linux no longer pauses each time it starts another program",
-      "body": "On a Linux computer, Infinitary stood still for a moment whenever it started another program, such as git, and longer the more memory it used. Starting one now takes about the same short time however much memory it uses. It also starts far fewer of them while your projects' main branches stay where they are.",
-      "noPicture": "Nothing on screen looks different; only the short pauses are gone.",
+      "title": "Infinitary on Linux pauses far less when it starts another program",
+      "body": "On a Linux computer, Infinitary stood still for a moment whenever it started another program, such as git, and longer the more memory it used. For the programs it starts most, that pause is now much shorter and stays short however much memory Infinitary uses. It also starts git far less often while your projects' main branches stay where they are.",
+      "noPicture": "Nothing on screen looks different; only the pauses are shorter.",
       "noDocsSite": "No docs site page describes how Infinitary starts other programs or how often it looks at a project's main branch.",
       "provenance": { "origin": "change" }
     }

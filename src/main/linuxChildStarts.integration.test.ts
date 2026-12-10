@@ -19,6 +19,7 @@ import {
   symlinkSync,
   writeFileSync,
 } from "node:fs";
+import { constants as system } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { setFlagsFromString } from "node:v8";
@@ -110,11 +111,11 @@ async function throughFile(use: (fd: number) => Promise<unknown>) {
   return { result, written: readFileSync(file, "utf8") };
 }
 
-/** A process's parent, group and session, from the system's record of it. */
+/** A process's state, parent, group and session, from the system's record of it. */
 function kin(pid: number) {
   const record = readFileSync(`/proc/${pid}/stat`, "utf8");
-  const [, parent, group, session] = record.slice(record.lastIndexOf(")") + 2).split(" ");
-  return { parent: Number(parent), group: Number(group), session: Number(session) };
+  const [state, parent, group, session] = record.slice(record.lastIndexOf(")") + 2).split(" ");
+  return { state, parent: Number(parent), group: Number(group), session: Number(session) };
 }
 
 const PATH = process.env.PATH;
@@ -341,24 +342,55 @@ const kept: Record<string, () => Promise<unknown>> = {
     ]);
   },
 
-  "the errors for arguments Node refuses": () => {
-    const refused: [string, string[], object][] = [
-      ["", [], {}],
-      ["a\0b", [], {}],
-      ["true", ["a\0b"], {}],
-      ["true", [], { env: { A: "\0" } }],
-      ["true", [], { cwd: 5 }],
-      ["true", [], { timeout: -1 }],
-      ["true", [], { killSignal: "SIGNOPE" }],
-      ["true", [], { signal: {} }],
-      ["true", [], { stdio: "nope" }],
-      ["true", [], { stdio: [{}] }],
-      ["true", [], { detached: 1 }],
+  "which arguments it refuses, and what it makes of the rest": async () => {
+    // Made anew for each start: Node writes into a list of streams it is given.
+    const odd = () =>
+      [
+        ...[undefined, null, true, false, 0, 1, -1, 1.5, Number.NaN, 2 ** 40],
+        ...["", "x", "a\0b", "5", "ignore", "SIGKILL", "sigkill", "json"],
+        ...[[], Array(1), ["x"], [1], {}, { fd: 1 }, { cwd: 5 }, String],
+      ] as never[];
+    const options = [
+      ...["cwd", "env", "detached", "uid", "gid", "shell", "argv0", "stdio", "timeout", "signal"],
+      ...["killSignal", "serialization", "windowsHide", "windowsVerbatimArguments", "maxBuffer"],
     ];
-    return Promise.all([
-      ...refused.map(([file, args, options]) => seen(() => spawn(file, args, options))),
-      seen(() => execFile("true", [], { maxBuffer: -1 })),
-    ]);
+    const answer = async (start: () => ChildProcess) => {
+      try {
+        const child = start();
+        child.on("error", () => undefined);
+        await new Promise((closed) => child.on("close", closed));
+        return { program: child.spawnfile, words: child.spawnargs, streams: child.stdio.length };
+      } catch (error) {
+        return told(error);
+      }
+    };
+    const answers: unknown[] = [];
+    for (const place of odd().keys()) {
+      const value = () => odd()[place] as never;
+      answers.push(
+        await answer(() => spawn(value())),
+        await answer(() => spawn("true", value())),
+        await answer(() => spawn("true", [value()])),
+        await answer(() => spawn("true", [], value())),
+        await answer(() => execFile(value())),
+        await answer(() => execFile("true", value())),
+        await answer(() => execFile("true", [value()])),
+        await answer(() => execFile("true", [], value())),
+        await answer(() => execFile("true", [], {}, value())),
+      );
+    }
+    for (const option of options)
+      answers.push(
+        option,
+        await Promise.all(
+          [...odd().keys()].flatMap((place) => [
+            answer(() => spawn("true", [], { [option]: odd()[place] })),
+            answer(() => execFile("true", [], { [option]: odd()[place] })),
+          ]),
+        ),
+      );
+    answers.push(await answer(() => spawn("true", [], Object.create({ shell: true }))));
+    return answers;
   },
 
   "what only Node starts": async () => {
@@ -379,17 +411,25 @@ const kept: Record<string, () => Promise<unknown>> = {
   },
 };
 
+/** Loads the modules afresh, as a start of the app does, with `library` in koffi's place. */
+function loadWith(library: () => object) {
+  const heard = process.listeners("SIGCHLD");
+  vi.resetModules();
+  vi.doMock("koffi", library);
+  onTestFinished(() => {
+    vi.doUnmock("koffi");
+    vi.resetModules();
+    for (const listener of process.listeners("SIGCHLD"))
+      if (!heard.includes(listener)) process.off("SIGCHLD", listener);
+  });
+}
+
 // A native library that does not load must not keep the app from starting
 // programs: Node starts them then.
 describe.runIf(process.platform === "linux")("a child without the native library", () => {
   it("is started by Node", async () => {
-    vi.resetModules();
-    vi.doMock("koffi", () => {
+    loadWith(() => {
       throw new Error("Cannot find the native Koffi module");
-    });
-    onTestFinished(() => {
-      vi.doUnmock("koffi");
-      vi.resetModules();
     });
     const node = { ...childProcess };
     const unloaded = await import("./linuxChildStarts");
@@ -412,12 +452,16 @@ describe.runIf(process.platform === "linux")("a child started on Linux", () => {
     await startChildrenWithoutCopying();
   });
 
-  it("starts without copying this process", async () => {
+  it.each<[string, () => ChildProcess]>([
+    ["spawn", () => spawn("true")],
+    ["execFile", () => execFile("true")],
+    ["exec", () => exec("true")],
+  ])("starts without copying this process through %s", async (_, start) => {
     const pages = 16_384;
     const memory = Buffer.alloc(pages * PAGE_BYTES);
     const ended: Promise<unknown>[] = [];
     const faults = faultsWritingAgain(memory, () => {
-      ended.push(once(spawn("true"), "close"));
+      ended.push(once(start(), "close"));
     });
     await Promise.all(ended);
     expect(faults).toBeLessThan(pages / 4);
@@ -425,6 +469,45 @@ describe.runIf(process.platform === "linux")("a child started on Linux", () => {
 
   it.each(Object.entries(kept))("keeps %s", async (name, see) => {
     expect(await see()).toEqual(nodes.get(name));
+  });
+
+  // The system may give a number to another program once an exit is read, and
+  // the exits of programs that end together are all read before one is told.
+  it("is sent no signal once its exit was read", async () => {
+    const [first, second] = [spawn("true"), spawn("true")];
+    const stopped: boolean[] = [];
+    first.on("exit", () => stopped.push(second.kill()));
+    const signals = vi.spyOn(process, "kill");
+    onTestFinished(() => signals.mockRestore());
+    while ([first, second].some(({ pid = 0 }) => kin(pid).state !== "Z"));
+    await Promise.all([first, second].map((child) => once(child, "close")));
+    expect({ stopped, signals: signals.mock.calls }).toEqual({ stopped: [false], signals: [] });
+  });
+
+  // A program must not run in the app's own folder, or on its streams,
+  // because the one it was to have could not be set.
+  it.each([
+    ...["posix_spawn_file_actions_init", "posix_spawn_file_actions_adddup2"],
+    ...["posix_spawn_file_actions_addopen", "posix_spawn_file_actions_addchdir_np"],
+    ...["posix_spawnattr_init", "posix_spawnattr_setflags"],
+    ...["posix_spawnattr_setsigdefault", "posix_spawnattr_setsigmask"],
+  ])("is not started when %s finds no memory", async (call) => {
+    const { default: koffi } = await import("koffi");
+    const { ENOMEM } = system.errno;
+    const load = (name: string) => {
+      const library = koffi.load(name);
+      const func = (declared: string) =>
+        declared.includes(`${call}(`) ? () => ENOMEM : library.func(declared);
+      return { func };
+    };
+    loadWith(() => ({ default: { load, errno: koffi.errno } }));
+    const start = await (await import("./posixSpawn")).openProgramStart();
+    const started = start?.({
+      ...{ file: "true", argv: ["true"], env: [`PATH=${PATH}`], cwd: folder },
+      ...{ ownSession: false, streams: ["ignore", "pipe", "ignore"], onEnd: () => undefined },
+    });
+    for (const fd of started?.pipes.values() ?? []) closeSync(fd);
+    expect(started).toMatchObject({ refused: ENOMEM });
   });
 
   it("leaves nothing behind once it ended", async () => {

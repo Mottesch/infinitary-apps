@@ -5,9 +5,10 @@ import { constants as system } from "node:os";
  * Starts a program on Linux through glibc's posix_spawn and reads its exit
  * (docs/architecture.md, "Starting a child on Linux"). The new process shares
  * this one's memory until its program runs, where a fork copies the page
- * tables of it, so a start costs the same however much memory this process
- * holds. Everything the child finds - its streams, folder, signals and the
- * search for its program - is as libuv leaves it.
+ * tables of it. The calling thread still waits until then, a short time that
+ * does not grow with the memory this process holds. Everything the child
+ * finds - its streams, folder, signals and the search for its program - is as
+ * libuv leaves it.
  */
 
 const LIBC = "libc.so.6";
@@ -67,7 +68,11 @@ export type ProgramStart = {
   /** Whether the child leads a session and a process group of its own. */
   ownSession: boolean;
   streams: readonly ChildStream[];
-  /** Hears the exit of a started child, in a turn of its own. */
+  /**
+   * Hears the exit of a started child as soon as it is read, from when the
+   * system may give its number to another program. The exits of others may
+   * still wait then, so the caller's listeners hear of it in a later turn.
+   */
   onEnd: ProgramEnd;
 };
 
@@ -133,9 +138,7 @@ function readExits(c: Libc): void {
     running.delete(pid);
     const ended = status[0] ?? 0;
     const signal = signalNames.get(ended & 0x7f) ?? null;
-    // A listener that throws in a turn of its own keeps no other child's exit
-    // from being heard.
-    process.nextTick(onEnd, signal ? null : (ended >> 8) & 0xff, signal);
+    onEnd(signal ? null : (ended >> 8) & 0xff, signal);
   }
 }
 
@@ -177,7 +180,7 @@ function openStreams(
 
 /**
  * The actions that put each stream in its place, then enter the child's
- * folder. Answers 0, or the refusal of a descriptor no process can have.
+ * folder. Answers 0, or the refusal of one: the child would run without it.
  */
 function addActions(c: Libc, actions: Buffer, ends: ChildEnds, cwd: string | undefined): number {
   for (const [place, end] of ends.entries()) {
@@ -189,11 +192,28 @@ function addActions(c: Libc, actions: Buffer, ends: ChildEnds, cwd: string | und
       const mode = place <= 2 ? c.control(end, F_GETFL, 0) : 0;
       if (mode > 0 && mode & files.O_NONBLOCK) c.control(end, F_SETFL, mode & ~files.O_NONBLOCK);
     } else if (place <= 2) {
-      c.addOpen(actions, place, "/dev/null", place === 0 ? files.O_RDONLY : files.O_RDWR, 0);
+      const mode = place === 0 ? files.O_RDONLY : files.O_RDWR;
+      const refused = c.addOpen(actions, place, "/dev/null", mode, 0);
+      if (refused) return refused;
     }
   }
-  if (cwd) c.addChdir(actions, cwd);
-  return 0;
+  return cwd ? c.addChdir(actions, cwd) : 0;
+}
+
+/** The child's signals and session. Answers 0 or the refusal. */
+function setAttributes(c: Libc, attributes: Buffer, ownSession: boolean): number {
+  const every = Buffer.alloc(STRUCT_BYTES);
+  const none = Buffer.alloc(STRUCT_BYTES);
+  c.fillSignals(every);
+  c.emptySignals(none);
+  const session = ownSession ? POSIX_SPAWN_SETSID : 0;
+  return (
+    // Handled signals reset by themselves; the ones this process ignores, as
+    // Node ignores a broken pipe, would stay ignored in the child.
+    c.setDefaultSignals(attributes, every) ||
+    c.setSignalMask(attributes, none) ||
+    c.setFlags(attributes, POSIX_SPAWN_SETSIGDEF | POSIX_SPAWN_SETSIGMASK | session)
+  );
 }
 
 /** Runs `attempt` on the program as execvp finds it, and answers 0 or the refusal. */
@@ -231,20 +251,15 @@ function start(c: Libc, program: ProgramStart): ProgramStarted {
     for (const fd of [...made, ...pipes.values()]) c.close(fd);
     return { refused, pipes: new Map() };
   }
+  // Filled with zeros, each can be destroyed below even where the call that
+  // sets it up was refused or never made.
   const actions = Buffer.alloc(STRUCT_BYTES);
   const attributes = Buffer.alloc(STRUCT_BYTES);
-  const signals = Buffer.alloc(STRUCT_BYTES);
-  c.initActions(actions);
-  c.initAttributes(attributes);
-  const unplaced = addActions(c, actions, ends, program.cwd);
-  // Handled signals reset by themselves; the ones this process ignores, as
-  // Node ignores a broken pipe, would stay ignored in the child.
-  c.fillSignals(signals);
-  c.setDefaultSignals(attributes, signals);
-  c.emptySignals(signals);
-  c.setSignalMask(attributes, signals);
-  const session = program.ownSession ? POSIX_SPAWN_SETSID : 0;
-  c.setFlags(attributes, POSIX_SPAWN_SETSIGDEF | POSIX_SPAWN_SETSIGMASK | session);
+  const unprepared =
+    c.initActions(actions) ||
+    c.initAttributes(attributes) ||
+    addActions(c, actions, ends, program.cwd) ||
+    setAttributes(c, attributes, program.ownSession);
   const pid: [number] = [0];
   const env = [...program.env, null];
   const attempt = (path: string) => {
@@ -254,7 +269,7 @@ function start(c: Libc, program: ProgramStart): ProgramStarted {
     const script = ["/bin/sh", path, ...program.argv.slice(1), null];
     return c.spawn(pid, "/bin/sh", actions, attributes, script, env);
   };
-  const refused = unplaced || searchProgram(c, program, attempt);
+  const refused = unprepared || searchProgram(c, program, attempt);
   c.destroyActions(actions);
   c.destroyAttributes(attributes);
   for (const fd of made) c.close(fd);
