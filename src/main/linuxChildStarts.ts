@@ -32,7 +32,7 @@ import {
 
 type StartProgram = (program: ProgramStart) => ProgramStarted;
 
-type Request = Omit<ProgramStart, "onEnd"> &
+type ChildRequest = Omit<ProgramStart, "onEnd"> &
   Pick<SpawnOptions, "timeout" | "killSignal" | "signal">;
 
 /** The longest delay a Node timer takes. */
@@ -78,7 +78,7 @@ class StartedChild extends EventEmitter {
   /** What "close" still waits for: the end, and each stream read from the child. */
   private open = 1;
 
-  constructor(start: StartProgram, request: Request) {
+  constructor(start: StartProgram, request: ChildRequest) {
     super();
     this.spawnfile = request.file;
     this.spawnargs = [...request.argv];
@@ -184,7 +184,7 @@ function requestOf(
   file: unknown,
   args: readonly unknown[],
   options: SpawnOptions,
-): Request | undefined {
+): ChildRequest | undefined {
   const { cwd, detached, shell, argv0, timeout, signal, killSignal, stdio } = options;
   if (!whole(file) || file === "") return undefined;
   if (options.uid != null || options.gid != null) return undefined;
@@ -232,7 +232,7 @@ function abortError(cause: unknown): Error {
   return Object.assign(error, { name: "AbortError", code: "ABORT_ERR" });
 }
 
-function startChild(start: StartProgram, request: Request): ChildProcess {
+function startChild(start: StartProgram, request: ChildRequest): ChildProcess {
   const { timeout, signal } = request;
   const killSignal = request.killSignal ?? undefined;
   const child = new StartedChild(start, request);

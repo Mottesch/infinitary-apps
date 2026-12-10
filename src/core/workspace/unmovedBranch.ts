@@ -17,7 +17,7 @@ import type { DispatchBase } from "./workspaceService";
 export class UnmovedBranches {
   private readonly answers = new Map<string, { sha: string; ref: string; files?: string }>();
 
-  async commit(repoDir: string, ask: () => Promise<DispatchBase>): Promise<string> {
+  async defaultCommit(repoDir: string, ask: () => Promise<DispatchBase>): Promise<string> {
     const last = this.answers.get(repoDir);
     // Read before git is asked: a branch that moves meanwhile then differs
     // from what is kept here, and the next look asks again.

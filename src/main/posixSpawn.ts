@@ -138,8 +138,8 @@ function readExits(c: Libc): void {
 type ChildEnds = (number | undefined)[];
 
 /**
- * Opens the child's ends, and this process's end of each pipe. `made` hears
- * each descriptor the child's side needs closed here after the start.
+ * Opens the child's ends, and this process's end of each pipe. `made`
+ * gathers the child's descriptors, for the caller to close once it started.
  */
 function openStreams(
   c: Libc,
@@ -187,8 +187,11 @@ function addActions(c: Libc, actions: Buffer, ends: ChildEnds, cwd: string | und
 }
 
 /** Runs `attempt` on the program as execvp finds it, and answers 0 or the refusal. */
-function searchProgram(c: Libc, start: ProgramStart, attempt: (path: string) => number): number {
-  const { file, env, cwd } = start;
+function searchProgram(
+  c: Libc,
+  { file, env, cwd }: ProgramStart,
+  attempt: (path: string) => number,
+): number {
   // The child enters its folder before it looks for the program, so a folder
   // it cannot enter is the answer whatever PATH holds.
   if (cwd && c.access(`${cwd}/.`, files.X_OK) !== 0) return koffi.errno();

@@ -838,7 +838,7 @@ export class WorkspaceService {
    */
   async projectFilesHead(repoDir: string, fetch: boolean): Promise<string> {
     const ask = () => this.dispatchBase(repoDir, "origin", { fetch, hostDefault: true });
-    if (!fetch) return this.unmoved.commit(repoDir, ask);
+    if (!fetch) return this.unmoved.defaultCommit(repoDir, ask);
     this.unmoved.forget(repoDir);
     return (await ask()).sha;
   }

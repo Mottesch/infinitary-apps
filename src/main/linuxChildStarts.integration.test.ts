@@ -15,12 +15,14 @@ import { join } from "node:path";
 import { promisify } from "node:util";
 import { setFlagsFromString } from "node:v8";
 import { runInNewContext } from "node:vm";
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../tests/helpers/scratchDirs";
 import { startChildrenWithoutCopying } from "./linuxChildStarts";
 
-// Integration budget (docs/test-cohorts.md): small system programs, each case
-// run twice, once by Node's own start and once by the module's.
+// Integration budget (docs/test-cohorts.md): the slowest case took 1.1 s at its
+// fastest, most of it the system noting the program that aborts; five times
+// that rounds up to 10 s.
+vi.setConfig({ testTimeout: 10_000 });
 
 const PAGE_BYTES = 4096;
 
