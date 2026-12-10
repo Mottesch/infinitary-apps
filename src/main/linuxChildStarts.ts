@@ -201,7 +201,8 @@ function requestOf(
   options: SpawnOptions,
 ): ChildRequest | undefined {
   const { cwd, detached, shell, argv0, timeout, signal, killSignal } = options;
-  if (!whole(file) || file === "" || ![...args].every(whole)) return undefined;
+  const words = [...args];
+  if (!whole(file) || file === "" || !words.every(whole)) return undefined;
   if (options.uid != null || options.gid != null) return undefined;
   if (cwd != null && !whole(cwd)) return undefined;
   const switches = [detached, options.windowsHide, options.windowsVerbatimArguments];
@@ -212,7 +213,7 @@ function requestOf(
   if (signal !== undefined && !(signal instanceof AbortSignal)) return undefined;
   if (shell != null && typeof shell !== "boolean" && !whole(shell)) return undefined;
   // Node warns of arguments a shell reads unescaped.
-  if (shell && args.length > 0) return undefined;
+  if (shell && words.length > 0) return undefined;
   // Node hands a coverage run's folder to children given another environment.
   if (process.env.NODE_V8_COVERAGE) return undefined;
 
@@ -233,11 +234,10 @@ function requestOf(
     if (value !== undefined) env.push(`${name}=${value}`);
   }
   const program = shell ? (shell === true ? "/bin/sh" : shell) : file;
-  const words = shell ? ["-c", file] : args;
   if (!env.every(whole)) return undefined;
   return {
     file: program,
-    argv: [argv0 ?? program, ...words],
+    argv: [argv0 ?? program, ...(shell ? ["-c", file] : words)],
     env,
     ...(cwd ? { cwd } : {}),
     ownSession: detached === true,
