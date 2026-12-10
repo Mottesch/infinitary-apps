@@ -302,7 +302,7 @@ export function crewmateRestartText(input: {
     restart.changed === "unopenable"
       ? "your earlier conversation could not be reopened, so you continue in a new one."
       : restart.changed === "context"
-        ? "your earlier conversation was full, so you continue in a new one."
+        ? "your earlier conversation was full (over the model's context limit, or its summary kept failing), so you continue in a new one."
         : restart.changed === "refused"
           ? "the provider refused your earlier conversation's requests the same way several times in a row, so the first mate restarted you in a new one."
           : restart.changed === "repair"
