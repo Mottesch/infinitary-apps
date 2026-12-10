@@ -49,7 +49,7 @@ type StartProgram = (
 let uncopied: ((...start: Parameters<StartProgram>) => StartedProgram | undefined) | undefined;
 
 export const startProgram: StartProgram = (file, args, options) =>
-  uncopied?.(file, args, options) ?? spawn(file, args, options);
+  uncopied?.(file, args, options) ?? spawn(file, args, { ...options, windowsHide: true });
 
 /** glibc's values on Linux, the same on x64 and arm64, which Node's constants leave out. */
 const AF_UNIX = 1;
