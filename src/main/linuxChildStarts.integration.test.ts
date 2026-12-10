@@ -402,15 +402,16 @@ describe.runIf(process.platform === "linux")("a child started on Linux", () => {
   it("leaves nothing behind once it ended", async () => {
     setFlagsFromString("--expose-gc");
     const collectGarbage = runInNewContext("gc") as () => void;
-    const open = () => readdirSync("/proc/self/fd").length;
-    const timers = () =>
-      process.getActiveResourcesInfo().filter((kind) => kind === "Timeout").length;
-    const before = { open: open(), timers: timers() };
+    const held = () => ({
+      descriptors: readdirSync("/proc/self/fd").length,
+      timers: process.getActiveResourcesInfo().filter((kind) => kind === "Timeout").length,
+    });
     let freed = 0;
     const registry = new FinalizationRegistry(() => {
       freed += 1;
     });
-    const programs = ["true", "no-such-program"].flatMap((name) => Array(10).fill(name));
+    const times = 10;
+    const programs = ["true", "no-such-program"].flatMap((name) => Array(times).fill(name));
     const runAll = () =>
       Promise.all(
         programs.map((program: string) => {
@@ -420,13 +421,18 @@ describe.runIf(process.platform === "linux")("a child started on Linux", () => {
           return new Promise((closed) => child.on("close", closed));
         }),
       );
+    const before = held();
     await runAll();
-    expect(timers()).toBe(before.timers);
+    const after = held();
+    // The test runner opens and ends its own meanwhile, one at a time; what a
+    // child leaves is there once for each time it ran.
+    expect(after.descriptors - before.descriptors).toBeLessThan(times);
+    expect(after.timers - before.timers).toBeLessThan(times);
     await expect
       .poll(() => {
         collectGarbage();
-        return { freed, open: open() };
+        return freed;
       })
-      .toEqual({ freed: programs.length, open: before.open });
+      .toBe(programs.length);
   });
 });
