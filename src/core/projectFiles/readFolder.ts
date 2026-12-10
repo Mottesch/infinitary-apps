@@ -10,6 +10,7 @@ import {
   settingsOf,
 } from "@shared/projectFiles";
 import { git } from "../workspace/git";
+import { saidNo } from "../workspace/gitProcess";
 
 /**
  * `git` for questions about commits named in full: asked again, it gives its
@@ -25,10 +26,8 @@ export function gitAskedOnce(): typeof git {
     if (told) return told;
     const answer = git(...question);
     answers.set(key, answer);
-    // Git says no with exit code 1. It can end with the same code where it
-    // could not read a commit, and then names that error.
-    answer.catch(({ code, stderr }: { code?: unknown; stderr?: string }) => {
-      if (code !== 1 || stderr) answers.delete(key);
+    answer.catch((failure) => {
+      if (!saidNo(failure)) answers.delete(key);
     });
     return answer;
   };

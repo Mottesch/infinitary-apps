@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -165,6 +165,62 @@ describe("dispatchBase working branch", () => {
       expect(await look()).toBe(git(dir, ["rev-parse", "main"]));
     });
 
+    // Git's failure to read a commit leaves the answer it gives without it,
+    // and no file beside the commits tells that git can read it again.
+    it.each<[string, (dir: string) => string, string, string]>([
+      [
+        "a commit on the way from origin's to the one here",
+        (dir) => {
+          commitHere(dir);
+          commitHere(dir);
+          return "main~1";
+        },
+        "origin/main",
+        "main",
+      ],
+      [
+        "the commit here",
+        (dir) => {
+          commitHere(dir);
+          return "main";
+        },
+        "origin/main",
+        "main",
+      ],
+      [
+        "origin's commit",
+        (dir) => {
+          git(dir, ["update-ref", "refs/remotes/origin/main", "refs/remotes/origin/next"]);
+          return "origin/main";
+        },
+        "main",
+        "origin/main",
+      ],
+      [
+        "the branch it passed over for another usual one",
+        (dir) => {
+          git(dir, ["update-ref", "refs/remotes/origin/master", "main"]);
+          git(dir, ["update-ref", "refs/remotes/origin/main", "refs/remotes/origin/next"]);
+          git(dir, ["remote", "set-head", "origin", "--delete"]);
+          git(dir, ["checkout", "-q", "--detach"]);
+          git(dir, ["branch", "-q", "-D", "main"]);
+          return "origin/main";
+        },
+        "origin/master",
+        "origin/main",
+      ],
+    ])("reads the branch again once git can read %s", async (_, prepare, without, now) => {
+      let hidden = "";
+      const { dir, look } = await looked((clone) => {
+        const commit = git(clone, ["rev-parse", prepare(clone)]);
+        hidden = join(clone, ".git", "objects", commit.slice(0, 2), commit.slice(2));
+        renameSync(hidden, `${hidden}-hidden`);
+      });
+      expect(await look()).toBe(git(dir, ["rev-parse", without]));
+      renameSync(`${hidden}-hidden`, hidden);
+      expect(await look()).toBe(git(dir, ["rev-parse", now]));
+    });
+
     it("reads the branch again when a tag takes the name origin's has", async () => {
       const { dir, look } = await looked((clone) => {
         git(clone, ["remote", "set-head", "origin", "next"]);
@@ -234,6 +290,13 @@ describe("dispatchBase working branch", () => {
       [
         "the branch here is behind origin's, which the repository itself names",
         (dir) => git(dir, ["update-ref", "refs/remotes/origin/main", "refs/remotes/origin/next"]),
+      ],
+      [
+        "only origin has the branch",
+        (dir) => {
+          git(dir, ["checkout", "-q", "--detach"]);
+          git(dir, ["branch", "-q", "-D", "main"]);
+        },
       ],
       ["there is no origin", (dir) => git(dir, ["remote", "remove", "origin"])],
     ])("starts no git while %s", async (_, before) => {

@@ -2,6 +2,7 @@ import { readFile, stat } from "node:fs/promises";
 import { join } from "node:path";
 import { USUAL_DEFAULT_BRANCHES } from "./changeReading";
 import { git } from "./git";
+import { saidNo } from "./gitProcess";
 import type { DispatchBase } from "./workspaceService";
 
 /**
@@ -14,7 +15,8 @@ import type { DispatchBase } from "./workspaceService";
  * Git stays the only reader of those files: here they are only compared, so
  * any change to one, even one that moves nothing, asks git. No answer is kept
  * while configuration git may read from any other file, such as one the
- * repository's includes, could change it.
+ * repository's includes, could change it, nor one given without a commit git
+ * could not read.
  */
 export class UnmovedBranches {
   private readonly answers = new Map<string, { sha: string; ref: string; files?: string }>();
@@ -35,7 +37,7 @@ export class UnmovedBranches {
       last?.ref === ref &&
       // Where origin's pushes go says then which of the two counts.
       !ahead &&
-      !(await otherFileDecides(repoDir, ref));
+      (await restsOnFiles(repoDir, ref).catch(() => false));
     this.answers.set(repoDir, { sha, ref, ...(known ? { files } : {}) });
     return { sha, stayed: false };
   }
@@ -46,25 +48,39 @@ export class UnmovedBranches {
 }
 
 /**
- * Whether a file `filesBehind` does not compare could change the commit. It
- * could not where origin's branch is missing or at the same commit. Where the
- * two differ, it could by saying whether git reads the commits that replace
- * others, and by naming or dropping origin, whose branch counts only while git
- * has one, unless the repository's own file names it, which no other takes back.
+ * Whether only the files `filesBehind` compares can change the commit, which
+ * git showed by reading all it rests on. A commit git could not read counted
+ * as none on the way to the answer, and here it fails.
+ *
+ * Never where commits or files replace others, because any configuration file
+ * may say whether git reads those. Else it is so where origin's branch is
+ * missing or at the same commit. Where the two differ, git must say that the
+ * one here is not ahead, and the repository's own file must name origin, whose
+ * branch counts only while git has one: no other file takes that back.
  */
-async function otherFileDecides(repoDir: string, ref: string): Promise<boolean> {
+async function restsOnFiles(repoDir: string, ref: string): Promise<boolean> {
   const name = ref.replace(/^origin\//, "");
   const [here, there] = [`refs/heads/${name}`, `refs/remotes/origin/${name}`];
-  const format = "--format=%(refname):%(objectname)";
-  const listed = await git(repoDir, ["for-each-ref", format, here, there, "refs/replace"]);
-  const tips = new Map(listed.split("\n").map((line) => line.split(":") as [string, string]));
-  const remote = tips.get(there);
-  if (remote === undefined || remote === tips.get(here)) return false;
-  if ([...tips.keys()].some((tip) => tip.startsWith("refs/replace/"))) return true;
-  // --local reads that one file, without those it includes.
-  return git(repoDir, ["config", "--local", "--get-regexp", "^remote\\.origin\\."]).then(
-    () => false,
-    () => true,
+  const usual = USUAL_DEFAULT_BRANCHES.flatMap((branch) => [
+    `refs/heads/${branch}`,
+    `refs/remotes/origin/${branch}`,
+  ]);
+  // Git reads each commit to tell its type.
+  const format = "--format=%(refname) %(objectname) %(objecttype)";
+  const listed = await git(repoDir, [
+    ...["for-each-ref", format, "refs/replace"],
+    ...new Set([here, there, ...usual]),
+  ]);
+  const tips = new Map(listed.split("\n").map((line) => line.split(" ") as [string, string]));
+  if ([...tips.keys()].some((tip) => tip.startsWith("refs/replace/"))) return false;
+  const [local, remote] = [tips.get(here), tips.get(there)];
+  if (remote === undefined || remote === local) return true;
+  // --local reads that one file, without those it includes, and fails where it
+  // does not name origin.
+  await git(repoDir, ["config", "--local", "--get-regexp", "^remote\\.origin\\."]);
+  return (
+    local === undefined ||
+    git(repoDir, ["merge-base", "--is-ancestor", remote, local]).then(() => false, saidNo)
   );
 }
 

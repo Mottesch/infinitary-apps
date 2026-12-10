@@ -264,7 +264,8 @@ describe("rules from a repository's own files", () => {
       for (let looks = 0; looks < 3; looks += 1) await look();
       const prompt = () => ruleOf(repo, "outside-intake")?.prompt;
       expect(prompt()).toBe(INTAKE.prompt);
-      return { repo, look, prompt };
+      const shown = () => reader.pending(ruleOf(repo, "outside-intake") as never);
+      return { repo, look, prompt, shown };
     }
 
     it.each<[string, (repo: Repository) => void]>([
@@ -311,6 +312,25 @@ describe("rules from a repository's own files", () => {
       renameSync(`${hidden}-hidden`, hidden);
       await look();
       expect(prompt()).toBe("Reply twice.");
+    });
+
+    // Settings shows what git reads at the commit, and whether git reads the
+    // objects that replace others may be said in a file this repository only
+    // includes.
+    it("shows a replaced text once a configuration file elsewhere has git read it", async () => {
+      const elsewhere = scratchDir("infinitary-shared-config-");
+      const shared = join(elsewhere, "config");
+      const { look, shown } = await waiting(({ dir }) => {
+        git(dir, "config", "include.path", shared);
+        git(dir, "config", "--file", shared, "core.useReplaceRefs", "false");
+        writeFileSync(join(elsewhere, "text"), "Reply three times.");
+        const text = git(dir, "hash-object", "-w", join(elsewhere, "text"));
+        git(dir, "replace", "main:.infinitary/rules/outside-intake.md", text);
+      });
+      expect(shown()).toMatchObject({ rule: { prompt: "Reply twice." } });
+      git(elsewhere, "config", "--file", shared, "core.useReplaceRefs", "true");
+      await look();
+      expect(shown()).toMatchObject({ rule: { prompt: "Reply three times." } });
     });
 
     it("applies the merged change once the clone holds the history before it", async () => {

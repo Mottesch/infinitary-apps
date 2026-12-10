@@ -109,6 +109,15 @@ export function runGitProcess(
   });
 }
 
+/**
+ * Whether a failed run is git's plain no, which it gives with exit code 1. It
+ * can end with the same code where it could not read a commit, and then names
+ * that error.
+ */
+export function saidNo(failure: { code?: unknown; stderr?: string }): boolean {
+  return failure.code === 1 && !failure.stderr;
+}
+
 function abortError(signal: AbortSignal): Error {
   return Object.assign(new Error("The operation was aborted", { cause: signal.reason }), {
     name: "AbortError",
