@@ -166,7 +166,10 @@ export class CrewRenewals {
         text: `A provider's refusal goes with unstick move, which moves ${handle} off that provider; nothing changed.`,
       };
     if (words) return this.moveOffRefused(record, words);
-    const full = how === "restart" && this.core.tasks.get(taskId)?.contextSpent === true;
+    const full =
+      how === "restart" &&
+      (this.core.tasks.get(taskId)?.contextSpent === true ||
+        this.core.sessions.fullConversations.has(record.sessionFile ?? ""));
     if (!full && !this.core.options.inbox.stuck(taskId))
       return { ok: false, text: `${handle} is not stuck at its provider, so nothing changed.` };
     if (how === "move") {

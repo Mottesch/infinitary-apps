@@ -50,7 +50,14 @@ it("reads a Codex summary whole while its event loop is held", { timeout: 60_000
     maxTokens: 16_000,
     cost: { input: 1, output: 4, cacheRead: 0.1, cacheWrite: 1 },
   };
-  const runtime = observeRequests({ streamSimple } as unknown as ModelRuntime).runtime;
+  // The reply alone could also come from the driver's own fallback after a
+  // WebSocket that failed before streaming, so what is asked of it is read too.
+  const transports: unknown[] = [];
+  const asked: typeof streamSimple = (target, prompt, options) => {
+    transports.push(options?.transport);
+    return streamSimple(target, prompt, options);
+  };
+  const runtime = observeRequests({ streamSimple: asked } as unknown as ModelRuntime).runtime;
   const context: Context = {
     messages: [{ role: "user", content: "Summarize this conversation.", timestamp: 0 }],
   };
@@ -61,6 +68,7 @@ it("reads a Codex summary whole while its event loop is held", { timeout: 60_000
     .streamSimple(model, context, { apiKey: KEY, cacheRetention: "none" })
     .result();
 
+  expect(transports).toEqual(["sse"]);
   expect(reply.errorMessage).toBeUndefined();
   expect(reply.content).toMatchObject([
     { type: "text", text: Array.from({ length: events }, (_, index) => ` w${index}`).join("") },

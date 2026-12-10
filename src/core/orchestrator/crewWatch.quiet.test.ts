@@ -94,8 +94,14 @@ describe("CrewSupervisor", () => {
   });
 
   // The ask: while a conversation is being shortened, the quiet notice says attempts are still running.
-  it("says attempts are still running when a quiet turn is shortening its conversation", async () => {
-    const crewmate = fakeCrewmate();
+  it.each([
+    { backend: "a Codex", provider: "openai-codex", says: true },
+    { backend: "a Claude", provider: "anthropic-claude", says: false },
+  ])("says attempts are still running only where retries are known: $backend conversation", async ({
+    provider,
+    says,
+  }) => {
+    const crewmate = fakeCrewmate({ model: { provider, id: "mock-1" } });
     const { supervisor, tasks, ops } = setup(crewmate);
     const { taskId } = await supervisor.intake.commission({
       title: "Read the big logs",
@@ -112,10 +118,11 @@ describe("CrewSupervisor", () => {
     supervisor.watch.checkQuietTasks(Date.now() + QUIET_CARD_MS + 60_000);
     await tick();
 
-    expect(ops.find((line) => line.includes("may be stuck"))).toContain("still running");
-    expect(
-      tasks.timeline(taskId).find((event) => event.text?.includes("may be stuck"))?.text,
-    ).toContain("attempts still running");
+    const wake = ops.find((line) => line.includes("may be stuck")) ?? "";
+    const note = tasks.timeline(taskId).find((event) => event.text?.includes("may be stuck"))?.text;
+    expect(wake.includes("attempts are still running")).toBe(says);
+    expect(note?.includes("attempts still running")).toBe(says);
+    expect(note).toContain(says ? "shortening its conversation" : "inside compact_context");
   });
 
   // INF-2603, the captain's answers "Any open call, including the

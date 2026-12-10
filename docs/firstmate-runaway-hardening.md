@@ -139,5 +139,6 @@ The wake says the conversation has to be replaced and names `update_task unstick
 Each fresh conversation waits for something to wake it, so a brief that alone overflows fails once per wake, never in a loop.
 A compaction that fails with every retry of its summary used marks a crewmate's conversation full the same way (`attemptsSpent` on the compaction's `tool_end`, `piEvents.ts`): the turn under way goes on, and its next wake or `unstick restart` opens a new conversation.
 A summary Pi gives up on before its last retry, such as one refused for a spent allowance or a sign-in, marks nothing, and a later compaction that goes through clears the mark.
-While a compaction is open, the quiet check says its attempts are still running.
-The mark lives in memory: after an app restart the full conversation reopens unmarked, and its next overflow is recovered as a first one.
+A split summary retries each part on its own, and only the part that failed counts.
+While a Codex conversation's compaction is open, the quiet check says its attempts are still running; for any other backend it names only the open call, since its retries are not known.
+The mark lives in memory and stays with the saved conversation through a release of its session, such as a builder's rest or a Use on change; after an app restart the full conversation reopens unmarked, and its next overflow is recovered as a first one.

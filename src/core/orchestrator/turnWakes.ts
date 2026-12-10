@@ -314,7 +314,13 @@ const RESUME_CHECK =
  * One call a quiet turn has open, by its tool and when it began (INF-2603),
  * and the step the home's request for it is at (INF-7527 part B).
  */
-export type OpenCallFact = { tool: string; since: number; step?: string };
+export type OpenCallFact = {
+  tool: string;
+  since: number;
+  step?: string;
+  /** A compaction whose backend is known to retry a failed summary by itself. */
+  retries?: true;
+};
 
 function isoOf(at: number): string {
   return new Date(at).toISOString();
@@ -338,10 +344,17 @@ function openCallsText(calls: readonly OpenCallFact[] | undefined): string {
 const [COMPACTION_TOOL] = PROGRESS_TOOL_NAMES;
 
 export function isShortening(calls: readonly OpenCallFact[] | undefined): boolean {
-  return calls?.some((call) => call.tool === COMPACTION_TOOL) === true;
+  return calls?.some((call) => call.retries) === true;
 }
 
-/** A quiet compaction is not a hung call: its backend retries the summary by itself. */
+/** Marks the compaction of a Codex conversation: Claude reports no retries and a custom connection runs none. */
+export function callFact(call: OpenCallFact, provider: string | undefined): OpenCallFact {
+  return call.tool === COMPACTION_TOOL && provider === "openai-codex"
+    ? { ...call, retries: true }
+    : call;
+}
+
+/** A quiet compaction is not a hung call while its backend retries the summary by itself. */
 function summaryRunningText(calls: readonly OpenCallFact[] | undefined): string {
   return isShortening(calls)
     ? // i18n-exempt: a wake served to the first mate, not shown to a person

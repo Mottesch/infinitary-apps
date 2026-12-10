@@ -667,9 +667,15 @@ export function piSessionEvents(
     }
     return { ...combined, requests: each };
   }
-  // A failed summary Pi retried to its last allowed attempt. One it does not
-  // retry, such as a spent allowance, says nothing about the next compaction.
-  let lastAttempt = false;
+  // The newest request when Pi scheduled a summary's last retry. A split
+  // summary retries each of its parts on its own, so only a failure of the one
+  // summary call after this has used up its retries.
+  let beforeLastRetry: number | undefined;
+  const attemptsUsedUp = (): boolean => {
+    if (beforeLastRetry === undefined) return false;
+    const since = clock?.requests?.().filter((sent) => sent.summary && sent.seq > beforeLastRetry!);
+    return since?.length === 1 && failedRequest(since[0]?.message);
+  };
   return (event) => marked(event, translated(event));
   function translated(event: unknown): SessionEvent[] {
     const type = (event as { type?: unknown } | null)?.type;
@@ -677,17 +683,17 @@ export function piSessionEvents(
     if (type === "agent_end") running = false;
     if (type === "compaction_start") {
       compactionEnded = false;
-      lastAttempt = false;
+      beforeLastRetry = undefined;
     }
     const retry = event as { attempt?: number; maxAttempts?: number };
     if (type === "summarization_retry_scheduled" && retry.attempt === retry.maxAttempts)
-      lastAttempt = true;
+      beforeLastRetry = clock?.requests?.().at(-1)?.seq ?? -1;
     if (type === "compaction_end") {
       if (compactionEnded) return [];
       compactionEnded = true;
     }
     let events = seatEventsFromPiEvent(event, taskId, provider?.());
-    if (type === "compaction_end" && lastAttempt) {
+    if (type === "compaction_end" && attemptsUsedUp()) {
       events = events.map((seat) =>
         seat.type === "tool_end" && seat.isError && !(event as { aborted?: boolean }).aborted
           ? { ...seat, attemptsSpent: true as const }

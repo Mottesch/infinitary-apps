@@ -192,13 +192,16 @@ describe("a crewmate whose summary failed on every attempt", () => {
   const { clockedSetup } = idleLadderHarness();
   const call = { callId: "t:compaction", toolName: "compact_context" };
 
-  async function summaryFailed() {
+  async function summaryFailed({ reopens = false } = {}) {
     const first = fakeCrewmate();
+    // The same saved conversation, as a release followed by a wake opens it.
+    const reopened = fakeCrewmate();
     const fresh = fakeCrewmate({
       sessionId: "s2",
       resume: { backend: "pi", sessionFile: "/tmp/s2.jsonl" },
     });
-    const h = wakesThroughInbox(clockedSetup(first, { crewmates: [fresh] }));
+    const crewmates = reopens ? [reopened, fresh] : [fresh];
+    const h = wakesThroughInbox(clockedSetup(first, { crewmates }));
     const { taskId } = await h.supervisor.intake.commission({
       title: "Read the big logs",
       intent: intentOf("read every log part and report"),
@@ -212,8 +215,31 @@ describe("a crewmate whose summary failed on every attempt", () => {
       await settle();
       await vi.advanceTimersByTimeAsync(80);
     };
-    return { ...h, first, fresh, taskId, endTurn };
+    return { ...h, first, reopened, fresh, taskId, endTurn };
   }
+
+  it.each([
+    {
+      wake: "its next wake",
+      run: (h: Awaited<ReturnType<typeof summaryFailed>>) =>
+        h.supervisor.steer.steerInternal(h.taskId, "Checks passed.", SUPERVISOR_STEER),
+    },
+    {
+      wake: "unstick restart",
+      run: (h: Awaited<ReturnType<typeof summaryFailed>>) =>
+        h.supervisor.turns.unstick(h.taskId, "restart"),
+    },
+  ])("still replaces a released conversation at $wake", async ({ run }) => {
+    const h = await summaryFailed({ reopens: true });
+    await h.endTurn();
+    expect(await h.supervisor.sessions.releaseConversation(h.taskId)).toBe(true);
+    await run(h);
+    await settle();
+    // A wake reopens the old transcript and replaces it; a restart opens the new one directly.
+    const later = () => [...h.reopened.promptCalls, ...h.fresh.promptCalls];
+    await vi.waitFor(() => expect(later()).toHaveLength(1));
+    expect(later()[0]).toContain("your earlier conversation was full");
+  });
 
   it("opens a new conversation at its next wake", async () => {
     const h = await summaryFailed();
