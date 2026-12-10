@@ -165,6 +165,19 @@ describe("dispatchBase working branch", () => {
       expect(await look()).toBe(git(dir, ["rev-parse", "main"]));
     });
 
+    it("reads the branch again when a tag takes the name origin's has", async () => {
+      const { dir, look } = await looked((clone) => {
+        git(clone, ["remote", "set-head", "origin", "next"]);
+      });
+      expect(await look()).toBe(git(dir, ["rev-parse", "origin/next"]));
+      git(dir, ["tag", "origin/next", "main"]);
+      expect(await look()).toBe(git(dir, ["rev-parse", "origin/main"]));
+      await look();
+      // Deleting it as a tag would write packed-refs again too.
+      git(dir, ["update-ref", "-d", "refs/tags/origin/next"]);
+      expect(await look()).toBe(git(dir, ["rev-parse", "origin/next"]));
+    });
+
     // Whether a branch ahead of origin's is where work goes is for git's
     // configuration to say, which may lie in any file.
     it("asks git every time while the branch here is ahead", async () => {
@@ -200,6 +213,21 @@ describe("dispatchBase working branch", () => {
         );
         git(dir, ["config", "--file", shared, "--rename-section", "remote.other", "remote.origin"]);
       }
+    });
+
+    // The same for whether git reads the commits that replace others.
+    it("asks git every time while the two differ beside a replaced commit", async () => {
+      const shared = join(isolated(), "shared-config");
+      const { dir, look } = await looked((clone) => {
+        commitHere(clone);
+        git(clone, ["update-ref", "refs/remotes/origin/main", "refs/remotes/origin/next"]);
+        git(clone, ["config", "include.path", shared]);
+        git(clone, ["config", "--file", shared, "core.useReplaceRefs", "false"]);
+        git(clone, ["replace", "--graft", "main", "origin/next"]);
+      });
+      expect(await look()).toBe(git(dir, ["rev-parse", "origin/main"]));
+      git(dir, ["config", "--file", shared, "core.useReplaceRefs", "true"]);
+      expect(await look()).toBe(git(dir, ["rev-parse", "main"]));
     });
 
     it.each<[string, (dir: string) => void]>([

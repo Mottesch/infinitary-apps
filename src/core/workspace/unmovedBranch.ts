@@ -1,5 +1,6 @@
 import { readFile, stat } from "node:fs/promises";
 import { join } from "node:path";
+import { USUAL_DEFAULT_BRANCHES } from "./changeReading";
 import { git } from "./git";
 import type { DispatchBase } from "./workspaceService";
 
@@ -7,8 +8,8 @@ import type { DispatchBase } from "./workspaceService";
  * Git's last answer to where a repository's default branch stands, given
  * again without starting git while the files git answers from are unchanged.
  * Only the look for a moved branch takes it, which runs every minute for
- * every registered repository and takes git several starts; a read that
- * something is decided on asks git.
+ * every registered repository and takes git several starts; an Apply and a
+ * read before a run ask git.
  *
  * Git stays the only reader of those files: here they are only compared, so
  * any change to one, even one that moves nothing, asks git. No answer is kept
@@ -45,19 +46,21 @@ export class UnmovedBranches {
 }
 
 /**
- * Whether a file `filesBehind` does not compare could change the commit by
- * naming or dropping origin, whose branch counts only while git has one. It
- * could not where origin's branch is missing or at the same commit, or where
- * the repository's own file names origin, which no other file takes back.
+ * Whether a file `filesBehind` does not compare could change the commit. It
+ * could not where origin's branch is missing or at the same commit. Where the
+ * two differ, it could by saying whether git reads the commits that replace
+ * others, and by naming or dropping origin, whose branch counts only while git
+ * has one, unless the repository's own file names it, which no other takes back.
  */
 async function otherFileDecides(repoDir: string, ref: string): Promise<boolean> {
   const name = ref.replace(/^origin\//, "");
   const [here, there] = [`refs/heads/${name}`, `refs/remotes/origin/${name}`];
-  const format = "--format=%(refname) %(objectname)";
-  const listed = await git(repoDir, ["for-each-ref", format, here, there]);
-  const tips = new Map(listed.split("\n").map((line) => line.split(" ") as [string, string]));
+  const format = "--format=%(refname):%(objectname)";
+  const listed = await git(repoDir, ["for-each-ref", format, here, there, "refs/replace"]);
+  const tips = new Map(listed.split("\n").map((line) => line.split(":") as [string, string]));
   const remote = tips.get(there);
   if (remote === undefined || remote === tips.get(here)) return false;
+  if ([...tips.keys()].some((tip) => tip.startsWith("refs/replace/"))) return true;
   // --local reads that one file, without those it includes.
   return git(repoDir, ["config", "--local", "--get-regexp", "^remote\\.origin\\."]).then(
     () => false,
@@ -88,15 +91,19 @@ async function filesBehind(repoDir: string, ref: string): Promise<string | undef
     return file ? [file.ino, file.size, file.mtimeNs, file.ctimeNs].join(" ") : "none";
   });
   const read = (name: string) => readFile(join(gitDir, name), "utf8").catch(() => "none");
+  const named = await read("refs/remotes/origin/HEAD");
   // The ref is `origin/<branch>`, or a branch of this computer by its own name.
-  const branches = new Set(["main", "master", ref, ref.replace(/^origin\//, "")]);
+  const branches = new Set([...USUAL_DEFAULT_BRANCHES, ref, ref.replace(/^origin\//, "")]);
+  // Git passes over the branch origin names where a tag or a branch here has
+  // the same short name.
+  branches.add(named.trim().replace(/^ref: refs\/remotes\//, ""));
   const refs = await Promise.all(
     [...branches].flatMap((name) => [
       read(`refs/heads/${name}`),
+      read(`refs/tags/${name}`),
       read(`refs/remotes/origin/${name}`),
     ]),
   );
   if (refs.some((text) => text.startsWith("ref:"))) return undefined;
-  const named = await read("refs/remotes/origin/HEAD");
   return [...(await Promise.all(states)), named, ...refs].join("\n");
 }
