@@ -369,12 +369,13 @@ function execFileArguments(given: readonly unknown[]): {
 }
 
 /**
- * From this call on, the programs this thread starts through
+ * Once this settles, the programs this thread starts through
  * node:child_process start without a copy of the process. Node keeps `fork`
- * and the functions that wait for their program.
+ * and the functions that wait for their program, and every start where the
+ * other one cannot be opened.
  */
-export function startChildrenWithoutCopying(): void {
-  const start = openProgramStart();
+export async function startChildrenWithoutCopying(): Promise<void> {
+  const start = await openProgramStart();
   if (!start) return;
   const node = { spawn: childProcess.spawn, execFile: childProcess.execFile };
 

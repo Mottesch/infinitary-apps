@@ -1,6 +1,5 @@
 import { constants as files } from "node:fs";
 import { constants as system } from "node:os";
-import koffi from "koffi";
 
 /**
  * Starts a program on Linux through glibc's posix_spawn and reads its exit
@@ -83,9 +82,12 @@ export type ProgramStarted = { pipes: Map<number, number> } & (
   | { pid?: undefined; refused: number }
 );
 
-type Libc = ReturnType<typeof openLibc>;
+type Libc = Awaited<ReturnType<typeof openLibc>>;
 
-function openLibc() {
+async function openLibc() {
+  // An import at the top would refuse this whole module where koffi's native
+  // library does not load, and with it the answer that leaves starts to Node.
+  const { default: koffi } = await import("koffi");
   const library = koffi.load(LIBC);
   // i18n-exempt: C declarations koffi reads
   return {
@@ -111,6 +113,8 @@ function openLibc() {
     access: library.func("int access(const char *path, int mode)"),
     close: library.func("int close(int fd)"),
     waitFor: library.func("int waitpid(int pid, void *status, int options)"),
+    /** The system's number for the refusal the last call met. */
+    refusal: () => koffi.errno(),
   };
 }
 
@@ -200,7 +204,7 @@ function searchProgram(
 ): number {
   // The child enters its folder before it looks for the program, so a folder
   // it cannot enter is the answer whatever PATH holds.
-  if (cwd && c.access(`${cwd}/.`, files.X_OK) !== 0) return koffi.errno();
+  if (cwd && c.access(`${cwd}/.`, files.X_OK) !== 0) return c.refusal();
   if (file.includes("/")) return attempt(file);
   const named = "PATH=";
   const path = env.find((pair) => pair.startsWith(named))?.slice(named.length);
@@ -211,7 +215,7 @@ function searchProgram(
     // Joined as written: the system follows a link before the ".." after it.
     const fromHere = cwd && !program.startsWith("/") ? `${cwd}/${program}` : program;
     const there = c.access(fromHere, files.X_OK) === 0;
-    answer = there ? attempt(program) : koffi.errno();
+    answer = there ? attempt(program) : c.refusal();
     if (answer === errno.EACCES) denied = true;
     else if (!NOT_IN_THIS_FOLDER.includes(answer)) return answer;
   }
@@ -223,7 +227,7 @@ function start(c: Libc, program: ProgramStart): ProgramStarted {
   const made: number[] = [];
   const ends = openStreams(c, program.streams, pipes, made);
   if (!ends) {
-    const refused = koffi.errno();
+    const refused = c.refusal();
     for (const fd of [...made, ...pipes.values()]) c.close(fd);
     return { refused, pipes: new Map() };
   }
@@ -260,14 +264,16 @@ function start(c: Libc, program: ProgramStart): ProgramStarted {
 }
 
 /**
- * The start, for this thread; undefined where this system's C library lacks
- * one of the calls it makes. Only the main thread hears the signal that tells
- * of an exit.
+ * The start, for this thread; undefined where koffi does not load or this
+ * system's C library lacks one of the calls it makes. Only the main thread
+ * hears the signal that tells of an exit.
  */
-export function openProgramStart(): ((program: ProgramStart) => ProgramStarted) | undefined {
+export async function openProgramStart(): Promise<
+  ((program: ProgramStart) => ProgramStarted) | undefined
+> {
   let c: Libc;
   try {
-    c = openLibc();
+    c = await openLibc();
   } catch {
     return undefined;
   }

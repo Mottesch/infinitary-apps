@@ -1147,7 +1147,7 @@ Each program then starts through the C library's `posix_spawn` (`src/main/posixS
 - A child stays the app's own direct child, with the streams, environment, folder, signals, exit, errors, time limit and cancellation Node gives it: `linuxChildStarts.integration.test.ts` compares each with Node's own answer.
 - Node keeps what that start does not do: `fork`, a start as another user, arguments beside `shell`, a folder given as a URL, a stream object with no descriptor, and the functions that wait for their program.
   The programs the app starts often use none of them.
-  It also keeps every start of a run that records coverage, and of a system whose C library lacks one of the calls.
+  It also keeps every start of a run that records coverage, and of a system where koffi does not load or whose C library lacks one of the calls.
 - A child on a worker thread is Node's too, since only the main thread hears the signal that tells of an exit.
 - Electron starts a utility process with a fork of its own, which this does not reach.
 - A module loaded before the replacement must not keep a copy of these functions, as `promisify(execFile)` at its top level does.

@@ -50,7 +50,8 @@ keepFaultSignalsFatal();
 // On Linux the programs every mode starts no longer hold its main thread
 // (./linuxChildStarts.ts). It comes before the modules that keep a copy of
 // node:child_process's functions, and loads the C library's binding there alone.
-if (hostPlatform() === "linux") (await import("./linuxChildStarts")).startChildrenWithoutCopying();
+if (hostPlatform() === "linux")
+  await (await import("./linuxChildStarts")).startChildrenWithoutCopying();
 
 // Every mode below, the app, its windowless run and the work mode included,
 // makes its TLS contexts after this line, and each reads the default when it

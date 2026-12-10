@@ -1,5 +1,12 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import { type ChildProcess, exec, execFile, execFileSync, fork, spawn } from "node:child_process";
+import childProcess, {
+  type ChildProcess,
+  exec,
+  execFile,
+  execFileSync,
+  fork,
+  spawn,
+} from "node:child_process";
 import { once } from "node:events";
 import {
   chmodSync,
@@ -16,7 +23,7 @@ import { join } from "node:path";
 import { promisify } from "node:util";
 import { setFlagsFromString } from "node:v8";
 import { runInNewContext } from "node:vm";
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it, onTestFinished, vi } from "vitest";
 import { scratchDir } from "../../tests/helpers/scratchDirs";
 import { startChildrenWithoutCopying } from "./linuxChildStarts";
 
@@ -372,6 +379,27 @@ const kept: Record<string, () => Promise<unknown>> = {
   },
 };
 
+// A native library that does not load must not keep the app from starting
+// programs: Node starts them then.
+describe.runIf(process.platform === "linux")("a child without the native library", () => {
+  it("is started by Node", async () => {
+    vi.resetModules();
+    vi.doMock("koffi", () => {
+      throw new Error("Cannot find the native Koffi module");
+    });
+    onTestFinished(() => {
+      vi.doUnmock("koffi");
+      vi.resetModules();
+    });
+    const node = { ...childProcess };
+    const unloaded = await import("./linuxChildStarts");
+    await unloaded.startChildrenWithoutCopying();
+    expect({ ...childProcess }).toEqual(node);
+    const child = spawn("sh", ["-c", "exit 3"]);
+    expect(await once(child, "close")).toEqual([3, null]);
+  });
+});
+
 // The main thread stood still for each program the app started on Linux, as
 // long as the kernel took to copy the app's page tables. Started another way,
 // a child must be to its caller what it was before.
@@ -381,7 +409,7 @@ describe.runIf(process.platform === "linux")("a child started on Linux", () => {
   beforeAll(async () => {
     plantPrograms();
     for (const [name, see] of Object.entries(kept)) nodes.set(name, await see());
-    startChildrenWithoutCopying();
+    await startChildrenWithoutCopying();
   });
 
   it("starts without copying this process", async () => {
