@@ -264,12 +264,12 @@ const kept: Record<string, () => Promise<unknown>> = {
     return places;
   },
 
-  "output nobody reads before its exit": async () => {
+  "output nobody reads, or not before its exit": async () => {
     const child = spawn("echo", ["late"]);
     const chunks: string[] = [];
     child.on("exit", () => child.stdout.on("data", (chunk) => chunks.push(String(chunk))));
     const end = await once(child, "close");
-    return { chunks, end };
+    return { chunks, end, unread: await once(spawn("echo", ["unread"]), "close") };
   },
 
   "all of a large output": async () => {
@@ -385,7 +385,9 @@ describe.runIf(process.platform === "linux")("a child started on Linux", () => {
     setFlagsFromString("--expose-gc");
     const collectGarbage = runInNewContext("gc") as () => void;
     const open = () => readdirSync("/proc/self/fd").length;
-    const before = open();
+    const timers = () =>
+      process.getActiveResourcesInfo().filter((kind) => kind === "Timeout").length;
+    const before = { open: open(), timers: timers() };
     let freed = 0;
     const registry = new FinalizationRegistry(() => {
       freed += 1;
@@ -401,11 +403,12 @@ describe.runIf(process.platform === "linux")("a child started on Linux", () => {
         }),
       );
     await runAll();
+    expect(timers()).toBe(before.timers);
     await expect
       .poll(() => {
         collectGarbage();
         return { freed, open: open() };
       })
-      .toEqual({ freed: programs.length, open: before });
+      .toEqual({ freed: programs.length, open: before.open });
   });
 });
