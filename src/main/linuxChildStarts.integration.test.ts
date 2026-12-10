@@ -389,7 +389,11 @@ const kept: Record<string, () => Promise<unknown>> = {
           ]),
         ),
       );
-    answers.push(await answer(() => spawn("true", [], Object.create({ shell: true }))));
+    answers.push(
+      await answer(() => spawn("true", [], Object.create({ shell: true }))),
+      // A gap in the arguments, which only the program itself can tell of.
+      await seen(() => spawn("echo", Array(1))),
+    );
     return answers;
   },
 

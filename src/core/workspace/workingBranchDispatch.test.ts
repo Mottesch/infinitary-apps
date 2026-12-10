@@ -175,7 +175,8 @@ describe("dispatchBase working branch", () => {
       });
       expect(await look()).toBe(git(dir, ["rev-parse", "main"]));
       git(dir, ["config", "--file", shared, "remote.origin.pushurl", "/somewhere/else"]);
-      expect(await look()).toBe(git(dir, ["rev-parse", "origin/main"]));
+      for (let times = 0; times < 2; times += 1)
+        expect(await look()).toBe(git(dir, ["rev-parse", "origin/main"]));
       git(dir, ["config", "--file", shared, "--unset", "remote.origin.pushurl"]);
       expect(await look()).toBe(git(dir, ["rev-parse", "main"]));
     });
