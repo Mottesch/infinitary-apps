@@ -4,8 +4,8 @@
       "id": "linux-shell-without-pauses",
       "kind": "fix",
       "area": "other",
-      "title": "Shell jobs on Linux start with less interruption",
-      "body": "On Linux, starting a shell job can pause Infinitary while it copies memory tables. Shell jobs now start without that copy where the system supports it; otherwise they keep the previous launch method.",
+      "title": "Infinitary on Linux pauses less when a crewmate runs a command",
+      "body": "On Linux, Infinitary can pause when a crewmate starts a command. It now starts commands with less interruption where the computer supports it; otherwise the pause stays as it was.",
       "noPicture": "The change affects a pause, not the appearance of a screen.",
       "noDocsSite": "No docs site page describes how Infinitary starts shell jobs.",
       "provenance": { "origin": "change" }

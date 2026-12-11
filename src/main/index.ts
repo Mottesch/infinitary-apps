@@ -49,7 +49,7 @@ installMainProcessErrorHandlers();
 keepFaultSignalsFatal();
 
 // On Linux a program started with a fork holds the main thread longer the more
-// memory the app has, so git and GitHub CLI start without one from here on.
+// memory the app has, so git, GitHub CLI and Linux shell jobs start without one.
 if (hostPlatform() === "linux") await startWithoutCopying();
 
 // Every mode below, the app, its windowless run and the work mode included,

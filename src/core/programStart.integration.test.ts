@@ -15,6 +15,7 @@ import { join } from "node:path";
 import { beforeAll, describe, expect, it, onTestFinished, vi } from "vitest";
 import { scratchDir } from "../../tests/helpers/scratchDirs";
 import { GITHUB_CLI_TIMEOUT_MS, readGitHubCliToken } from "./forge/githubCli";
+import { JobManager } from "./jobs/jobManager";
 import { startProgram, startWithoutCopying } from "./programStart";
 import { runGitProcess } from "./workspace/gitProcess";
 
@@ -247,6 +248,15 @@ describe.runIf(process.platform === "linux")("git and GitHub CLI started on Linu
   it.each<[string, () => Promise<unknown>]>([
     ["git", () => runGitProcess("git", ["--version"], { env: { PATH }, maxBuffer: 1 << 20 })],
     ["GitHub CLI", () => readGitHubCliToken(at("gh"), "github.com", { PATH })],
+    [
+      "shell job",
+      () =>
+        new JobManager({ onExit: () => {}, belowUi: false }).run({
+          ownerId: "shell-start",
+          cwd: folder,
+          command: "printf shell",
+        }),
+    ],
   ])("starts %s without copying this process", async (_, start) => {
     const pages = 16_384;
     const memory = Buffer.alloc(pages * PAGE_BYTES);

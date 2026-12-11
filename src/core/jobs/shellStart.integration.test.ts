@@ -2,7 +2,7 @@ import { ChildProcess } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { describe, expect, it, onTestFinished, vi } from "vitest";
+import { beforeAll, describe, expect, it, onTestFinished, vi } from "vitest";
 import { startProgram, startWithoutCopying, type StartedProgram } from "../programStart";
 import { JobManager } from "./jobManager";
 
@@ -12,10 +12,12 @@ const closed = (child: StartedProgram) =>
   });
 
 describe.runIf(process.platform === "linux")("Linux shell jobs", () => {
+  beforeAll(async () => {
+    await startWithoutCopying();
+  });
   it("keeps a shell job's working directory and ignored input on the fast path", async () => {
     const cwd = mkdtempSync(join(tmpdir(), "shell-start-"));
     try {
-      await startWithoutCopying();
       const child = startProgram(
         "/bin/sh",
         ["-c", 'printf "%s\\n" "$PWD"; readlink /proc/self/fd/0'],
@@ -26,6 +28,7 @@ describe.runIf(process.platform === "linux")("Linux shell jobs", () => {
           stdin: "ignore",
         },
       );
+      expect(child).not.toBeInstanceOf(ChildProcess);
       let output = "";
       child.stdout?.on("data", (chunk: Buffer) => {
         output += chunk.toString();
@@ -46,7 +49,6 @@ describe.runIf(process.platform === "linux")("Linux shell jobs", () => {
       jobs.disposeAll();
       rmSync(cwd, { recursive: true, force: true });
     });
-    await startWithoutCopying();
     const result = await jobs.run({
       ownerId: "shell-group-test",
       cwd,
@@ -138,22 +140,22 @@ describe.runIf(process.platform === "linux")("Linux shell jobs", () => {
 
   it("runs a shell job with its environment, combined output and exit code", async () => {
     const cwd = mkdtempSync(join(tmpdir(), "shell-job-"));
+    const jobs = new JobManager({ onExit: () => {}, belowUi: false });
     try {
-      await startWithoutCopying();
-      const jobs = new JobManager({ onExit: () => {}, belowUi: false });
       const result = await jobs.run({
         ownerId: "shell-job-test",
         cwd,
         shell: { env: { JOB_TEST_VALUE: "invented" }, path: [] },
         command:
-          'printf "%s\\n" "$PWD:$JOB_TEST_VALUE"; printf "error\\n" >&2; printf "done\\n"; exit 23',
+          'printf "%s\\n" "$PWD:$JOB_TEST_VALUE"; if IFS= read -r line; then printf "input:%s\\n" "$line"; else printf "eof\\n"; fi; printf "error\\n" >&2; printf "done\\n"; exit 23',
       });
       expect(result).toEqual({
         kind: "done",
         exitCode: 23,
-        output: `${cwd}:invented\nerror\ndone`,
+        output: `${cwd}:invented\neof\nerror\ndone`,
       });
     } finally {
+      jobs.disposeAll();
       rmSync(cwd, { recursive: true, force: true });
     }
   });

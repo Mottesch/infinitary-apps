@@ -1,4 +1,4 @@
-import { spawn, type SpawnOptions } from "node:child_process";
+import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { delimiter, join } from "node:path";
 import { cutText, cutTextEnd } from "@shared/textCut";
@@ -245,29 +245,15 @@ export class JobManager {
     const shell = ["-c", 'exec "$@" 2>&1', "sh", bash, "-c", input.command];
     const command =
       this.options.belowUi === false ? { file: sh, args: shell } : atUtilityQos(sh, shell);
-    const start: SpawnOptions = {
+    // A detached shell leads its own process group, or on Windows stays out
+    // of the app's job so its children can outlive the app. `killGroup`
+    // stops the group, or the Windows process tree, when the owner cancels.
+    const child = startProgram(command.file, command.args, {
       cwd: input.cwd,
       env,
-      // Its own process group, so killing a job kills what it spawned. On
-      // Windows, detached keeps it out of the job the app's process library
-      // puts its other children in, which ends them when the app exits, so
-      // what a command leaves running outlives the app as on a Mac; it has
-      // no console and shows no window, and Git Bash gives the console
-      // programs it starts a hidden one. Its tree is killed by process id
-      // there (`killGroup`).
       detached: true,
-      windowsHide: true,
-      stdio: ["ignore", "pipe", "pipe"],
-    };
-    const child: StartedProgram =
-      platform === "linux"
-        ? startProgram(command.file, command.args, {
-            cwd: input.cwd,
-            env,
-            detached: true,
-            stdin: "ignore",
-          })
-        : spawn(command.file, command.args, start);
+      stdin: "ignore",
+    });
     if (child.pid) {
       const releaseRoot = processRoots.add(child.pid, input.ownerId);
       // Detached, the shell leads a group numbered after it, which a program

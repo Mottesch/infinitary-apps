@@ -1148,4 +1148,4 @@ The main thread still waits that long, a short time that does not grow with the 
 - A shell job keeps its working directory, ignored input, combined output and separate process group; if the C library lacks its working-directory action, Node starts it instead.
 - Node starts everything else, the two runs of git that write straight to a file or a program among them: a file's bytes for a card (`writeGitBlob`) and a commit's files for another computer (`sourceArchive.ts`).
 - Node also starts these programs where koffi does not load, where the C library lacks one of the required calls, and where a start meets any refusal, so a failure keeps Node's words; each of those starts waits as long as a fork takes.
-- Only the main thread hears the signal that tells of an exit, so git started on another thread is Node's.
+- Only the main thread hears the signal that tells of an exit, so starts on another thread are Node's.
