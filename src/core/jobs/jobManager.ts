@@ -1,4 +1,4 @@
-import { spawn } from "node:child_process";
+import { spawn, type SpawnOptions } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { delimiter, join } from "node:path";
 import { cutText, cutTextEnd } from "@shared/textCut";
@@ -10,6 +10,7 @@ import { processRoots } from "../placed/processRoots";
 import type { ShellGroups } from "../placed/shellGroups";
 import { windowsJobs } from "../placed/windowsProcesses";
 import { hostPlatform } from "../platform";
+import { startProgram, type StartedProgram } from "../programStart";
 import type { JobRowStore } from "../session/conversationRules";
 import type { TaskShell } from "../session/session";
 import type { AppDatabase } from "../storage/db";
@@ -68,7 +69,7 @@ type RunningJob = {
   ownerId: string;
   command: string;
   startedAt: number;
-  child: ReturnType<typeof spawn>;
+  child: StartedProgram;
   /** It runs on Windows, which has no process groups (`killGroup`). */
   windows: boolean;
   output: { text: string; truncated: boolean; overflowFile?: string };
@@ -220,7 +221,8 @@ export class JobManager {
     // The command itself is bash's, word for word, so its errors quote it.
     // Windows has no /bin/sh: Git Bash joins the output there, then becomes
     // its own bash, and with none to run in the command answers at once.
-    const windows = (this.options.platform ?? hostPlatform()) === "win32";
+    const platform = this.options.platform ?? hostPlatform();
+    const windows = platform === "win32";
     const gitBash = windows ? (this.options.windowsBash ?? windowsBash)() : undefined;
     if (windows && !gitBash) {
       return Promise.resolve({ kind: "done", exitCode: 127, output: NO_GIT_BASH });
@@ -243,7 +245,7 @@ export class JobManager {
     const shell = ["-c", 'exec "$@" 2>&1', "sh", bash, "-c", input.command];
     const command =
       this.options.belowUi === false ? { file: sh, args: shell } : atUtilityQos(sh, shell);
-    const child = spawn(command.file, command.args, {
+    const start: SpawnOptions = {
       cwd: input.cwd,
       env,
       // Its own process group, so killing a job kills what it spawned. On
@@ -256,7 +258,16 @@ export class JobManager {
       detached: true,
       windowsHide: true,
       stdio: ["ignore", "pipe", "pipe"],
-    });
+    };
+    const child: StartedProgram =
+      platform === "linux"
+        ? startProgram(command.file, command.args, {
+            cwd: input.cwd,
+            env,
+            detached: true,
+            stdin: "ignore",
+          })
+        : spawn(command.file, command.args, start);
     if (child.pid) {
       const releaseRoot = processRoots.add(child.pid, input.ownerId);
       // Detached, the shell leads a group numbered after it, which a program
@@ -317,7 +328,7 @@ export class JobManager {
       child.on("error", (error) => {
         append(Buffer.from(`${error.message}\n`));
       });
-      child.on("close", (code, signal) => {
+      child.once("close", (code, signal) => {
         exited = true;
         this.limited.delete(shellId);
         if (timer) clearTimeout(timer);
@@ -430,7 +441,7 @@ export class JobManager {
 
 /** Kill a detached shell and every program in its group (its job tree on Windows). */
 export function killGroup(
-  job: { child: ReturnType<typeof spawn>; windows: boolean },
+  job: { child: Pick<StartedProgram, "pid" | "kill">; windows: boolean },
   signal: NodeJS.Signals,
 ): void {
   const pid = job.child.pid;

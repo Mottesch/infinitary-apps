@@ -1138,13 +1138,14 @@ Speech follows what the computer can do, not its name: whether it has a graphics
 Words and installers are separate adapters added in their respective Linux pieces.
 The source lint refuses direct platform reads elsewhere in production code.
 
-### Starting git on Linux
+### Starting frequent programs on Linux
 
 Node starts a program with a fork, and on Linux the main thread stands still while the kernel copies the page tables of all the memory the app holds outside V8, which grows with its database and its libraries.
-Git and GitHub CLI are what the app starts again and again on its own, so the main process starts them through the C library's `posix_spawn`, which shares the app's memory until the program runs (`src/core/programStart.ts`, set up by `src/main/index.ts` and used by `runGitProcess`).
+The main process starts git, GitHub CLI and Linux shell jobs through the C library's `posix_spawn`, which shares the app's memory until the program runs (`src/core/programStart.ts`, set up by `src/main/index.ts` and used by `runGitProcess` and `JobManager`).
 The main thread still waits that long, a short time that does not grow with the app.
 
 - Such a program stays the app's own direct child, with the streams, environment, signals, exit and process group Node gives it: `programStart.integration.test.ts` compares what `runGitProcess` tells with Node's own start.
+- A shell job keeps its working directory, ignored input, combined output and separate process group; if the C library lacks its working-directory action, Node starts it instead.
 - Node starts everything else, the two runs of git that write straight to a file or a program among them: a file's bytes for a card (`writeGitBlob`) and a commit's files for another computer (`sourceArchive.ts`).
-- Node also starts git and GitHub CLI where koffi does not load, where the C library lacks one of the calls, and where a start meets any refusal, so a failure keeps Node's words; each of those starts waits as long as a fork takes.
+- Node also starts these programs where koffi does not load, where the C library lacks one of the required calls, and where a start meets any refusal, so a failure keeps Node's words; each of those starts waits as long as a fork takes.
 - Only the main thread hears the signal that tells of an exit, so git started on another thread is Node's.

@@ -7,12 +7,12 @@ import type { Readable } from "node:stream";
 import { isExecutable } from "./userBin";
 
 /**
- * The start of git and GitHub CLI, the programs the app starts most
- * (`gitProcess.ts`). Node starts a program with a fork, which on Linux holds
+ * The start of git, GitHub CLI and Linux shell jobs. Node starts a program
+ * with a fork, which on Linux holds
  * the main thread while the kernel copies the page tables of all the memory
  * the app holds outside V8. Once `startWithoutCopying` settled there, these
  * start through glibc's posix_spawn, which shares that memory until the
- * program runs (docs/architecture.md, "Starting git on Linux", with the two
+ * program runs (docs/architecture.md, "Starting frequent programs on Linux", with the two
  * runs of git that stay with Node). Node keeps every start that meets a
  * refusal, so each failure is told in its words.
  */
@@ -24,13 +24,13 @@ export interface StartedProgram {
    * Both are to be read or destroyed, or "close" never comes. Node gives
    * neither where the app has no descriptor left for them: "error" follows.
    */
-  readonly stdout?: Readable;
-  readonly stderr?: Readable;
+  readonly stdout?: Readable | null;
+  readonly stderr?: Readable | null;
   readonly exitCode: number | null;
   readonly signalCode: NodeJS.Signals | null;
   kill(signal: NodeJS.Signals): boolean;
   on(event: "error", listener: (error: Error) => void): unknown;
-  once(event: "close", listener: Closed): unknown;
+  once(event: "close" | "exit", listener: Closed): unknown;
 }
 
 type Closed = (code: number | null, signal: NodeJS.Signals | null) => void;
@@ -42,6 +42,8 @@ type StartProgram = (
     env: NodeJS.ProcessEnv;
     /** Whether it leads a session and a process group of its own. */
     detached: boolean;
+    cwd?: string;
+    stdin?: "ignore";
   },
 ) => StartedProgram;
 
@@ -49,7 +51,14 @@ type StartProgram = (
 let uncopied: ((...start: Parameters<StartProgram>) => StartedProgram | undefined) | undefined;
 
 export const startProgram: StartProgram = (file, args, options) =>
-  uncopied?.(file, args, options) ?? spawn(file, args, { ...options, windowsHide: true });
+  uncopied?.(file, args, options) ??
+  spawn(file, args, {
+    env: options.env,
+    cwd: options.cwd,
+    detached: options.detached,
+    windowsHide: true,
+    ...(options.stdin === "ignore" ? { stdio: ["ignore", "pipe", "pipe"] as const } : {}),
+  });
 
 /** glibc's values on Linux, the same on x64 and arm64, which Node's constants leave out. */
 const AF_UNIX = 1;
@@ -78,6 +87,24 @@ async function openLibc() {
     initActions: library.func("int posix_spawn_file_actions_init(void *actions)"),
     destroyActions: library.func("int posix_spawn_file_actions_destroy(void *actions)"),
     addDup2: library.func("int posix_spawn_file_actions_adddup2(void *actions, int fd, int to)"),
+    addOpen: (() => {
+      try {
+        return library.func(
+          "int posix_spawn_file_actions_addopen(void *actions, int fd, const char *path, int flags, int mode)",
+        );
+      } catch {
+        return undefined;
+      }
+    })(),
+    addChdir: (() => {
+      try {
+        return library.func(
+          "int posix_spawn_file_actions_addchdir_np(void *actions, const char *path)",
+        );
+      } catch {
+        return undefined;
+      }
+    })(),
     initAttributes: library.func("int posix_spawnattr_init(void *attributes)"),
     setFlags: library.func("int posix_spawnattr_setflags(void *attributes, short flags)"),
     setDefaultSignals: library.func(
@@ -159,7 +186,8 @@ class UncopiedProgram extends EventEmitter implements StartedProgram {
     const named = Object.entries(system.signals).find(([, known]) => known === number);
     if (number) this.signalCode = (named?.[0] ?? `SIG${number}`) as NodeJS.Signals;
     else this.exitCode = (status >> 8) & 0xff;
-    closeSync(this.stdin);
+    if (this.stdin >= 0) closeSync(this.stdin);
+    this.emit("exit", this.exitCode, this.signalCode);
     this.closeOne();
   }
 
@@ -170,8 +198,8 @@ class UncopiedProgram extends EventEmitter implements StartedProgram {
 }
 
 /**
- * From when this settles, the main thread of a Linux app starts git and
- * GitHub CLI without copying itself, wherever it asks `startProgram`. Node
+ * From when this settles, the main thread of a Linux app starts programs
+ * without copying itself wherever it asks `startProgram`. Node
  * keeps them where koffi does not load or this system's C library lacks one of
  * the calls. No other thread may ask: only the main one hears the signal that
  * tells of an exit.
@@ -199,20 +227,32 @@ export async function startWithoutCopying(): Promise<void> {
     }
   });
 
-  uncopied = (file, args, { env, detached }) => {
+  uncopied = (file, args, { env, detached, cwd, stdin: input }) => {
     const path = file.includes("/") ? file : searched(file, env.PATH);
     const argv = [file, ...args];
     const given = Object.entries(env).flatMap(([name, value]) =>
       value === undefined ? [] : [`${name}=${value}`],
     );
     // C would cut these short, where Node refuses them.
-    if (!path || [...argv, ...given].some((text) => text.includes("\0"))) return undefined;
+    if (
+      !path ||
+      (input === "ignore" && !c.addOpen) ||
+      (cwd !== undefined && (!c.addChdir || cwd.includes("\0"))) ||
+      [...argv, ...given].some((text) => text.includes("\0"))
+    )
+      return undefined;
 
     const actions = Buffer.alloc(STRUCT_BYTES);
     const ours: number[] = [];
     const theirs: number[] = [];
     let refused = c.initActions(actions) !== 0;
+    if (!refused && cwd !== undefined) refused = c.addChdir?.(actions, cwd) !== 0;
     for (let place = 0; place < 3 && !refused; place += 1) {
+      if (place === 0 && input === "ignore") {
+        refused = c.addOpen?.(actions, 0, "/dev/null", 0, 0) !== 0;
+        ours.push(-1);
+        continue;
+      }
       const pair = new Int32Array(2);
       refused = c.socketPair(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0, pair) !== 0;
       if (refused) break;
@@ -229,7 +269,7 @@ export async function startWithoutCopying(): Promise<void> {
     for (const fd of theirs) closeSync(fd);
     const [stdin, stdout, stderr] = ours;
     if (refused || stdin === undefined || stdout === undefined || stderr === undefined) {
-      for (const fd of ours) closeSync(fd);
+      for (const fd of ours) if (fd >= 0) closeSync(fd);
       return undefined;
     }
     const program = new UncopiedProgram(pid[0], stdin, stdout, stderr);
