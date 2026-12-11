@@ -10,7 +10,7 @@ import { processRoots } from "../placed/processRoots";
 import type { ShellGroups } from "../placed/shellGroups";
 import { windowsJobs } from "../placed/windowsProcesses";
 import { hostPlatform } from "../platform";
-import { startProgram, type StartedProgram } from "../programStart";
+import { type StartedProgram, startProgram } from "../programStart";
 import type { JobRowStore } from "../session/conversationRules";
 import type { TaskShell } from "../session/session";
 import type { AppDatabase } from "../storage/db";

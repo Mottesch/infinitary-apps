@@ -89,6 +89,7 @@ async function openLibc() {
     addDup2: library.func("int posix_spawn_file_actions_adddup2(void *actions, int fd, int to)"),
     addOpen: (() => {
       try {
+        // i18n-exempt: a C declaration koffi reads
         return library.func(
           "int posix_spawn_file_actions_addopen(void *actions, int fd, const char *path, int flags, int mode)",
         );
@@ -98,6 +99,7 @@ async function openLibc() {
     })(),
     addChdir: (() => {
       try {
+        // i18n-exempt: a C declaration koffi reads
         return library.func(
           "int posix_spawn_file_actions_addchdir_np(void *actions, const char *path)",
         );

@@ -3,7 +3,7 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { beforeAll, describe, expect, it, onTestFinished, vi } from "vitest";
-import { startProgram, startWithoutCopying, type StartedProgram } from "../programStart";
+import { type StartedProgram, startProgram, startWithoutCopying } from "../programStart";
 import { JobManager } from "./jobManager";
 
 const closed = (child: StartedProgram) =>
